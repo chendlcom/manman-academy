@@ -69,11 +69,12 @@
 
   <!-- 切换角色弹窗（家长门槛防孩子误切） -->
   <div class="modal-scrim hidden" id="learnerModalScrim">
-    <div class="modal-card modal-settings" role="dialog" aria-label="切换角色">
+    <div class="modal-card modal-settings modal-scroll-inner" role="dialog" aria-label="切换角色">
       <div class="modal-head">
         <h2>谁来玩呀？</h2>
         <button class="modal-close" data-close-modal="learnerModalScrim" type="button">✕</button>
       </div>
+      <div class="modal-body">
       <div class="parent-gate" id="learnerGate">
         <p class="gate-desc">请大人解开小锁后再切换角色：</p>
         <div class="gate-q" id="learnerGateQuestion">14 + 7 = ?</div>
@@ -87,34 +88,39 @@
         <div class="gate-error hidden" id="learnerGateError">答案不太对，再算一次哦</div>
       </div>
       <div class="learner-picker-sections hidden" id="learnerPickerGrid"></div>
+      </div>
     </div>
   </div>
 
   <!-- 游乐场地图弹窗 -->
   <div class="modal-scrim hidden" id="mapModalScrim">
-    <div class="modal-card" role="dialog" aria-label="游乐场地图">
+    <div class="modal-card modal-scroll-inner" role="dialog" aria-label="游乐场地图">
       <div class="modal-head">
         <h2>🗺️ 游乐场地图</h2>
         <button class="modal-close" data-close-modal="mapModalScrim" type="button">✕</button>
       </div>
-      <div class="picker-grid map-grid" id="mapPickerGrid"></div>
+      <div class="modal-body">
+        <div class="picker-grid map-grid" id="mapPickerGrid"></div>
+      </div>
     </div>
   </div>
 
   <!-- 写字浮层换字抽屉 -->
   <div class="modal-scrim hidden" id="charModalScrim">
-    <div class="modal-card" role="dialog" aria-label="选择汉字">
+    <div class="modal-card modal-scroll-inner" role="dialog" aria-label="选择汉字">
       <div class="modal-head">
         <h2>🔤 选一个字来写</h2>
         <button class="modal-close" data-close-modal="charModalScrim" type="button">✕</button>
       </div>
-      <div class="char-picker-grid" id="charPickerGrid"></div>
+      <div class="modal-body">
+        <div class="char-picker-grid" id="charPickerGrid"></div>
+      </div>
     </div>
   </div>
 
   <!-- 设置与家长小抄双标签弹窗 -->
   <div class="modal-scrim hidden" id="settingsModalScrim">
-    <div class="modal-card modal-settings" role="dialog" aria-label="设置与家长小抄">
+    <div class="modal-card modal-settings modal-scroll-inner" role="dialog" aria-label="设置与家长小抄">
       <div class="modal-head">
         <div class="settings-head-left">
           <div class="seg-tabs">
@@ -133,6 +139,7 @@
         <button class="modal-close" data-close-modal="settingsModalScrim" type="button">✕</button>
       </div>
 
+      <div class="modal-body">
       <!-- 标签 1：免锁切换画风与学伴 -->
       <div class="settings-pane" id="panePrefs">
         <h3 class="pane-label">选一种喜欢的画风</h3>
@@ -192,16 +199,18 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
   </div>
 
   <!-- 家长留言反馈弹窗 -->
   <div class="modal-scrim hidden" id="feedbackModalScrim">
-    <div class="modal-card modal-settings" role="dialog" aria-label="留言反馈与平台回复">
+    <div class="modal-card modal-settings modal-scroll-inner" role="dialog" aria-label="留言反馈与平台回复">
       <div class="modal-head">
         <h2>💬 留言反馈与平台回复</h2>
         <button class="modal-close" data-close-modal="feedbackModalScrim" type="button">✕</button>
       </div>
+      <div class="modal-body">
       <div class="parent-block">
         <form id="feedbackForm" class="note-form">
           <div class="fb-row">
@@ -223,35 +232,40 @@
         <h3>历史留言与回复</h3>
         <div class="fb-thread-list" id="fbThreadList"></div>
       </div>
+      </div>
     </div>
   </div>
 
   <!-- 关于慢慢学院、发起人与免责声明弹窗 -->
   <div class="modal-scrim hidden" id="donateModalScrim">
-    <div class="modal-card modal-compact" role="dialog" aria-label="关于慢慢学院">
+    <div class="modal-card modal-compact modal-scroll-inner" role="dialog" aria-label="关于慢慢学院">
       <div class="modal-head">
         <h2 id="donateHeadline">关于慢慢学院</h2>
         <button class="modal-close" data-close-modal="donateModalScrim" type="button">✕</button>
       </div>
-      <div class="donate-box" id="donateBody"></div>
+      <div class="modal-body">
+        <div class="donate-box" id="donateBody"></div>
+      </div>
     </div>
   </div>
 
   <!-- 平板全屏引导弹窗（不支持 Fullscreen API 时的兜底） -->
   <div class="modal-scrim hidden" id="fullscreenGuideScrim">
-    <div class="modal-card modal-compact" role="dialog" aria-label="如何全屏使用慢慢学院">
+    <div class="modal-card modal-compact modal-scroll-inner" role="dialog" aria-label="如何全屏使用慢慢学院">
       <div class="modal-head">
         <h2>全屏使用提示</h2>
         <button class="modal-close" data-close-modal="fullscreenGuideScrim" type="button">✕</button>
       </div>
-      <p class="fs-guide-intro">当前浏览器限制了网页一键隐藏地址栏，按下面两步「添加到主屏幕」，以后从桌面打开就是永久无地址栏的全屏模式：</p>
-      <ol class="fs-guide-list">
-        <li><strong>iPad：</strong>请用 <b>Safari</b> 打开（微信或 Chrome 内请先切到 Safari），点顶部分享按钮 → <b>添加到主屏幕</b>。</li>
-        <li><strong>安卓 / 鸿蒙平板：</strong>用系统浏览器 / Chrome / Edge 打开，点右上角菜单 → <b>添加到主屏幕</b>（或「安装应用」）。</li>
-        <li><strong>微信 / 钉钉内：</strong>先点右上角 <b>···</b> → <b>在浏览器中打开</b>，再点全屏按钮或添加到主屏幕。</li>
-      </ol>
-      <div class="parent-action-row" style="justify-content:center;margin-top:14px;">
-        <button class="btn-primary" data-close-modal="fullscreenGuideScrim" type="button">知道了</button>
+      <div class="modal-body">
+        <p class="fs-guide-intro">当前浏览器限制了网页一键隐藏地址栏，按下面两步「添加到主屏幕」，以后从桌面打开就是永久无地址栏的全屏模式：</p>
+        <ol class="fs-guide-list">
+          <li><strong>iPad：</strong>请用 <b>Safari</b> 打开（微信或 Chrome 内请先切到 Safari），点顶部分享按钮 → <b>添加到主屏幕</b>。</li>
+          <li><strong>安卓 / 鸿蒙平板：</strong>用系统浏览器 / Chrome / Edge 打开，点右上角菜单 → <b>添加到主屏幕</b>（或「安装应用」）。</li>
+          <li><strong>微信 / 钉钉内：</strong>先点右上角 <b>···</b> → <b>在浏览器中打开</b>，再点全屏按钮或添加到主屏幕。</li>
+        </ol>
+        <div class="parent-action-row" style="justify-content:center;margin-top:14px;">
+          <button class="btn-primary" data-close-modal="fullscreenGuideScrim" type="button">知道了</button>
+        </div>
       </div>
     </div>
   </div>

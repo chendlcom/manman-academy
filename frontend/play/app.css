@@ -985,7 +985,25 @@ body[data-style="candy"] .ans-btn { box-shadow: 0 5px 0 rgba(236, 72, 153, 0.22)
 }
 .modal-compact { width: min(460px, 92vw); }
 .modal-settings { width: min(620px, 95vw); }
-.modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.modal-card.modal-scroll-inner { overflow: hidden; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-shrink: 0; }
+.modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 8px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 96, 68, 0.35) transparent;
+}
+.modal-body::-webkit-scrollbar { width: 6px; }
+.modal-body::-webkit-scrollbar-track { background: transparent; }
+.modal-body::-webkit-scrollbar-thumb {
+  background: rgba(120, 96, 68, 0.32);
+  border-radius: 999px;
+}
+.modal-body::-webkit-scrollbar-thumb:hover { background: rgba(120, 96, 68, 0.5); }
 .modal-head h2 { margin: 0; font-size: 22px; }
 .settings-head-left {
   display: flex;
