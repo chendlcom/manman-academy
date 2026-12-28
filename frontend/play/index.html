@@ -45,14 +45,6 @@
   </button>
 
   <div class="corner-tr">
-    <button class="corner-circle corner-circle-fs" id="fullscreenBtn" type="button" aria-label="全屏显示" title="全屏显示">
-      <svg class="fs-icon fs-enter" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
-      </svg>
-      <svg class="fs-icon fs-exit hidden" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
-      </svg>
-    </button>
     <button class="corner-circle" id="mapModalBtn" type="button" aria-label="选游戏">
       <span>🗺️</span>
     </button>
@@ -124,9 +116,19 @@
   <div class="modal-scrim hidden" id="settingsModalScrim">
     <div class="modal-card modal-settings" role="dialog" aria-label="设置与家长小抄">
       <div class="modal-head">
-        <div class="seg-tabs">
-          <button class="seg-tab active" data-settings-tab="prefs" type="button">🎨 画风与伙伴</button>
-          <button class="seg-tab" data-settings-tab="parent" type="button">🔒 家长小抄</button>
+        <div class="settings-head-left">
+          <div class="seg-tabs">
+            <button class="seg-tab active" data-settings-tab="prefs" type="button">🎨 画风与伙伴</button>
+            <button class="seg-tab" data-settings-tab="parent" type="button">🔒 家长小抄</button>
+          </div>
+          <button class="modal-head-fs" id="fullscreenBtn" type="button" aria-label="全屏显示" title="全屏显示">
+            <svg class="fs-icon fs-enter" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+            </svg>
+            <svg class="fs-icon fs-exit hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
+            </svg>
+          </button>
         </div>
         <button class="modal-close" data-close-modal="settingsModalScrim" type="button">✕</button>
       </div>
