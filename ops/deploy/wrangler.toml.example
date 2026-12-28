@@ -6,6 +6,12 @@ name = "manman-academy"
 main = "backend/src/worker.ts"
 compatibility_date = "2026-12-01"
 
+# 自定义域名（须放在 [assets] / [[d1_databases]] 等段落之前的顶层，避免 TOML 解析归属错误；
+# 强烈建议绑定，避免默认 *.workers.dev 在大陆被阻断）
+# routes = [
+#   { pattern = "your-domain.com", custom_domain = true }
+# ]
+
 # 静态前端（直接复用 frontend/，311 条音频 + 52 字笔顺 + 页面均在 Free 档 20,000 文件/25 MiB 限额内，免费不限流量）
 [assets]
 directory = "./frontend"
@@ -22,8 +28,3 @@ binding = "DB"
 database_name = "manman-academy-db"
 database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
 migrations_dir = "backend/migrations"
-
-# 自定义域名（强烈建议绑定，避免默认 *.workers.dev 在大陆被阻断）
-# routes = [
-#   { pattern = "your-domain.com", custom_domain = true }
-# ]
