@@ -1,0 +1,31 @@
+{
+  "name": "manman-academy",
+  "private": true,
+  "version": "6.0.0",
+  "type": "module",
+  "description": "慢慢学院 (Manman Academy) — 统一 TypeScript + Hono 后端（支持 Cloudflare Workers + D1 与 Node 22 + node:sqlite）",
+  "scripts": {
+    "dev:node": "tsx backend/src/node-server.ts --host 127.0.0.1 --port 8788",
+    "dev:cf": "wrangler dev --local --port 8788",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test backend/tests/api.test.ts",
+    "cf:init:local": "./ops/scripts/cf_init_d1.sh --local",
+    "cf:init:remote": "./ops/scripts/cf_init_d1.sh --remote",
+    "cf:dry-run": "wrangler deploy --dry-run --outdir backend/dist/cf",
+    "cf:deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.0",
+    "hono": "^4.10.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250901.0",
+    "@types/node": "^22.18.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.40.0"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

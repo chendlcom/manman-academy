@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="48%" r="46%">
+      <stop offset="0%" stop-color="#fff8dc"/>
+      <stop offset="65%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </radialGradient>
+    <linearGradient id="cabBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe55c"/>
+      <stop offset="55%" stop-color="#ffc928"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="bedBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffd54f"/>
+      <stop offset="60%" stop-color="#ffb300"/>
+      <stop offset="100%" stop-color="#e68a00"/>
+    </linearGradient>
+    <linearGradient id="helmetGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff9e42"/>
+      <stop offset="60%" stop-color="#ff7a18"/>
+      <stop offset="100%" stop-color="#e05600"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dff6ff"/>
+      <stop offset="50%" stop-color="#a8e3ff"/>
+      <stop offset="100%" stop-color="#6cc7f5"/>
+    </linearGradient>
+    <radialGradient id="starGrad" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#fff9b0"/>
+      <stop offset="55%" stop-color="#ffd54f"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </radialGradient>
+    <radialGradient id="wheelRim" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fff6d6"/>
+      <stop offset="65%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </radialGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#92400e" flood-opacity="0.16"/>
+    </filter>
+    <filter id="starGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Clean white background for sticker framing -->
+  <rect width="320" height="320" fill="url(#bgGlow)"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="160" cy="248" rx="102" ry="16" fill="#d6c5a5" opacity="0.45"/>
+
+  <!-- Floating sparkles -->
+  <g fill="#facc15" opacity="0.9">
+    <path d="M58 118 l4 -10 4 10 10 4 -10 4 -4 10 -4 -10 -10 -4z"/>
+    <path d="M262 96 l3 -8 3 8 8 3 -8 3 -3 8 -3 -8 -8 -3z" fill="#fb923c"/>
+    <circle cx="78" cy="84" r="5" fill="#fde047"/>
+    <circle cx="246" cy="140" r="4" fill="#38bdf8"/>
+  </g>
+
+  <g filter="url(#softShadow)">
+    <!-- Stars overflowing from dump bed -->
+    <g filter="url(#starGlow)">
+      <path d="M88 106 l6 13 14 2 -10 10 2 14 -12 -7 -12 7 2 -14 -10 -10 14 -2z" fill="url(#starGrad)" stroke="#fff" stroke-width="2" transform="rotate(-14 88 126)"/>
+      <path d="M122 92 l8 17 18 3 -13 13 3 18 -16 -9 -16 9 3 -18 -13 -13 18 -3z" fill="url(#starGrad)" stroke="#fff" stroke-width="2.5" transform="rotate(8 122 118)"/>
+      <path d="M150 112 l5 11 12 2 -9 8 2 12 -10 -6 -10 6 2 -12 -9 -8 12 -2z" fill="url(#starGrad)" stroke="#fff" stroke-width="2" transform="rotate(20 150 128)"/>
+    </g>
+
+    <!-- Dump Bed (left) -->
+    <path d="M46 138 Q44 128 55 128 L156 128 Q166 128 164 139 L154 206 Q152 216 142 216 L70 216 Q60 216 58 206 Z"
+          fill="url(#bedBody)" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Bed lip highlight -->
+    <rect x="44" y="122" width="122" height="14" rx="7" fill="#ffe55c" stroke="#b45309" stroke-width="3.5"/>
+    <!-- Bed diagonal decorative stripes -->
+    <rect x="74" y="150" width="12" height="48" rx="6" fill="#fff7d6" opacity="0.55" transform="rotate(-8 80 174)"/>
+    <rect x="98" y="150" width="12" height="48" rx="6" fill="#fff7d6" opacity="0.55" transform="rotate(-8 104 174)"/>
+    <rect x="122" y="150" width="12" height="48" rx="6" fill="#fff7d6" opacity="0.55" transform="rotate(-8 128 174)"/>
+
+    <!-- Chassis connector -->
+    <rect x="66" y="204" width="194" height="22" rx="11" fill="#475569" stroke="#1e293b" stroke-width="3.5"/>
+
+    <!-- Truck Cab (right) -->
+    <path d="M156 130 Q158 102 186 102 L222 102 Q248 102 256 128 L266 164 Q274 170 274 184 L274 206 Q274 218 260 218 L158 218 Q150 218 150 208 L150 144 Q150 132 156 130 Z"
+          fill="url(#cabBody)" stroke="#b45309" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Glossy cab highlight -->
+    <path d="M174 114 Q190 108 218 110" fill="none" stroke="#fff9c4" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Windshield (cute face area) -->
+    <rect x="166" y="122" width="84" height="54" rx="18" fill="url(#glassGrad)" stroke="#0284c7" stroke-width="3.5"/>
+    <!-- Windshield glare -->
+    <path d="M176 136 Q180 128 196 128" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Big sparkling eyes -->
+    <g>
+      <!-- Left eye -->
+      <ellipse cx="192" cy="149" rx="11.5" ry="13.5" fill="#1e293b"/>
+      <circle cx="188" cy="143" r="4.8" fill="#ffffff"/>
+      <circle cx="196" cy="154" r="2.3" fill="#ffffff" opacity="0.9"/>
+      <!-- Right eye -->
+      <ellipse cx="228" cy="149" rx="11.5" ry="13.5" fill="#1e293b"/>
+      <circle cx="224" cy="143" r="4.8" fill="#ffffff"/>
+      <circle cx="232" cy="154" r="2.3" fill="#ffffff" opacity="0.9"/>
+    </g>
+
+    <!-- Happy smiling bumper mouth -->
+    <path d="M196 187 Q212 203 228 187" fill="none" stroke="#92400e" stroke-width="4.5" stroke-linecap="round"/>
+
+    <!-- Rosy cheeks / headlights -->
+    <ellipse cx="177" cy="191" rx="9.5" ry="6.5" fill="#fb7185" opacity="0.58"/>
+    <ellipse cx="249" cy="191" rx="9.5" ry="6.5" fill="#fb7185" opacity="0.58"/>
+
+    <!-- Cute round headlight on front nose -->
+    <circle cx="268" cy="184" r="10" fill="#fef08a" stroke="#b45309" stroke-width="3"/>
+    <circle cx="265" cy="181" r="3" fill="#ffffff"/>
+
+    <!-- Cute Construction Hard Hat on cab roof -->
+    <g transform="rotate(8 210 96)">
+      <path d="M168 106 Q168 62 210 62 Q252 62 252 106 Z" fill="url(#helmetGrad)" stroke="#9a3412" stroke-width="4" stroke-linejoin="round"/>
+      <!-- Helmet center ridge -->
+      <path d="M202 64 Q210 56 218 64 L220 98 L200 98 Z" fill="#ffb366" opacity="0.85"/>
+      <!-- Helmet brim -->
+      <rect x="158" y="100" width="104" height="13" rx="6.5" fill="#ff7a18" stroke="#9a3412" stroke-width="3.5"/>
+      <!-- Tiny star badge on helmet -->
+      <path d="M210 74 l3 6 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#fef08a" stroke="#9a3412" stroke-width="1.5"/>
+    </g>
+
+    <!-- Front cute bumper -->
+    <rect x="252" y="206" width="28" height="18" rx="9" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+
+    <!-- Chunky Rubber Wheels -->
+    <g>
+      <!-- Back wheel -->
+      <circle cx="104" cy="228" r="28" fill="#334155" stroke="#0f172a" stroke-width="4"/>
+      <circle cx="104" cy="228" r="15" fill="url(#wheelRim)" stroke="#b45309" stroke-width="3"/>
+      <circle cx="104" cy="228" r="5" fill="#ffffff"/>
+      <!-- Front wheel -->
+      <circle cx="222" cy="228" r="28" fill="#334155" stroke="#0f172a" stroke-width="4"/>
+      <circle cx="222" cy="228" r="15" fill="url(#wheelRim)" stroke="#b45309" stroke-width="3"/>
+      <circle cx="222" cy="228" r="5" fill="#ffffff"/>
+    </g>
+
+    <!-- Cute waving little arm on side -->
+    <g transform="translate(262,158) rotate(-22)">
+      <path d="M0 0 Q18 -6 22 -24" fill="none" stroke="#ffc928" stroke-width="12" stroke-linecap="round"/>
+      <path d="M0 0 Q18 -6 22 -24" fill="none" stroke="#b45309" stroke-width="3" stroke-linecap="round" opacity="0.25"/>
+      <circle cx="24" cy="-28" r="10" fill="#fffdf8" stroke="#b45309" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

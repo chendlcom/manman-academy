@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台入口选择 · 慢慢学院</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d97706'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23fffdf8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/admin.css">
+  <style>
+    .portal-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: linear-gradient(135deg, #fffbeb 0%, #eef2ff 100%); }
+    .portal-box { width: min(720px, 100%); text-align: center; }
+    .portal-box h1 { margin: 0 0 8px; font-size: 24px; }
+    .portal-box > p { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .portal-card { display: block; text-decoration: none; color: inherit; background: #fff; border: 1.5px solid var(--border); border-radius: 18px; padding: 24px 20px; text-align: left; transition: transform .15s, border-color .15s, box-shadow .15s; box-shadow: 0 10px 26px rgba(15, 23, 42, .06); }
+    .portal-card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(15, 23, 42, .1); }
+    .portal-card.family:hover { border-color: #f59e0b; }
+    .portal-card.platform:hover { border-color: #6366f1; }
+    .portal-ico { font-size: 32px; margin-bottom: 10px; }
+    .portal-card h2 { margin: 0 0 6px; font-size: 18px; }
+    .portal-card p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.55; }
+    .portal-cta { font-size: 13.5px; font-weight: 800; }
+    .portal-card.family .portal-cta { color: #b45309; }
+    .portal-card.platform .portal-cta { color: #4338ca; }
+  </style>
+</head>
+<body>
+  <main class="portal-wrap">
+    <div class="portal-box">
+      <h1>慢慢学院 · 后台入口</h1>
+      <p>家庭数据与平台管理已完全分离，请选择你要进入的后台：</p>
+      <div class="portal-grid">
+        <a class="portal-card family" href="/family">
+          <div class="portal-ico">🏠</div>
+          <h2>家长 / 家庭管理后台</h2>
+          <p>登录、注册或认领家庭账号，管理我家孩子档案、本家岛屿开关、AI 辅导建议、专属 Agent Token 与留言反馈。</p>
+          <span class="portal-cta">进入 /family →</span>
+        </a>
+        <a class="portal-card platform" href="/platform">
+          <div class="portal-ico">🛡️</div>
+          <h2>研发 / 平台管理后台</h2>
+          <p>管理员专用。管理全站公共课程 CMS、多家庭启停（脱敏视图）、留言回复与邮件发件箱、系统设置与审计日志。</p>
+          <span class="portal-cta">进入 /platform →</span>
+        </a>
+      </div>
+      <a class="btn ghost sm" href="/">← 返回学习主页</a>
+    </div>
+  </main>
+</body>
+</html>

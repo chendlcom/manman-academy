@@ -1,0 +1,20 @@
+services:
+  manman-academy:
+    build:
+      context: ../..
+      dockerfile: ops/deploy/Dockerfile
+    container_name: manman-academy
+    restart: unless-stopped
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      MANMAN_HOST: "0.0.0.0"
+      MANMAN_PORT: "8788"
+      MANMAN_DATA_DIR: "/data"
+      MANMAN_DB_PATH: "/data/manman_academy.db"
+      MANMAN_ALLOW_UNCLAIMED_DEFAULT: "0"
+    ports:
+      - "127.0.0.1:8788:8788"
+    volumes:
+      - ../../data:/data

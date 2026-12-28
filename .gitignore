@@ -1,0 +1,48 @@
+# 慢慢学院 (manman-academy) Git 忽略清单
+
+# 1. 本地运行数据与日志（严禁提交任何家庭数据库、备份和日志）
+data/
+backups/
+logs/
+*.db
+*.db-wal
+*.db-shm
+*.db.gz
+*.sqlite
+*.sqlite3
+*.log
+
+# 2. 环境变量、密钥与真实部署配置（仅保留 *.example 模板）
+.env
+.env.*
+ops/.env
+ops/.env.*
+!.env.example
+!ops/.env.example
+.dev.vars
+.dev.vars.*
+/wrangler.toml
+*.pem
+*.key
+
+# 3. 依赖、构建产物与测试缓存
+node_modules/
+dist/
+backend/dist/
+coverage/
+tmp/
+.wrangler/
+*.tsbuildinfo
+
+# 4. Python 脚本缓存（ops/scripts/build_assets.py 使用）
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# 5. 系统与编辑器临时文件
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

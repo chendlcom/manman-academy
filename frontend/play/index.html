@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="慢慢学院">
+  <meta name="theme-color" content="#f59e0b">
+  <title>慢慢学院</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f59e0b'/%3E%3Cpath d='M32 14l5.2 10.6 11.7 1.7-8.4 8.2 2 11.6L32 40.6l-10.5 5.5 2-11.6-8.4-8.2 11.7-1.7z' fill='%23fffdf8'/%3E%3C/svg%3E">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body data-style="storybook" data-companion="truck" data-theme="dino">
+  <!-- 全屏绘本/糖果插画背景层 -->
+  <div class="scene-bg" id="sceneBg" aria-hidden="true"></div>
+  <div class="scene-veil" id="sceneVeil" aria-hidden="true"></div>
+  <!-- 全屏彩带/星星粒子画布 -->
+  <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- 极简浮动角标（透明悬浮，占比 < 8%） -->
+  <button class="corner-badge corner-tl-avatar" id="learnerModalBtn" type="button" aria-label="切换小朋友">
+    <span class="avatar-circle avatar-child" id="cornerAvatarText">宝</span>
+  </button>
+
+  <div class="corner-badge corner-tl-pill" id="energyPill" title="星星与今日能量">
+    <span class="pill-star">⭐ <b id="starCount">0</b></span>
+    <span class="pill-egg hidden" id="eggPill">🥚 <b id="eggCount">0</b></span>
+    <span class="pill-ring-wrap">
+      <svg class="energy-ring" viewBox="0 0 36 36" aria-hidden="true">
+        <circle class="ring-bg" cx="18" cy="18" r="14"/>
+        <circle class="ring-fg" id="energyRingFg" cx="18" cy="18" r="14" stroke-dasharray="88" stroke-dashoffset="88"/>
+      </svg>
+      <span id="energyText">0/15分</span>
+    </span>
+    <span class="rest-chip hidden" id="restBadge">护眼休息</span>
+  </div>
+
+  <button class="corner-badge corner-tc-sim hidden" id="simBanner" type="button" aria-label="切换模拟孩子">
+    <span id="simBannerText">👁️ 模拟：孩子 · 试玩不记分</span>
+    <span class="sim-switch-tag">切换 ⇄</span>
+  </button>
+
+  <div class="corner-tr">
+    <button class="corner-circle" id="mapModalBtn" type="button" aria-label="选游戏">
+      <span>🗺️</span>
+    </button>
+    <button class="corner-circle" id="settingsModalBtn" type="button" aria-label="设置与家长小抄">
+      <span>⚙️</span>
+    </button>
+  </div>
+
+  <!-- 95% 沉浸式主舞台 -->
+  <main class="world-stage" id="stage"></main>
+
+  <!-- 左下角活体学伴贴纸 + 短气泡 -->
+  <div class="mascot-dock" id="mascotDock">
+    <button class="mascot-sticker idle" id="mascotBtn" type="button" aria-label="再听学伴说话">
+      <img id="mascotImg" src="/art/mascot-truck.svg" alt="学伴贴纸">
+    </button>
+    <div class="mascot-bubble" id="mascotBubble">
+      <span id="encourageText">点发光的小圆圈出发吧！</span>
+      <span class="bubble-spk">🔊</span>
+    </div>
+  </div>
+
+  <!-- 切换角色弹窗（家长门槛防孩子误切） -->
+  <div class="modal-scrim hidden" id="learnerModalScrim">
+    <div class="modal-card modal-settings" role="dialog" aria-label="切换角色">
+      <div class="modal-head">
+        <h2>谁来玩呀？</h2>
+        <button class="modal-close" data-close-modal="learnerModalScrim" type="button">✕</button>
+      </div>
+      <div class="parent-gate" id="learnerGate">
+        <p class="gate-desc">请大人解开小锁后再切换角色：</p>
+        <div class="gate-q" id="learnerGateQuestion">14 + 7 = ?</div>
+        <form class="gate-form" id="learnerGateForm">
+          <input id="learnerGateInput" type="number" inputmode="numeric" placeholder="输入答案" autocomplete="off">
+          <button class="btn-primary" type="submit">解锁</button>
+        </form>
+        <div class="gate-alt">
+          <button class="hold-unlock-btn" id="learnerHoldUnlockBtn" type="button">或者长按这里 1.5 秒解锁</button>
+        </div>
+        <div class="gate-error hidden" id="learnerGateError">答案不太对，再算一次哦</div>
+      </div>
+      <div class="learner-picker-sections hidden" id="learnerPickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- 游乐场地图弹窗 -->
+  <div class="modal-scrim hidden" id="mapModalScrim">
+    <div class="modal-card" role="dialog" aria-label="游乐场地图">
+      <div class="modal-head">
+        <h2>🗺️ 游乐场地图</h2>
+        <button class="modal-close" data-close-modal="mapModalScrim" type="button">✕</button>
+      </div>
+      <div class="picker-grid map-grid" id="mapPickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- 写字浮层换字抽屉 -->
+  <div class="modal-scrim hidden" id="charModalScrim">
+    <div class="modal-card" role="dialog" aria-label="选择汉字">
+      <div class="modal-head">
+        <h2>🔤 选一个字来写</h2>
+        <button class="modal-close" data-close-modal="charModalScrim" type="button">✕</button>
+      </div>
+      <div class="char-picker-grid" id="charPickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- 设置与家长小抄双标签弹窗 -->
+  <div class="modal-scrim hidden" id="settingsModalScrim">
+    <div class="modal-card modal-settings" role="dialog" aria-label="设置与家长小抄">
+      <div class="modal-head">
+        <div class="seg-tabs">
+          <button class="seg-tab active" data-settings-tab="prefs" type="button">🎨 画风与伙伴</button>
+          <button class="seg-tab" data-settings-tab="parent" type="button">🔒 家长小抄</button>
+        </div>
+        <button class="modal-close" data-close-modal="settingsModalScrim" type="button">✕</button>
+      </div>
+
+      <!-- 标签 1：免锁切换画风与学伴 -->
+      <div class="settings-pane" id="panePrefs">
+        <h3 class="pane-label">选一种喜欢的画风</h3>
+        <div class="picker-grid two-col" id="stylePickerGrid"></div>
+        <h3 class="pane-label">选一位陪你玩的伙伴</h3>
+        <div class="picker-grid two-col" id="companionPickerGrid"></div>
+      </div>
+
+      <!-- 标签 2：家长锁 + 小抄内容 -->
+      <div class="settings-pane hidden" id="paneParent">
+        <div class="parent-gate" id="parentGate">
+          <p class="gate-desc">请大人解开小锁查看引导话术与统计：</p>
+          <div class="gate-q" id="gateQuestion">12 + 7 = ?</div>
+          <form class="gate-form" id="gateForm">
+            <input id="gateInput" type="number" inputmode="numeric" placeholder="输入答案" autocomplete="off">
+            <button class="btn-primary" type="submit">解锁</button>
+          </form>
+          <div class="gate-alt">
+            <button class="hold-unlock-btn" id="holdUnlockBtn" type="button">或者长按这里 1.2 秒解锁</button>
+          </div>
+          <div class="gate-error hidden" id="gateError">答案不太对，再算一次哦</div>
+        </div>
+
+        <div class="parent-content hidden" id="parentContent">
+          <div class="parent-block">
+            <h3>当前模块 3 句温和引导</h3>
+            <ul class="hint-list" id="parentHintList"></ul>
+          </div>
+          <div class="parent-block">
+            <h3>近 7 天独立度小统计</h3>
+            <div class="stat-grid" id="parentStats"></div>
+          </div>
+          <div class="parent-block">
+            <h3>快速记一条家长观察</h3>
+            <form id="parentNoteForm" class="note-form">
+              <textarea id="parentNoteInput" rows="2" maxlength="500" placeholder="例如：今天写“方”字先停下来看起点了"></textarea>
+              <button class="btn-primary" type="submit">保存观察</button>
+            </form>
+            <div class="note-list" id="parentRecentNotes"></div>
+          </div>
+          <div class="parent-block">
+            <h3>🔄 重置角色进度与得分（防误触两步确认）</h3>
+            <div class="reset-list" id="parentResetList"></div>
+          </div>
+          <div class="parent-block">
+            <a class="btn-print" id="printSheetLink" href="/api/edu/print-sheet" target="_blank" rel="noopener">
+              🖨️ 打开 A4 田字格打印纸（2 页）
+            </a>
+          </div>
+          <div class="parent-block parent-links-block">
+            <h3>🛠️ 后台管理 · 留言与免费支持</h3>
+            <div class="parent-action-row">
+              <a class="btn-admin-link" href="/family" target="_blank" rel="noopener">🏠 家庭管理后台</a>
+              <button class="btn-soft-action" id="openFeedbackModalBtn" type="button">💬 留言反馈</button>
+              <button class="btn-soft-action" id="openDonateModalBtn" type="button">❤️ 免费与支持</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 家长留言反馈弹窗 -->
+  <div class="modal-scrim hidden" id="feedbackModalScrim">
+    <div class="modal-card modal-settings" role="dialog" aria-label="留言反馈与平台回复">
+      <div class="modal-head">
+        <h2>💬 留言反馈与平台回复</h2>
+        <button class="modal-close" data-close-modal="feedbackModalScrim" type="button">✕</button>
+      </div>
+      <div class="parent-block">
+        <form id="feedbackForm" class="note-form">
+          <div class="fb-row">
+            <select id="fbCategory" aria-label="留言分类">
+              <option value="功能建议">功能建议</option>
+              <option value="内容纠错">内容纠错</option>
+              <option value="陪学困惑">陪学困惑</option>
+              <option value="共创共建">共创共建</option>
+              <option value="其他">其他</option>
+            </select>
+            <input id="fbSenderName" type="text" maxlength="30" placeholder="称呼（如：多多爸爸）">
+          </div>
+          <input id="fbTitle" type="text" maxlength="80" placeholder="简要主题（可选）">
+          <textarea id="fbContent" rows="3" maxlength="1000" placeholder="写下你的建议、遇到的问题或想共创的小岛内容…"></textarea>
+          <button class="btn-primary" type="submit">提交留言</button>
+        </form>
+      </div>
+      <div class="parent-block">
+        <h3>历史留言与回复</h3>
+        <div class="fb-thread-list" id="fbThreadList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 免费开源与自愿捐赠弹窗 -->
+  <div class="modal-scrim hidden" id="donateModalScrim">
+    <div class="modal-card modal-compact" role="dialog" aria-label="免费与支持">
+      <div class="modal-head">
+        <h2 id="donateHeadline">❤️ 免费使用与自愿支持</h2>
+        <button class="modal-close" data-close-modal="donateModalScrim" type="button">✕</button>
+      </div>
+      <div class="donate-box" id="donateBody"></div>
+    </div>
+  </div>
+
+  <!-- 解锁小任务弹窗 -->
+  <div class="modal-scrim hidden" id="unlockModalScrim">
+    <div class="modal-card modal-compact celebrate-card" role="dialog" aria-label="解锁小任务">
+      <div class="celebrate-icon" id="unlockIcon">🔑</div>
+      <h2 id="unlockTitle">解锁小任务</h2>
+      <p id="unlockDesc">先去点亮对应的知识点小星星吧！</p>
+      <div class="celebrate-actions">
+        <button class="btn-action secondary" data-close-modal="unlockModalScrim" type="button">再看看</button>
+        <button class="btn-action primary" id="unlockGoBtn" type="button">去点亮知识点 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 站台通关庆祝弹窗 -->
+  <div class="modal-scrim hidden" id="celebrateModalScrim">
+    <div class="modal-card modal-compact celebrate-card" role="dialog" aria-label="通关庆祝">
+      <div class="celebrate-icon" id="celebrateIcon">🎉</div>
+      <div class="celebrate-stars" id="celebrateStars">⭐⭐⭐</div>
+      <h2 id="celebrateTitle">这一关通关啦！</h2>
+      <p id="celebrateSub">真棒！收集到闪亮大星星</p>
+      <div class="celebrate-actions">
+        <button class="btn-action secondary" id="celebrateMapBtn" type="button">回小岛地图 🗺️</button>
+        <button class="btn-action primary" id="celebrateNextBtn" type="button">下一节点 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 儿童护眼休息锁定层（20 分钟使用 → 5 分钟休息，仅儿童生效） -->
+  <div class="eye-rest-overlay hidden" id="eyeRestOverlay" role="dialog" aria-modal="true" aria-label="护眼休息时间">
+    <div class="eye-rest-card">
+      <div class="eye-rest-emblem" aria-hidden="true">👀🌿</div>
+      <h2 class="eye-rest-title">护眼休息时间到啦</h2>
+      <p class="eye-rest-desc">已经认真使用 20 分钟啦！放下平板，看看窗外远处、喝口水、伸个懒腰吧～</p>
+      <div class="eye-rest-timer-wrap">
+        <svg class="eye-rest-ring" viewBox="0 0 140 140" aria-hidden="true">
+          <circle class="eye-rest-ring-bg" cx="70" cy="70" r="60"/>
+          <circle class="eye-rest-ring-fg" id="eyeRestRingFg" cx="70" cy="70" r="60" stroke-dasharray="377" stroke-dashoffset="0"/>
+        </svg>
+        <div class="eye-rest-timer-center">
+          <div class="eye-rest-countdown" id="eyeRestCountdown">05:00</div>
+          <div class="eye-rest-sub">后自动解锁</div>
+        </div>
+      </div>
+      <div class="eye-rest-actions">
+        <button class="big-btn primary" id="eyeRestReplayBtn" type="button">🔊 再听一遍提醒</button>
+      </div>
+      <div class="eye-rest-parent-wrap">
+        <button class="eye-rest-parent-link" id="eyeRestParentBtn" type="button">🔒 家长提前解锁</button>
+        <div class="eye-rest-parent-gate hidden" id="eyeRestParentGate">
+          <span class="eye-rest-gate-q" id="eyeRestGateQuestion">15 + 6 = ?</span>
+          <form class="eye-rest-gate-form" id="eyeRestGateForm">
+            <input id="eyeRestGateInput" type="number" inputmode="numeric" placeholder="输入答案" autocomplete="off">
+            <button class="btn-primary" type="submit">解锁</button>
+          </form>
+          <div class="gate-error hidden" id="eyeRestGateError">答案不太对，再算一次哦</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="/vendor/hanzi-writer.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

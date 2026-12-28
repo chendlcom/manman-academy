@@ -1,0 +1,984 @@
+import type { DbAdapter } from '../db/types';
+import { getAgeStage, recommendAgeStage, type IslandDef } from '../lib/content';
+import { hashPassword, hashPin, hashToken, randomHex, verifyPassword } from '../lib/crypto';
+import { BadRequestError, ConflictError, ForbiddenError } from '../lib/errors';
+import { daysAgoIso, nowIso } from '../lib/time';
+import {
+  DEFAULT_FAMILY_ID,
+  formatFamily,
+  normalizeName,
+  queueReplyEmail,
+  validateEmail,
+  validateFamilyName,
+  validatePassword,
+  validatePhone,
+  type FamilyDto,
+} from './auth';
+import {
+  defaultLanUrls,
+  ensureLearner,
+  VALID_COMPANIONS,
+  VALID_THEMES,
+  VALID_VISUAL_STYLES,
+  type LanUrls,
+} from './learning';
+import {
+  filterIslandsForStage,
+  getCmsIslands,
+  getCmsStage,
+  getPublicSiteSettings,
+  logOp,
+  tokenPreview,
+} from './platform';
+
+const VALID_ROLES = ['child', 'guardian'] as const;
+const VALID_EXPERIENCE_MODES = ['islands', 'toybox'] as const;
+export const VALID_FEEDBACK_CATEGORIES = ['功能建议', '内容纠错', '陪学困惑', '共创共建', '其他'] as const;
+export const VALID_FEEDBACK_STATUSES = ['open', 'replied', 'resolved'] as const;
+const ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{1,47}$/;
+const PIN_RE = /^\d{4,6}$/;
+
+function jsonLoad<T>(raw: unknown, fallback: T): T {
+  if (raw && typeof raw === 'object') return raw as T;
+  try {
+    return JSON.parse(String(raw || '')) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function getFamily(db: DbAdapter, familyId = DEFAULT_FAMILY_ID): Promise<FamilyDto> {
+  const row = await db.first<Record<string, unknown>>('SELECT * FROM families WHERE id = ?', [familyId]);
+  if (!row) {
+    const stamp = nowIso();
+    return {
+      id: familyId,
+      name: '我的家庭',
+      email: '',
+      phone: '',
+      guardian_name: '爸爸妈妈',
+      notes: '',
+      is_claimed: false,
+      initialized: false,
+      has_pin: false,
+      status: 'active',
+      last_login_at: '',
+      created_at: stamp,
+      updated_at: stamp,
+    };
+  }
+  return formatFamily(row);
+}
+
+export async function updateFamily(
+  db: DbAdapter,
+  payload: Record<string, unknown>,
+  opts: { familyId: string; actor?: string; ip?: string },
+): Promise<FamilyDto> {
+  const fid = opts.familyId;
+  const current = await db.first<Record<string, unknown>>('SELECT * FROM families WHERE id = ?', [fid]);
+  if (!current) throw new BadRequestError('未找到该家庭');
+
+  let name = String(current.name);
+  let nameNorm = String(current.name_norm || normalizeName(name));
+  if (payload.name !== undefined && String(payload.name).trim()) {
+    const v = validateFamilyName(payload.name);
+    name = v.clean;
+    nameNorm = v.norm;
+    const dup = await db.first('SELECT 1 FROM families WHERE name_norm = ? AND id != ?', [nameNorm, fid]);
+    if (dup) throw new ConflictError('该家庭名称已被其他家庭使用');
+  }
+
+  let email = String(current.email || '');
+  if (payload.email !== undefined && String(payload.email).trim()) {
+    email = validateEmail(payload.email);
+    const dup = await db.first('SELECT 1 FROM families WHERE email = ? AND id != ?', [email, fid]);
+    if (dup) throw new ConflictError('该邮箱已被其他家庭使用');
+  }
+
+  const phone = payload.phone !== undefined ? validatePhone(payload.phone) : String(current.phone || '');
+  const guardianName = String(payload.guardian_name ?? current.guardian_name ?? '爸爸妈妈').trim().slice(0, 40) || '爸爸妈妈';
+  const notes = String(payload.notes ?? current.notes ?? '').trim().slice(0, 500);
+
+  let pwHash = String(current.password_hash || '');
+  if (payload.new_password) {
+    const newPw = validatePassword(payload.new_password);
+    if (pwHash) {
+      const curPw = String(payload.current_password || '');
+      if (!(await verifyPassword(curPw, pwHash))) {
+        throw new BadRequestError('当前密码不正确');
+      }
+    }
+    pwHash = await hashPassword(newPw);
+  }
+
+  let pinHash = String(current.guardian_pin || '');
+  if (payload.clear_pin) {
+    pinHash = '';
+  } else if (payload.guardian_pin !== undefined && String(payload.guardian_pin).trim()) {
+    const rawPin = String(payload.guardian_pin).trim();
+    if (!PIN_RE.test(rawPin)) throw new BadRequestError('家长 PIN 必须是 4–6 位数字');
+    pinHash = await hashPin(rawPin);
+  }
+
+  const stamp = nowIso();
+  await db.run(
+    `UPDATE families
+     SET name=?, name_norm=?, email=?, phone=?, guardian_name=?, notes=?,
+         password_hash=?, guardian_pin=?, initialized=1, updated_at=?
+     WHERE id=?`,
+    [name, nameNorm, email, phone, guardianName, notes, pwHash, pinHash, stamp, fid],
+  );
+  await logOp(db, 'family.update', 'family', fid, { name, has_pin: Boolean(pinHash) }, opts.actor || guardianName, 'family', fid, opts.ip || '');
+  return getFamily(db, fid);
+}
+
+export async function verifyGuardianPin(db: DbAdapter, pin: string, familyId = DEFAULT_FAMILY_ID): Promise<boolean> {
+  const raw = String(pin || '').trim();
+  const row = await db.first<{ guardian_pin: string }>('SELECT guardian_pin FROM families WHERE id = ?', [familyId]);
+  const stored = String(row?.guardian_pin || '');
+  if (!stored) return true;
+  if (!raw) return false;
+  return (await hashPin(raw)) === stored;
+}
+
+export async function listLearnersFull(
+  db: DbAdapter,
+  opts: { includeArchived?: boolean; familyId?: string | null } = {},
+) {
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+  if (!opts.includeArchived) clauses.push('COALESCE(archived, 0) = 0');
+  if (opts.familyId !== undefined && opts.familyId !== null) {
+    clauses.push("COALESCE(family_id, 'default_family') = ?");
+    params.push(opts.familyId);
+  }
+  let sql = 'SELECT * FROM learners';
+  if (clauses.length > 0) sql += ` WHERE ${clauses.join(' AND ')}`;
+  sql += ' ORDER BY COALESCE(sort_order, 10) ASC, is_primary DESC, id ASC';
+  const rows = await db.all<Record<string, unknown>>(sql, params);
+  const out: Array<Record<string, unknown>> = [];
+  for (const r of rows) {
+    const lid = String(r.id);
+    const att = await db.first<{ cnt: number }>('SELECT COUNT(*) AS cnt FROM attempts WHERE learner_id = ?', [lid]);
+    const evt = await db.first<{ cnt: number }>('SELECT COUNT(*) AS cnt FROM activity_events WHERE learner_id = ?', [lid]);
+    const role = String(r.role || 'child');
+    const expMode = String(r.experience_mode || 'islands');
+    const ageStage = String(r.age_stage || '').trim() || recommendAgeStage(String(r.birth_ym || ''), expMode, String(r.grade || ''));
+    out.push({
+      ...r,
+      role,
+      experience_mode: expMode,
+      age_stage: ageStage,
+      archived: Boolean(r.archived),
+      is_primary: Boolean(r.is_primary),
+      avatar_text: String(r.avatar_text || String(r.name || '').slice(0, 1)).slice(0, 2),
+      attempts_count: Number(att?.cnt ?? 0),
+      events_count: Number(evt?.cnt ?? 0),
+    });
+  }
+  return out;
+}
+
+export async function upsertLearner(
+  db: DbAdapter,
+  payload: Record<string, unknown>,
+  opts: { familyId: string; actor?: string; ip?: string },
+) {
+  const fid = opts.familyId;
+  const rawId = String(payload.id || '').trim();
+  const name = String(payload.name || '').trim().slice(0, 30);
+  if (!name) throw new BadRequestError('孩子/角色昵称不能为空');
+
+  let role = String(payload.role || 'child').trim();
+  if (!(VALID_ROLES as readonly string[]).includes(role)) role = 'child';
+
+  const hasExpMode = 'experience_mode' in payload && payload.experience_mode !== undefined && payload.experience_mode !== null;
+  let expMode = String(payload.experience_mode || 'islands').trim();
+  if (!(VALID_EXPERIENCE_MODES as readonly string[]).includes(expMode)) expMode = 'islands';
+
+  const rawStage = String(payload.age_stage || '').trim();
+  if (rawStage) {
+    const validStage = await db.first('SELECT 1 FROM cms_stages WHERE id = ?', [rawStage]);
+    if (!validStage) throw new BadRequestError(`未知年龄阶段：${rawStage}`);
+  }
+
+  const birthYm = String(payload.birth_ym || '').trim().slice(0, 16);
+  const grade = String(payload.grade || payload.stage_note || '').trim().slice(0, 40);
+  const stageNote = String(payload.stage_note || grade || '').trim().slice(0, 40);
+  const avatarText = String(payload.avatar_text || name.slice(0, 1)).trim().slice(0, 2) || name.slice(0, 1);
+  const interests = String(payload.interests || '').trim().slice(0, 200);
+  const focusNotes = String(payload.focus_notes || '').trim().slice(0, 300);
+  const dailyGoalMin = Math.max(5, Math.min(120, Math.trunc(Number(payload.daily_goal_min ?? 15) || 15)));
+  const eyeRestWorkMin = Math.max(0, Math.min(60, Math.trunc(Number(payload.eye_rest_work_min ?? 0) || 0)));
+  const sortOrder = Math.max(0, Math.min(999, Math.trunc(Number(payload.sort_order ?? 10) || 10)));
+  const archived = payload.archived ? 1 : 0;
+
+  const hasVisualStyle = payload.visual_style !== undefined && payload.visual_style !== null;
+  const visualStyle = hasVisualStyle && (VALID_VISUAL_STYLES as readonly string[]).includes(String(payload.visual_style))
+    ? String(payload.visual_style)
+    : 'storybook';
+  const hasCompanion = payload.companion !== undefined && payload.companion !== null;
+  const companion = hasCompanion && (VALID_COMPANIONS as readonly string[]).includes(String(payload.companion))
+    ? String(payload.companion)
+    : 'truck';
+  const hasTheme = payload.theme !== undefined && payload.theme !== null;
+  const theme = hasTheme && (VALID_THEMES as readonly string[]).includes(String(payload.theme))
+    ? String(payload.theme)
+    : 'dino';
+
+  const stamp = nowIso();
+  let lid = rawId;
+  let action = 'learner.create';
+  let finalAgeStage = rawStage || (role === 'guardian' ? 'primary_low_6_8' : recommendAgeStage(birthYm, expMode, grade));
+
+  if (rawId) {
+    if (!ID_RE.test(rawId)) throw new BadRequestError('角色 ID 格式无效（需 2–48 位字母/数字/下划线/短横线）');
+    const existing = await db.first<Record<string, unknown>>('SELECT * FROM learners WHERE id = ?', [rawId]);
+    if (existing) {
+      if (String(existing.family_id || DEFAULT_FAMILY_ID) !== fid) {
+        throw new ForbiddenError('无权修改其他家庭的角色');
+      }
+      if (archived === 1) {
+        const activeRow = await db.first<{ cnt: number }>(
+          "SELECT COUNT(*) AS cnt FROM learners WHERE COALESCE(archived, 0) = 0 AND COALESCE(family_id, 'default_family') = ?",
+          [fid],
+        );
+        if (Number(activeRow?.cnt ?? 0) <= 1) {
+          throw new BadRequestError('本家庭至少保留 1 个启用中的角色');
+        }
+      }
+      if (rawStage) {
+        finalAgeStage = rawStage;
+        if (role === 'guardian') {
+          expMode = 'islands';
+        } else {
+          const stRow = await db.first<{ ui_mode: string }>('SELECT ui_mode FROM cms_stages WHERE id = ?', [finalAgeStage]);
+          expMode = stRow?.ui_mode || getAgeStage(finalAgeStage).ui_mode;
+        }
+      } else if (hasExpMode && expMode === 'toybox' && existing.experience_mode !== 'toybox') {
+        finalAgeStage = 'sprout_1_3';
+      } else {
+        finalAgeStage = String(existing.age_stage || '').trim() || recommendAgeStage(birthYm, expMode, grade);
+        if (!hasExpMode) expMode = String(existing.experience_mode || 'islands');
+      }
+
+      const finalStyle = hasVisualStyle ? visualStyle : String(existing.visual_style || 'storybook');
+      const finalComp = hasCompanion ? companion : String(existing.companion || 'truck');
+      const finalTheme = hasTheme ? theme : String(existing.theme || 'dino');
+      const finalRest = 'eye_rest_work_min' in payload ? eyeRestWorkMin : Number(existing.eye_rest_work_min || 0);
+
+      await db.run(
+        `UPDATE learners
+         SET name=?, role=?, experience_mode=?, age_stage=?, eye_rest_work_min=?,
+             birth_ym=?, grade=?, stage_note=?, avatar_text=?, interests=?, focus_notes=?,
+             daily_goal_min=?, visual_style=?, companion=?, theme=?, sort_order=?, archived=?, updated_at=?
+         WHERE id=? AND COALESCE(family_id, 'default_family')=?`,
+        [
+          name, role, expMode, finalAgeStage, finalRest,
+          birthYm, grade, stageNote, avatarText, interests, focusNotes,
+          dailyGoalMin, finalStyle, finalComp, finalTheme, sortOrder, archived, stamp, rawId, fid,
+        ],
+      );
+      action = 'learner.update';
+    } else {
+      if (role === 'guardian') expMode = 'islands';
+      else if (rawStage || !hasExpMode) expMode = getAgeStage(finalAgeStage).ui_mode;
+      await db.run(
+        `INSERT INTO learners (
+           id, family_id, name, is_primary, theme, stage_note, visual_style, companion,
+           role, experience_mode, age_stage, eye_rest_work_min,
+           birth_ym, grade, avatar_text, interests, focus_notes,
+           daily_goal_min, sort_order, archived, created_at, updated_at
+         ) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          rawId, fid, name, theme, stageNote, visualStyle, companion,
+          role, expMode, finalAgeStage, eyeRestWorkMin,
+          birthYm, grade, avatarText, interests, focusNotes,
+          dailyGoalMin, sortOrder, archived, stamp, stamp,
+        ],
+      );
+    }
+  } else {
+    if (role === 'guardian') expMode = 'islands';
+    else if (rawStage || !hasExpMode) expMode = getAgeStage(finalAgeStage).ui_mode;
+    lid = `kid_${Date.now() % 1_000_000}_${randomHex(2)}`;
+    while (await db.first('SELECT 1 FROM learners WHERE id = ?', [lid])) {
+      lid = `kid_${Date.now() % 1_000_000}_${randomHex(2)}`;
+    }
+    await db.run(
+      `INSERT INTO learners (
+         id, family_id, name, is_primary, theme, stage_note, visual_style, companion,
+         role, experience_mode, age_stage, eye_rest_work_min,
+         birth_ym, grade, avatar_text, interests, focus_notes,
+         daily_goal_min, sort_order, archived, created_at, updated_at
+       ) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        lid, fid, name, theme, stageNote, visualStyle, companion,
+        role, expMode, finalAgeStage, eyeRestWorkMin,
+        birthYm, grade, avatarText, interests, focusNotes,
+        dailyGoalMin, sortOrder, archived, stamp, stamp,
+      ],
+    );
+  }
+
+  await logOp(db, action, 'learner', lid, { name, role, age_stage: finalAgeStage, archived: Boolean(archived) }, opts.actor || 'guardian', 'family', fid, opts.ip || '');
+  const saved = await db.first<Record<string, unknown>>('SELECT * FROM learners WHERE id = ?', [lid]);
+  if (!saved) throw new Error('保存角色失败');
+  return {
+    ...saved,
+    archived: Boolean(saved.archived),
+    avatar_text: String(saved.avatar_text || String(saved.name || '').slice(0, 1)).slice(0, 2),
+  };
+}
+
+export async function deleteLearner(
+  db: DbAdapter,
+  learnerId: string,
+  opts: { familyId: string; actor?: string; ip?: string },
+) {
+  const lid = String(learnerId || '').trim();
+  if (!lid) throw new BadRequestError('必须指定要删除的角色 ID');
+  const existing = await ensureLearner(db, lid, opts.familyId);
+  if (!existing.archived) {
+    const cnt = await db.first<{ cnt: number }>(
+      "SELECT COUNT(*) AS cnt FROM learners WHERE COALESCE(archived, 0) = 0 AND COALESCE(family_id, 'default_family') = ?",
+      [opts.familyId],
+    );
+    if (Number(cnt?.cnt ?? 0) <= 1) {
+      throw new BadRequestError('本家庭至少保留 1 个启用中的角色，无法删除最后一个');
+    }
+  }
+  await db.run('DELETE FROM attempts WHERE learner_id = ?', [lid]);
+  await db.run('DELETE FROM sessions WHERE learner_id = ?', [lid]);
+  await db.run('DELETE FROM interest_events WHERE learner_id = ?', [lid]);
+  await db.run('DELETE FROM parent_notes WHERE learner_id = ?', [lid]);
+  await db.run('DELETE FROM activity_events WHERE learner_id = ?', [lid]);
+  await db.run('DELETE FROM ai_coaching_reports WHERE learner_id = ?', [lid]);
+  await db.run('DELETE FROM learner_theme_prefs WHERE learner_id = ?', [lid]);
+  await db.run('DELETE FROM learners WHERE id = ?', [lid]);
+  await logOp(db, 'learner.delete', 'learner', lid, { name: existing.name }, opts.actor || 'guardian', 'family', opts.familyId, opts.ip || '');
+  return { deleted_id: lid, name: String(existing.name) };
+}
+
+// ==================== Activity Events ====================
+
+export async function recordActivityEvent(
+  db: DbAdapter,
+  payload: Record<string, unknown>,
+  familyId = DEFAULT_FAMILY_ID,
+) {
+  const learnerId = String(payload.learner_id || '').trim();
+  if (!learnerId) throw new BadRequestError('learner_id 不能为空');
+  await ensureLearner(db, learnerId, familyId);
+  const eventType = String(payload.event_type || 'ui_action').trim().slice(0, 48) || 'ui_action';
+  const islandId = String(payload.island_id || '').trim().slice(0, 48);
+  const nodeId = String(payload.node_id || '').trim().slice(0, 64);
+  const moduleName = String(payload.module || '').trim().slice(0, 32);
+  const itemKey = String(payload.item_key || '').trim().slice(0, 80);
+  const durationMs = Math.max(0, Math.min(3_600_000, Math.trunc(Number(payload.duration_ms ?? 0) || 0)));
+  const pl = payload.payload && typeof payload.payload === 'object' ? payload.payload : {};
+  const stamp = nowIso();
+  const res = await db.run(
+    `INSERT INTO activity_events (family_id, learner_id, event_type, island_id, node_id, module, item_key, duration_ms, payload_json, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [familyId, learnerId, eventType, islandId, nodeId, moduleName, itemKey, durationMs, JSON.stringify(pl).slice(0, 2000), stamp],
+  );
+  return { id: res.lastRowId, learner_id: learnerId, event_type: eventType, created_at: stamp };
+}
+
+export async function listActivityEvents(
+  db: DbAdapter,
+  opts: { familyId: string; learnerId?: string; days?: number; eventType?: string; limit?: number },
+) {
+  const since = daysAgoIso(Math.max(1, opts.days ?? 7));
+  const limit = Math.max(1, Math.min(500, opts.limit ?? 120));
+  const clauses = ["COALESCE(family_id, 'default_family') = ?", 'created_at >= ?'];
+  const params: unknown[] = [opts.familyId, since];
+  if (opts.learnerId) {
+    clauses.push('learner_id = ?');
+    params.push(opts.learnerId);
+  }
+  if (opts.eventType) {
+    clauses.push('event_type = ?');
+    params.push(opts.eventType);
+  }
+  params.push(limit);
+  const rows = await db.all<Record<string, unknown>>(
+    `SELECT * FROM activity_events WHERE ${clauses.join(' AND ')} ORDER BY id DESC LIMIT ?`,
+    params,
+  );
+  return rows.map((r) => ({ ...r, payload: jsonLoad<Record<string, unknown>>(r.payload_json, {}) }));
+}
+
+// ==================== Island & Theme Prefs ====================
+
+export async function getFamilyIslandPrefs(db: DbAdapter, familyId: string) {
+  const islands = await getCmsIslands(db, false);
+  const rows = await db.all<{ island_id: string; enabled: number }>(
+    'SELECT island_id, enabled FROM family_island_prefs WHERE family_id = ?',
+    [familyId],
+  );
+  const prefMap = new Map(rows.map((r) => [String(r.island_id), Boolean(r.enabled)]));
+  return islands.map((isl) => ({
+    id: isl.id,
+    title: isl.title,
+    subtitle: isl.subtitle || '',
+    icon: isl.icon || '🏝️',
+    color: isl.color || '#0ea5e9',
+    node_count: Array.isArray(isl.nodes) ? isl.nodes.length : 0,
+    family_enabled: prefMap.has(String(isl.id)) ? prefMap.get(String(isl.id))! : true,
+  }));
+}
+
+export async function setFamilyIslandPrefs(
+  db: DbAdapter,
+  familyId: string,
+  prefs: Record<string, unknown>,
+  opts: { actor?: string; ip?: string } = {},
+) {
+  const validRows = await db.all<{ id: string }>('SELECT id FROM cms_islands');
+  const validIds = new Set(validRows.map((r) => r.id));
+  const stamp = nowIso();
+  const saved: Record<string, boolean> = {};
+  for (const [k, v] of Object.entries(prefs || {})) {
+    const clean = k.trim();
+    if (!validIds.has(clean)) continue;
+    const b = Boolean(v);
+    saved[clean] = b;
+    await db.run(
+      `INSERT INTO family_island_prefs (family_id, island_id, enabled, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(family_id, island_id) DO UPDATE SET enabled=excluded.enabled, updated_at=excluded.updated_at`,
+      [familyId, clean, b ? 1 : 0, stamp],
+    );
+  }
+  await logOp(db, 'family.islands.update', 'family_island_prefs', familyId, { prefs: saved }, opts.actor || 'guardian', 'family', familyId, opts.ip || '');
+  return getFamilyIslandPrefs(db, familyId);
+}
+
+export async function getLearnerThemePrefs(db: DbAdapter, familyId: string, learnerId: string) {
+  const lr = await ensureLearner(db, learnerId, familyId);
+  const stageId = String(lr.age_stage || '').trim() || (lr.experience_mode === 'toybox' ? 'sprout_1_3' : 'primary_low_6_8');
+  const stageMeta = await getCmsStage(db, stageId);
+  const allIslands = await getCmsIslands(db, false);
+  const stageIslands = filterIslandsForStage(allIslands, stageId);
+  const famRows = await db.all<{ island_id: string; enabled: number }>(
+    'SELECT island_id, enabled FROM family_island_prefs WHERE family_id = ?',
+    [familyId],
+  );
+  const lrRows = await db.all<{ island_id: string; enabled: number }>(
+    'SELECT island_id, enabled FROM learner_theme_prefs WHERE learner_id = ?',
+    [learnerId],
+  );
+  const famMap = new Map(famRows.map((r) => [String(r.island_id), Boolean(r.enabled)]));
+  const lrMap = new Map(lrRows.map((r) => [String(r.island_id), Boolean(r.enabled)]));
+  const themes = stageIslands.map((isl) => {
+    const iid = String(isl.id);
+    const enabled = lrMap.has(iid) ? lrMap.get(iid)! : (famMap.has(iid) ? famMap.get(iid)! : true);
+    return {
+      id: iid,
+      title: isl.title,
+      subtitle: isl.subtitle || '',
+      icon: isl.icon || '🏝️',
+      color: isl.color || '#0ea5e9',
+      node_count: Array.isArray(isl.nodes) ? isl.nodes.length : 0,
+      enabled,
+    };
+  });
+  return { learner: lr, stage: stageMeta, themes };
+}
+
+export async function setLearnerThemePrefs(
+  db: DbAdapter,
+  familyId: string,
+  learnerId: string,
+  prefs: Record<string, unknown>,
+  opts: { actor?: string; ip?: string } = {},
+) {
+  await ensureLearner(db, learnerId, familyId);
+  const validRows = await db.all<{ id: string }>('SELECT id FROM cms_islands');
+  const validIds = new Set(validRows.map((r) => r.id));
+  const stamp = nowIso();
+  const saved: Record<string, boolean> = {};
+  for (const [k, v] of Object.entries(prefs || {})) {
+    const clean = k.trim();
+    if (!validIds.has(clean)) continue;
+    const b = Boolean(v);
+    saved[clean] = b;
+    await db.run(
+      `INSERT INTO learner_theme_prefs (learner_id, island_id, enabled, updated_at)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT(learner_id, island_id) DO UPDATE SET enabled=excluded.enabled, updated_at=excluded.updated_at`,
+      [learnerId, clean, b ? 1 : 0, stamp],
+    );
+  }
+  await logOp(db, 'learner.themes.update', 'learner_theme_prefs', learnerId, { prefs: saved }, opts.actor || 'guardian', 'family', familyId, opts.ip || '');
+  return getLearnerThemePrefs(db, familyId, learnerId);
+}
+
+export async function getEffectiveThemesForLearner(
+  db: DbAdapter,
+  familyId: string,
+  learnerId: string,
+  ageStage: string,
+): Promise<IslandDef[]> {
+  const islands = await getCmsIslands(db, false);
+  const famRows = await db.all<{ island_id: string; enabled: number }>(
+    'SELECT island_id, enabled FROM family_island_prefs WHERE family_id = ?',
+    [familyId],
+  );
+  const lrRows = await db.all<{ island_id: string; enabled: number }>(
+    'SELECT island_id, enabled FROM learner_theme_prefs WHERE learner_id = ?',
+    [learnerId],
+  );
+  const famMap = new Map(famRows.map((r) => [String(r.island_id), Boolean(r.enabled)]));
+  const lrMap = new Map(lrRows.map((r) => [String(r.island_id), Boolean(r.enabled)]));
+  const enabledIslands = islands.filter((isl) => {
+    const iid = String(isl.id);
+    return lrMap.has(iid) ? lrMap.get(iid)! : (famMap.has(iid) ? famMap.get(iid)! : true);
+  });
+  return filterIslandsForStage(enabledIslands, ageStage) as unknown as IslandDef[];
+}
+
+// ==================== AI Analysis & Coaching ====================
+
+export async function buildAiAnalysisPacket(
+  db: DbAdapter,
+  learnerId: string,
+  days = 7,
+  familyId?: string | null,
+) {
+  const cleanDays = Math.max(1, Math.min(90, Math.floor(days || 7)));
+  const since = daysAgoIso(cleanDays - 1).slice(0, 10);
+  const learner = await ensureLearner(db, learnerId, familyId);
+  const ownerFam = String(learner.family_id || DEFAULT_FAMILY_ID);
+  const famRow = await db.first<{ name: string; guardian_name: string; notes: string }>(
+    'SELECT name, guardian_name, notes FROM families WHERE id = ?',
+    [ownerFam],
+  );
+  const attRows = await db.all<Record<string, unknown>>(
+    'SELECT * FROM attempts WHERE learner_id = ? AND substr(created_at,1,10) >= ? ORDER BY created_at DESC LIMIT 400',
+    [learnerId, since],
+  );
+  const evtRows = await db.all<Record<string, unknown>>(
+    'SELECT * FROM activity_events WHERE learner_id = ? AND substr(created_at,1,10) >= ? ORDER BY id DESC LIMIT 300',
+    [learnerId, since],
+  );
+  const noteRows = await db.all<Record<string, unknown>>(
+    'SELECT module, note, created_at FROM parent_notes WHERE learner_id = ? ORDER BY created_at DESC LIMIT 20',
+    [learnerId],
+  );
+  const intRows = await db.all<Record<string, unknown>>(
+    'SELECT theme, source, COUNT(*) AS cnt FROM interest_events WHERE learner_id = ? AND substr(created_at,1,10) >= ? GROUP BY theme, source ORDER BY cnt DESC',
+    [learnerId, since],
+  );
+
+  const indCounts = { independent: 0, hinted: 0, guided: 0 };
+  const byMod = new Map<string, Record<string, unknown>>();
+  const weakMap = new Map<string, Record<string, unknown>>();
+  for (const r of attRows) {
+    const ind = String(r.independence || 'independent') as keyof typeof indCounts;
+    if (ind in indCounts) indCounts[ind] += 1;
+    const m = String(r.module || '');
+    const st = (byMod.get(m) ?? { module: m, attempts: 0, correct: 0, mistakes: 0, independent: 0, hinted: 0, guided: 0 }) as Record<string, number | string>;
+    st.attempts = Number(st.attempts) + 1;
+    st.correct = Number(st.correct) + (r.is_correct ? 1 : 0);
+    st.mistakes = Number(st.mistakes) + (Number(r.mistakes_count) || 0);
+    st[ind] = Number(st[ind] || 0) + 1;
+    byMod.set(m, st);
+
+    if (!r.is_correct || ind !== 'independent' || Number(r.mistakes_count || 0) > 0) {
+      const k = `${m}:${String(r.item_key || '')}`;
+      const w = (weakMap.get(k) ?? { module: m, item_key: String(r.item_key || ''), item_label: String(r.item_label || ''), mistakes: 0, attempts: 0, non_independent: 0 }) as Record<string, number | string>;
+      w.attempts = Number(w.attempts) + 1;
+      w.mistakes = Number(w.mistakes) + (Number(r.mistakes_count) || 0);
+      if (ind !== 'independent') w.non_independent = Number(w.non_independent) + 1;
+      weakMap.set(k, w);
+    }
+  }
+
+  const eventSummary: Record<string, number> = {};
+  for (const er of evtRows) {
+    const et = String(er.event_type || '');
+    eventSummary[et] = (eventSummary[et] ?? 0) + 1;
+  }
+
+  const weakItems = [...weakMap.values()]
+    .sort((a, b) => Number(b.mistakes) - Number(a.mistakes) || Number(b.non_independent) - Number(a.non_independent))
+    .slice(0, 12);
+
+  const totalAtt = attRows.length;
+  const indRate = totalAtt ? Math.round((indCounts.independent / totalAtt) * 1000) / 10 : null;
+
+  const packet = {
+    generated_at: nowIso(),
+    period_days: cleanDays,
+    family: famRow ?? { name: '我的家庭', guardian_name: '家长', notes: '' },
+    learner: {
+      id: learner.id,
+      name: learner.name,
+      birth_ym: learner.birth_ym || '',
+      grade: learner.grade || learner.stage_note || '',
+      interests: learner.interests || '',
+      focus_notes: learner.focus_notes || '',
+      daily_goal_min: learner.daily_goal_min || 15,
+      visual_style: learner.visual_style || '',
+      companion: learner.companion || '',
+    },
+    stats: {
+      total_attempts: totalAtt,
+      independence_rate: indRate,
+      independence_counts: indCounts,
+      modules: [...byMod.values()],
+      weak_items: weakItems,
+      event_counts: eventSummary,
+      total_events: evtRows.length,
+    },
+    interests: intRows,
+    parent_notes: noteRows,
+  };
+
+  const prompt =
+    `你是一位温和、务实的儿童教育陪学顾问。请根据下面孩子近 ${cleanDays} 天的真实学习与娱乐过程数据，给家长写一份可直接照做的辅导建议。\n` +
+    `要求：1) 先肯定具体的进步和兴趣点；2) 指出最多 2 个最值得优先巩固的小卡点，说明可能原因；` +
+    `3) 给出未来一周每天 15 分钟内就能玩的家庭互动方法（低压力、不责备、具体到一句可以问孩子的话）。\n\n` +
+    `数据如下：\n${JSON.stringify(packet, null, 2)}`;
+
+  return { packet, prompt };
+}
+
+export async function listAiCoachingReports(
+  db: DbAdapter,
+  opts: { familyId: string; learnerId?: string; limit?: number },
+) {
+  const clauses = ["COALESCE(family_id, 'default_family') = ?"];
+  const params: unknown[] = [opts.familyId];
+  if (opts.learnerId) {
+    clauses.push('learner_id = ?');
+    params.push(opts.learnerId);
+  }
+  params.push(Math.max(1, Math.min(100, opts.limit ?? 50)));
+  const rows = await db.all<Record<string, unknown>>(
+    `SELECT * FROM ai_coaching_reports WHERE ${clauses.join(' AND ')} ORDER BY id DESC LIMIT ?`,
+    params,
+  );
+  return rows.map((r) => ({
+    ...r,
+    strengths: jsonLoad<unknown[]>(r.strengths_json, []),
+    focus_areas: jsonLoad<unknown[]>(r.focus_areas_json, []),
+    parent_tips: jsonLoad<unknown[]>(r.parent_tips_json, []),
+  }));
+}
+
+export async function createAiCoachingReport(
+  db: DbAdapter,
+  payload: Record<string, unknown>,
+  opts: { familyId: string; actor?: string; ip?: string },
+) {
+  const learnerId = String(payload.learner_id || '').trim();
+  const summaryMd = String(payload.summary_md || '').trim().slice(0, 8000);
+  if (!learnerId) throw new BadRequestError('必须选择孩子 learner_id');
+  if (!summaryMd) throw new BadRequestError('建议正文不能为空');
+  const title = String(payload.title || '阶段辅导建议').trim().slice(0, 100);
+  const periodDays = Math.max(1, Math.min(90, Math.floor(Number(payload.period_days ?? 7) || 7)));
+  const strengths = Array.isArray(payload.strengths) ? payload.strengths : [];
+  const focusAreas = Array.isArray(payload.focus_areas) ? payload.focus_areas : [];
+  const parentTips = Array.isArray(payload.parent_tips) ? payload.parent_tips : [];
+  const modelUsed = String(payload.model_used || 'manual/ai').trim().slice(0, 60);
+
+  await ensureLearner(db, learnerId, opts.familyId);
+  const stamp = nowIso();
+  const res = await db.run(
+    `INSERT INTO ai_coaching_reports (
+       family_id, learner_id, period_days, title, summary_md,
+       strengths_json, focus_areas_json, parent_tips_json, model_used, created_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      opts.familyId, learnerId, periodDays, title, summaryMd,
+      JSON.stringify(strengths), JSON.stringify(focusAreas), JSON.stringify(parentTips),
+      modelUsed, stamp,
+    ],
+  );
+  await logOp(db, 'coaching.create', 'ai_coaching_report', String(res.lastRowId), { learner_id: learnerId, title }, opts.actor || 'guardian', 'family', opts.familyId, opts.ip || '');
+  return {
+    id: res.lastRowId,
+    family_id: opts.familyId,
+    learner_id: learnerId,
+    period_days: periodDays,
+    title,
+    summary_md: summaryMd,
+    strengths,
+    focus_areas: focusAreas,
+    parent_tips: parentTips,
+    model_used: modelUsed,
+    created_at: stamp,
+  };
+}
+
+// ==================== Family Integrations (Agent Token & LLM) ====================
+
+export async function getFamilyIntegrations(db: DbAdapter, familyId: string, maskSecrets = true) {
+  let row = await db.first<Record<string, unknown>>('SELECT * FROM family_integrations WHERE family_id = ?', [familyId]);
+  if (!row) {
+    const stamp = nowIso();
+    await db.run(
+      `INSERT OR IGNORE INTO family_integrations (
+         family_id, agent_enabled, agent_token_hash, agent_token_preview,
+         llm_base_url, llm_api_key, llm_model, coaching_prompt, updated_at
+       ) VALUES (?, 1, '', '', '', '', '', '', ?)`,
+      [familyId, stamp],
+    );
+    row = await db.first<Record<string, unknown>>('SELECT * FROM family_integrations WHERE family_id = ?', [familyId]);
+  }
+  const tokenHash = String(row?.agent_token_hash || '');
+  const llmKey = String(row?.llm_api_key || '');
+  const out: Record<string, unknown> = {
+    enabled: row ? Boolean(row.agent_enabled) : true,
+    has_token: Boolean(tokenHash),
+    token_preview: String(row?.agent_token_preview || ''),
+    llm_base_url: String(row?.llm_base_url || ''),
+    llm_model: String(row?.llm_model || ''),
+    has_llm_key: Boolean(llmKey),
+    llm_api_key_masked: llmKey ? (llmKey.length > 8 ? `${llmKey.slice(0, 4)}…${llmKey.slice(-4)}` : '***') : '',
+    coaching_prompt: String(row?.coaching_prompt || ''),
+  };
+  if (!maskSecrets) {
+    out.llm_api_key = llmKey;
+  }
+  return out;
+}
+
+export async function updateFamilyIntegrations(
+  db: DbAdapter,
+  familyId: string,
+  payload: Record<string, unknown>,
+  opts: { actor?: string; ip?: string } = {},
+) {
+  const curRow = await db.first<Record<string, unknown>>('SELECT * FROM family_integrations WHERE family_id = ?', [familyId]);
+  let tokHash = String(curRow?.agent_token_hash || '');
+  let tokPrev = String(curRow?.agent_token_preview || '');
+  let newPlain = '';
+  if (payload.clear_token) {
+    tokHash = '';
+    tokPrev = '';
+  } else if (payload.regenerate_token) {
+    newPlain = `fef_${randomHex(20)}`;
+    tokHash = await hashToken(newPlain);
+    tokPrev = tokenPreview(newPlain);
+  }
+  const enabled = payload.enabled !== undefined ? (payload.enabled ? 1 : 0) : (curRow ? Number(curRow.agent_enabled) : 1);
+  const llmBaseUrl = payload.llm_base_url !== undefined ? String(payload.llm_base_url || '').trim().slice(0, 300) : String(curRow?.llm_base_url || '');
+  const llmModel = payload.llm_model !== undefined ? String(payload.llm_model || '').trim().slice(0, 100) : String(curRow?.llm_model || '');
+  const coachingPrompt = payload.coaching_prompt !== undefined ? String(payload.coaching_prompt || '').trim().slice(0, 2000) : String(curRow?.coaching_prompt || '');
+  let llmKey = String(curRow?.llm_api_key || '');
+  if (payload.llm_api_key !== undefined) {
+    const k = String(payload.llm_api_key || '').trim();
+    if (k && !k.startsWith('***')) llmKey = k.slice(0, 300);
+  }
+
+  await db.run(
+    `INSERT INTO family_integrations (
+       family_id, agent_enabled, agent_token_hash, agent_token_preview,
+       llm_base_url, llm_api_key, llm_model, coaching_prompt, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(family_id) DO UPDATE SET
+       agent_enabled=excluded.agent_enabled, agent_token_hash=excluded.agent_token_hash,
+       agent_token_preview=excluded.agent_token_preview, llm_base_url=excluded.llm_base_url,
+       llm_api_key=excluded.llm_api_key, llm_model=excluded.llm_model,
+       coaching_prompt=excluded.coaching_prompt, updated_at=excluded.updated_at`,
+    [familyId, enabled, tokHash, tokPrev, llmBaseUrl, llmKey, llmModel, coachingPrompt, nowIso()],
+  );
+  await logOp(db, 'family.integrations.update', 'family_integrations', familyId, { enabled: Boolean(enabled), has_token: Boolean(tokHash) }, opts.actor || 'guardian', 'family', familyId, opts.ip || '');
+  const res = await getFamilyIntegrations(db, familyId, true);
+  if (newPlain) res.new_token = newPlain;
+  return res;
+}
+
+export async function generateCoachingReportViaLlm(
+  db: DbAdapter,
+  learnerId: string,
+  days = 7,
+  familyId = DEFAULT_FAMILY_ID,
+) {
+  const cfg = await getFamilyIntegrations(db, familyId, false);
+  const baseUrl = String(cfg.llm_base_url || '').replace(/\/+$/, '');
+  const apiKey = String(cfg.llm_api_key || '').trim();
+  const model = String(cfg.llm_model || '').trim();
+  if (!baseUrl || !model) {
+    throw new BadRequestError('请先在「过程与 AI 辅导」配置 LLM Base URL 和模型名称，或复制提示词到自己的 Agent 中调用。');
+  }
+  const bundle = await buildAiAnalysisPacket(db, learnerId, days, familyId);
+  const sysPrompt = String(cfg.coaching_prompt || '').trim() ||
+    '你是一位温和、务实、尊重儿童天性的家庭教育陪学顾问。用清晰简洁的中文给家长写 15 分钟可执行建议，不要空话。';
+  const endpoint = baseUrl.endsWith('/chat/completions') ? baseUrl : `${baseUrl}/chat/completions`;
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+
+  const resp = await fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: 'system', content: sysPrompt },
+        { role: 'user', content: bundle.prompt },
+      ],
+      temperature: 0.5,
+    }),
+  });
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '');
+    throw new BadRequestError(`LLM 接口返回异常（HTTP ${resp.status}）：${errText.slice(0, 200)}`);
+  }
+  const data = (await resp.json()) as { choices?: Array<{ message?: { content?: string } }> };
+  const text = String(data?.choices?.[0]?.message?.content || '').trim();
+  if (!text) throw new BadRequestError('LLM 返回内容为空');
+  return createAiCoachingReport(db, {
+    learner_id: learnerId,
+    period_days: days,
+    title: `近 ${days} 天陪学观察与建议`,
+    summary_md: text,
+    model_used: model,
+  }, { familyId, actor: 'llm' });
+}
+
+// ==================== Feedback Threads ====================
+
+export async function listFeedbackThreads(
+  db: DbAdapter,
+  opts: { status?: string; familyId?: string | null; maskFamilyEmail?: boolean } = {},
+) {
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+  if (opts.status && (VALID_FEEDBACK_STATUSES as readonly string[]).includes(opts.status)) {
+    clauses.push('t.status = ?');
+    params.push(opts.status);
+  }
+  if (opts.familyId !== undefined && opts.familyId !== null) {
+    clauses.push("COALESCE(t.family_id, 'default_family') = ?");
+    params.push(opts.familyId);
+  }
+  let sql = `
+    SELECT t.*, COALESCE(f.name, '我的家庭') AS family_name, COALESCE(f.email, '') AS family_email
+    FROM feedback_threads t
+    LEFT JOIN families f ON f.id = t.family_id`;
+  if (clauses.length > 0) sql += ` WHERE ${clauses.join(' AND ')}`;
+  sql += ' ORDER BY t.updated_at DESC, t.id DESC';
+  const threads = await db.all<Record<string, unknown>>(sql, params);
+  const { maskEmail } = await import('./auth');
+  const out: Array<Record<string, unknown>> = [];
+  for (const t of threads) {
+    const msgs = await db.all<Record<string, unknown>>(
+      'SELECT * FROM feedback_messages WHERE thread_id = ? ORDER BY id ASC',
+      [t.id],
+    );
+    out.push({
+      ...t,
+      family_email: opts.maskFamilyEmail ? maskEmail(String(t.family_email || '')) : String(t.family_email || ''),
+      messages: msgs,
+    });
+  }
+  return out;
+}
+
+export async function createFeedbackThread(
+  db: DbAdapter,
+  payload: Record<string, unknown>,
+  opts: { familyId: string; ip?: string },
+) {
+  const content = String(payload.content || '').trim().slice(0, 2000);
+  if (!content) throw new BadRequestError('留言内容不能为空');
+  let title = String(payload.title || '').trim().slice(0, 100);
+  if (!title) title = content.slice(0, 24);
+  let category = String(payload.category || '功能建议').trim();
+  if (!(VALID_FEEDBACK_CATEGORIES as readonly string[]).includes(category)) category = '其他';
+  const learnerId = String(payload.learner_id || '').trim().slice(0, 48);
+  const senderName = String(payload.sender_name || '家长').trim().slice(0, 40);
+
+  if (learnerId) {
+    const lr = await db.first<{ family_id: string }>('SELECT family_id FROM learners WHERE id = ?', [learnerId]);
+    if (!lr || String(lr.family_id || DEFAULT_FAMILY_ID) !== opts.familyId) {
+      throw new ForbiddenError('无权引用其他家庭的孩子');
+    }
+  }
+  const stamp = nowIso();
+  const res = await db.run(
+    `INSERT INTO feedback_threads (family_id, learner_id, category, title, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, 'open', ?, ?)`,
+    [opts.familyId, learnerId, category, title, stamp, stamp],
+  );
+  const tid = Number(res.lastRowId);
+  await db.run(
+    `INSERT INTO feedback_messages (thread_id, sender_role, sender_name, content, created_at)
+     VALUES (?, 'parent', ?, ?, ?)`,
+    [tid, senderName, content, stamp],
+  );
+  await logOp(db, 'feedback.create', 'feedback_thread', String(tid), { category, title }, senderName, 'family', opts.familyId, opts.ip || '');
+  const all = await listFeedbackThreads(db, { familyId: opts.familyId });
+  return all.find((t) => Number(t.id) === tid) ?? null;
+}
+
+export async function replyFeedbackThread(
+  db: DbAdapter,
+  threadId: number,
+  content: string,
+  opts: { senderRole: 'parent' | 'platform'; senderName: string; familyId?: string | null; ip?: string },
+) {
+  const clean = String(content || '').trim().slice(0, 2000);
+  if (!clean) throw new BadRequestError('回复内容不能为空');
+  const thread = await db.first<Record<string, unknown>>('SELECT * FROM feedback_threads WHERE id = ?', [threadId]);
+  if (!thread) throw new BadRequestError('未找到该留言主题');
+  const ownerFam = String(thread.family_id || DEFAULT_FAMILY_ID);
+  if (opts.familyId && ownerFam !== opts.familyId) {
+    throw new ForbiddenError('无权回复其他家庭的留言');
+  }
+  const stamp = nowIso();
+  await db.run(
+    `INSERT INTO feedback_messages (thread_id, sender_role, sender_name, content, created_at)
+     VALUES (?, ?, ?, ?, ?)`,
+    [threadId, opts.senderRole, String(opts.senderName || '家长').slice(0, 40), clean, stamp],
+  );
+  const newStatus = opts.senderRole === 'platform' ? 'replied' : 'open';
+  await db.run('UPDATE feedback_threads SET status = ?, updated_at = ? WHERE id = ?', [newStatus, stamp, threadId]);
+  await logOp(db, `feedback.reply.${opts.senderRole}`, 'feedback_thread', String(threadId), { status: newStatus }, opts.senderName, opts.senderRole === 'platform' ? 'platform' : 'family', ownerFam, opts.ip || '');
+
+  if (opts.senderRole === 'platform') {
+    await queueReplyEmail(db, ownerFam, threadId, String(thread.title || ''), opts.senderName, clean);
+  }
+  const list = await listFeedbackThreads(db, { familyId: ownerFam, maskFamilyEmail: opts.senderRole === 'platform' });
+  return list.find((t) => Number(t.id) === threadId) ?? null;
+}
+
+export async function getFamilyOverview(db: DbAdapter, familyId: string, lanUrls?: LanUrls) {
+  const learners = await listLearnersFull(db, { includeArchived: true, familyId });
+  const lids = learners.map((l) => String(l.id));
+  let totalAttempts = 0;
+  if (lids.length > 0) {
+    const ph = lids.map(() => '?').join(',');
+    const row = await db.first<{ cnt: number }>(`SELECT COUNT(*) AS cnt FROM attempts WHERE learner_id IN (${ph})`, lids);
+    totalAttempts = Number(row?.cnt ?? 0);
+  }
+  const ev = await db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM activity_events WHERE COALESCE(family_id, 'default_family') = ?", [familyId]);
+  const rep = await db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM ai_coaching_reports WHERE COALESCE(family_id, 'default_family') = ?", [familyId]);
+  const openFb = await db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM feedback_threads WHERE COALESCE(family_id, 'default_family') = ? AND status = 'open'", [familyId]);
+  const totalFb = await db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM feedback_threads WHERE COALESCE(family_id, 'default_family') = ?", [familyId]);
+  const islands = await getFamilyIslandPrefs(db, familyId);
+  return {
+    family: await getFamily(db, familyId),
+    learners,
+    islands,
+    public_settings: await getPublicSiteSettings(db),
+    counts: {
+      learners: lids.length,
+      enabled_islands: islands.filter((i) => i.family_enabled).length,
+      total_islands: islands.length,
+      attempts: totalAttempts,
+      events: Number(ev?.cnt ?? 0),
+      coaching_reports: Number(rep?.cnt ?? 0),
+      open_feedback: Number(openFb?.cnt ?? 0),
+      total_feedback: Number(totalFb?.cnt ?? 0),
+    },
+    lan_urls: lanUrls ?? defaultLanUrls(),
+  };
+}

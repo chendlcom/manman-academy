@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.manman-academy.server</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/local/bin/node</string>
+		<string>/path/to/manman-academy/node_modules/.bin/tsx</string>
+		<string>/path/to/manman-academy/backend/src/node-server.ts</string>
+		<string>--host</string>
+		<string>127.0.0.1</string>
+		<string>--port</string>
+		<string>8788</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/path/to/manman-academy</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/usr/local/bin:/usr/bin:/bin</string>
+		<key>MANMAN_ALLOW_UNCLAIMED_DEFAULT</key>
+		<string>0</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/path/to/manman-academy/logs/server.out.log</string>
+	<key>StandardErrorPath</key>
+	<string>/path/to/manman-academy/logs/server.err.log</string>
+</dict>
+</plist>

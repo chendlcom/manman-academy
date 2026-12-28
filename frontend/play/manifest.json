@@ -1,0 +1,12 @@
+{
+  "name": "慢慢学院",
+  "short_name": "慢慢学院",
+  "description": "不着急，慢慢来 · 把世界弄真懂",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf7ef",
+  "theme_color": "#f59e0b",
+  "lang": "zh-CN",
+  "icons": []
+}

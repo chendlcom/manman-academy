@@ -1,0 +1,23 @@
+# systemd 服务示例（适用于自建 Linux 服务器部署 Node 22 + TypeScript 后端）
+
+[Unit]
+Description=Manman Academy (慢慢学院) Learning Web Server
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/srv/manman-academy
+Environment="MANMAN_HOST=127.0.0.1"
+Environment="MANMAN_PORT=8788"
+Environment="MANMAN_DATA_DIR=/srv/manman-academy/data"
+Environment="MANMAN_DB_PATH=/srv/manman-academy/data/manman_academy.db"
+Environment="MANMAN_ALLOW_UNCLAIMED_DEFAULT=0"
+EnvironmentFile=-/srv/manman-academy/ops/.env
+ExecStart=/srv/manman-academy/node_modules/.bin/tsx backend/src/node-server.ts
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
