@@ -46,7 +46,38 @@ async function api(url, body) {
   return data;
 }
 
-const state = { stages: [], islands: [], items: [], ageStages: [], stageFilter: '', itemModuleFilter: '', cmsEditorTab: 'stage' };
+const state = {
+  stages: [],
+  islands: [],
+  items: [],
+  ageStages: [],
+  stageFilter: '',
+  itemModuleFilter: '',
+  cmsEditorTab: 'stage',
+  families: [],
+  expandedFamilies: new Set(),
+  familyLearnersCache: new Map(),
+};
+
+const STAGE_LABEL_MAP = {
+  sprout_1_3: 'S1 萌芽感官',
+  preschool_3_6: 'S2 启蒙乐园',
+  primary_low_6_8: 'S3 筑基冒险',
+  primary_high_9_12: 'S4 进阶探险',
+};
+const STYLE_LABEL_MAP = {
+  storybook: '暖色绘本风',
+  candy: '明快糖果风',
+};
+const COMPANION_LABEL_MAP = {
+  mengke: '星愿小萌灵',
+  truck: '工程小卡车精灵',
+};
+
+function fmtTime(raw) {
+  const s = String(raw || '').trim();
+  return s ? s.replace('T', ' ').slice(0, 16) : '—';
+}
 
 function fmtStageBadges(stages) {
   const arr = Array.isArray(stages) ? stages : [];
@@ -104,7 +135,7 @@ function setStageChecks(attr, stages) {
 }
 
 function switchTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
   if (tab === 'families') loadFamilies();
   if (tab === 'cms') loadCms();
@@ -128,30 +159,165 @@ async function loadOverview() {
   fbBadge.classList.toggle('hidden', !c.open_feedback);
 }
 
+function renderFamilyDetailHtml(fam, learners) {
+  const meta = `
+    <div class="fam-meta-bar">
+      <span>家长称呼：<b>${esc(fam?.guardian_name || '爸爸妈妈')}</b></span>
+      <span>注册时间：<b>${esc(fmtTime(fam?.created_at))}</b></span>
+      <span>最近登录：<b>${esc(fmtTime(fam?.last_login_at))}</b></span>
+      <span>过程事件总数：<b>${Number(fam?.events_count ?? 0)}</b></span>
+    </div>`;
+  if (!learners.length) {
+    return `<div class="fam-detail-panel">${meta}<div class="fam-empty-note">该家庭暂无孩子或角色档案。</div></div>`;
+  }
+  const rowsHtml = learners.map((lr, i) => {
+    const roleLabel = lr.role === 'guardian' ? '监护人（测试）' : '孩子';
+    const stageLabel = lr.role === 'guardian' ? '—' : (STAGE_LABEL_MAP[lr.age_stage] || lr.age_stage || '—');
+    const styleLabel = STYLE_LABEL_MAP[lr.visual_style] || lr.visual_style || '—';
+    const compLabel = COMPANION_LABEL_MAP[lr.companion] || lr.companion || '—';
+    const accText = lr.accuracy_rate === null || lr.accuracy_rate === undefined ? '—' : `${lr.accuracy_rate}%`;
+    const indText = lr.independence_rate === null || lr.independence_rate === undefined ? '—' : `${lr.independence_rate}%`;
+    const gradeText = lr.grade ? ` · ${esc(lr.grade)}` : '';
+    const archTag = lr.archived ? ' <span class="arch-tag">已归档</span>' : '';
+    return `
+      <tr class="${lr.archived ? 'is-archived' : ''}">
+        <td>${i + 1}</td>
+        <td><strong>${esc(lr.name)}</strong>${archTag}<div class="sub-muted">${esc(roleLabel)}${gradeText}</div></td>
+        <td>${esc(stageLabel)}</td>
+        <td><div>${esc(styleLabel)}</div><div class="sub-muted">${esc(compLabel)}</div></td>
+        <td><b>${Number(lr.attempts_count ?? 0)}</b><div class="sub-muted">对 ${Number(lr.correct_count ?? 0)}</div></td>
+        <td>${esc(accText)}</td>
+        <td>${esc(indText)}</td>
+        <td>${Number(lr.recent_7d_attempts ?? 0)} / ${Number(lr.active_days ?? 0)}天</td>
+        <td>${Number(lr.events_count ?? 0)}</td>
+        <td>${esc(fmtTime(lr.last_active_at))}</td>
+      </tr>`;
+  }).join('');
+
+  return `
+    <div class="fam-detail-panel">
+      ${meta}
+      <div class="sub-table-wrap">
+        <table class="child-sub-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>孩子 / 角色</th>
+              <th>成长阶段</th>
+              <th>画风与伙伴</th>
+              <th>累计练习</th>
+              <th>正确率</th>
+              <th>独立率</th>
+              <th>近7天 / 活跃天</th>
+              <th>过程事件</th>
+              <th>最近活跃</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+async function toggleFamilyDetail(fid, forceOpen = false) {
+  const detailRow = document.querySelector(`[data-detail-for="${CSS.escape(fid)}"]`);
+  const detailCell = detailRow?.querySelector('td');
+  const mainRow = document.querySelector(`[data-fam-row="${CSS.escape(fid)}"]`);
+  const expandBtn = document.querySelector(`[data-expand-fam="${CSS.escape(fid)}"]`);
+  const actionBtn = document.querySelector(`[data-expand-label="${CSS.escape(fid)}"]`);
+  if (!detailRow || !detailCell) return;
+
+  const willOpen = forceOpen ? true : !state.expandedFamilies.has(fid);
+  if (!willOpen) {
+    state.expandedFamilies.delete(fid);
+    detailRow.classList.add('hidden');
+    mainRow?.classList.remove('is-expanded');
+    if (expandBtn) {
+      expandBtn.textContent = '▸';
+      expandBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (actionBtn) actionBtn.textContent = '展开';
+    return;
+  }
+
+  state.expandedFamilies.add(fid);
+  detailRow.classList.remove('hidden');
+  mainRow?.classList.add('is-expanded');
+  if (expandBtn) {
+    expandBtn.textContent = '▾';
+    expandBtn.setAttribute('aria-expanded', 'true');
+  }
+  if (actionBtn) actionBtn.textContent = '收起';
+
+  const fam = state.families.find((x) => x.id === fid);
+  if (state.familyLearnersCache.has(fid)) {
+    detailCell.innerHTML = renderFamilyDetailHtml(fam, state.familyLearnersCache.get(fid));
+    return;
+  }
+  detailCell.innerHTML = '<div class="fam-detail-panel"><div class="fam-empty-note">正在加载孩子与学习统计…</div></div>';
+  try {
+    const res = await api(`/api/platform/families/learners?family_id=${encodeURIComponent(fid)}`);
+    const learners = res.learners || [];
+    state.familyLearnersCache.set(fid, learners);
+    if (state.expandedFamilies.has(fid)) {
+      detailCell.innerHTML = renderFamilyDetailHtml(fam, learners);
+    }
+  } catch (err) {
+    detailCell.innerHTML = `<div class="fam-detail-panel"><div class="fam-empty-note" style="color:var(--danger);">加载失败：${esc(err.message)}</div></div>`;
+  }
+}
+
 async function loadFamilies() {
   const q = encodeURIComponent($('#famSearch').value.trim());
   const st = encodeURIComponent($('#famStatusFilter').value);
   const res = await api(`/api/platform/families?search=${q}&status=${st}`);
   const rows = res.families || [];
+  state.families = rows;
+  state.familyLearnersCache.clear();
   $('#familiesBody').innerHTML = rows.length
-    ? rows.map((f, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td><b>${esc(f.name)}</b></td>
-          <td><code style="font-size:11.5px;">${esc(f.id)}</code></td>
-          <td>${esc(f.email || '—')}</td>
-          <td>${esc(f.phone || '—')}</td>
+    ? rows.map((f, idx) => {
+        const fid = String(f.id);
+        const isOpen = state.expandedFamilies.has(fid);
+        return `
+        <tr class="fam-row ${isOpen ? 'is-expanded' : ''}" data-fam-row="${esc(fid)}">
+          <td style="white-space:nowrap;">
+            <button class="expand-btn" data-expand-fam="${esc(fid)}" type="button" aria-expanded="${isOpen ? 'true' : 'false'}" aria-label="展开家庭孩子统计">${isOpen ? '▾' : '▸'}</button>
+            <span>${idx + 1}</span>
+          </td>
+          <td><b>${esc(f.name)}</b><div class="sub-muted">${esc(f.guardian_name || '爸爸妈妈')}</div></td>
+          <td><code style="font-size:11.5px;">${esc(fid)}</code></td>
+          <td style="word-break:break-all;">${esc(f.email || '—')}</td>
+          <td style="white-space:nowrap;">${esc(f.phone || '—')}</td>
           <td>${f.is_claimed ? '已认领' : '未认领'}</td>
           <td>${f.learners_count} / ${f.attempts_count} / ${f.feedback_count}</td>
           <td><span class="status-pill ${esc(f.status)}">${f.status === 'active' ? '启用' : '停用'}</span></td>
-          <td>
-            <button class="btn sm ${f.status === 'active' ? 'ghost' : 'primary'}" data-toggle-fam="${esc(f.id)}" data-next-st="${f.status === 'active' ? 'disabled' : 'active'}" type="button">
-              ${f.status === 'active' ? '停用' : '启用'}
-            </button>
+          <td style="white-space:nowrap;">
+            <div class="row-actions">
+              <button class="btn sm ghost" data-expand-label="${esc(fid)}" type="button">${isOpen ? '收起' : '展开'}</button>
+              <button class="btn sm ${f.status === 'active' ? 'ghost' : 'primary'}" data-toggle-fam="${esc(fid)}" data-next-st="${f.status === 'active' ? 'disabled' : 'active'}" type="button">
+                ${f.status === 'active' ? '停用' : '启用'}
+              </button>
+            </div>
           </td>
-        </tr>`).join('')
+        </tr>
+        <tr class="fam-detail-row ${isOpen ? '' : 'hidden'}" data-detail-for="${esc(fid)}">
+          <td colspan="9"></td>
+        </tr>`;
+      }).join('')
     : '<tr><td colspan="9" style="text-align:center;color:var(--muted);">暂无匹配的家庭</td></tr>';
 
+  document.querySelectorAll('[data-fam-row]').forEach((tr) => {
+    tr.onclick = (e) => {
+      if (e.target.closest('button, a, code, input, select')) return;
+      toggleFamilyDetail(tr.dataset.famRow);
+    };
+  });
+  document.querySelectorAll('[data-expand-fam]').forEach((btn) => {
+    btn.onclick = () => toggleFamilyDetail(btn.dataset.expandFam);
+  });
+  document.querySelectorAll('[data-expand-label]').forEach((btn) => {
+    btn.onclick = () => toggleFamilyDetail(btn.dataset.expandLabel);
+  });
   document.querySelectorAll('[data-toggle-fam]').forEach((btn) => {
     btn.onclick = async () => {
       const fid = btn.dataset.toggleFam;
@@ -165,6 +331,12 @@ async function loadFamilies() {
       } catch (err) { showToast(err.message); }
     };
   });
+
+  for (const f of rows) {
+    if (state.expandedFamilies.has(String(f.id))) {
+      toggleFamilyDetail(String(f.id), true);
+    }
+  }
 }
 
 async function loadCms() {
@@ -419,7 +591,7 @@ async function boot() {
 }
 
 function bindEvents() {
-  document.querySelectorAll('.tab-btn').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
+  document.querySelectorAll('.tab-btn[data-tab]').forEach((b) => { b.onclick = () => switchTab(b.dataset.tab); });
   $('#setupForm').onsubmit = async (e) => {
     e.preventDefault();
     try {

@@ -85,7 +85,7 @@
 
       <div class="gate-error hidden" id="authError"></div>
       <div class="gate-links">
-        <a href="/about">← 返回慢慢学院介绍页</a> · <a href="/">学习主页</a>
+        <a href="/home">← 返回慢慢学院首页</a> · <a href="/">学习主页</a>
       </div>
     </div>
   </section>
@@ -101,11 +101,12 @@
         </div>
       </div>
       <nav class="tab-nav">
+        <a class="tab-btn" href="/home">首页</a>
         <button class="tab-btn active" data-tab="family" type="button">家庭与孩子</button>
         <button class="tab-btn" data-tab="islands" type="button">阶段与主题</button>
         <button class="tab-btn" data-tab="ai" type="button">过程与 AI 辅导</button>
         <button class="tab-btn" data-tab="feedback" type="button">留言反馈 <span class="badge hidden" id="fbBadge">0</span></button>
-        <button class="tab-btn" data-tab="donate" type="button">免费与支持</button>
+        <button class="tab-btn" data-tab="donate" type="button">关于</button>
       </nav>
       <div class="top-actions">
         <a class="btn ghost sm" href="/">进入学习主页</a>
@@ -183,6 +184,16 @@
                 <label>出生年月 <input id="lrBirth" type="text" maxlength="12" placeholder="2020-07 或 2023年2月"></label>
                 <div style="display:flex;align-items:flex-end;padding-bottom:8px;font-size:12px;color:var(--muted);" id="lrStageHint">填写出生年月可自动推荐阶段</div>
               </div>
+              <input type="hidden" id="lrVisualStyle" value="storybook">
+              <input type="hidden" id="lrCompanion" value="truck">
+              <div class="pref-field-group">
+                <div class="pref-field-label">默认画风 <small>孩子打开学习主页默认使用</small></div>
+                <div class="pref-picker-grid" id="lrStylePicker"></div>
+              </div>
+              <div class="pref-field-group">
+                <div class="pref-field-label">默认陪伴伙伴 <small>学习主页右下角小精灵</small></div>
+                <div class="pref-picker-grid" id="lrCompanionPicker"></div>
+              </div>
               <label>兴趣爱好（仅本家可见）<input id="lrInterests" type="text" maxlength="200"></label>
               <label>观察与关注点（仅本家可见）<input id="lrFocus" type="text" maxlength="300"></label>
               <label class="inline-check"><input id="lrArchived" type="checkbox"> 归档隐藏该角色</label>
@@ -202,13 +213,29 @@
             <h2>为每个孩子选择阶段与主题</h2>
             <button class="btn primary sm" id="saveIslandsBtn" type="button">保存该孩子的主题选择</button>
           </div>
-          <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">先选孩子 → 再选成长阶段 → 勾选该阶段要开启的主题。各主题里的具体关卡和内容由平台后台统一维护。</p>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">先选孩子 → 可直接切换成长阶段、默认画风、陪伴伙伴与该阶段要开启的主题。各主题里的具体关卡和内容由平台后台统一维护。</p>
           <div id="themeChildTabs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
           <div id="themeStageBox" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#f8fafc;margin-bottom:14px;">
             <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;">当前阶段
               <select id="themeChildStageSelect" style="padding:7px 10px;border:1.5px solid var(--border);border-radius:10px;background:#fff;"></select>
             </label>
             <span id="themeChildStageMeta" style="font-size:13px;color:var(--muted);"></span>
+          </div>
+          <div id="themeAppearanceBox" class="appearance-box">
+            <div class="appearance-box-head">
+              <strong>默认画风与陪伴伙伴</strong>
+              <small>点击即切换，孩子打开学习主页默认生效</small>
+            </div>
+            <div class="appearance-box-grid">
+              <div>
+                <div class="pref-field-label">画风</div>
+                <div class="pref-picker-grid" id="themeStylePicker"></div>
+              </div>
+              <div>
+                <div class="pref-field-label">陪伴伙伴</div>
+                <div class="pref-picker-grid" id="themeCompanionPicker"></div>
+              </div>
+            </div>
           </div>
           <div class="island-toggle-grid" id="islandToggleGrid"></div>
         </div>
@@ -297,7 +324,7 @@
         </div>
       </section>
 
-      <!-- Tab 5: 免费与支持 -->
+      <!-- Tab 5: 关于（发起人、免费与支持、免责声明） -->
       <section class="tab-pane hidden" id="tab-donate">
         <div class="card donate-preview" id="donateCard"></div>
       </section>

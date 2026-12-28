@@ -3911,10 +3911,103 @@ function openSettingsModal() {
   $('#settingsModalScrim').classList.remove('hidden');
 }
 
+/* ==================== 平板全屏切换与 PWA 检测 ==================== */
+function isStandalonePwa() {
+  try {
+    if (window.navigator && window.navigator.standalone === true) return true;
+    if (window.matchMedia && (
+      window.matchMedia('(display-mode: standalone)').matches
+      || window.matchMedia('(display-mode: fullscreen)').matches
+    )) return true;
+  } catch (_) {}
+  return false;
+}
+
+function getFullscreenElement() {
+  return document.fullscreenElement
+    || document.webkitFullscreenElement
+    || document.mozFullScreenElement
+    || document.msFullscreenElement
+    || null;
+}
+
+function syncFullscreenBtn() {
+  const btn = $('#fullscreenBtn');
+  if (!btn) return;
+  if (isStandalonePwa()) {
+    btn.classList.add('hidden');
+    return;
+  }
+  btn.classList.remove('hidden');
+  const active = Boolean(getFullscreenElement());
+  btn.classList.toggle('is-fs', active);
+  btn.setAttribute('aria-label', active ? '退出全屏' : '全屏显示');
+  btn.setAttribute('title', active ? '退出全屏' : '全屏显示');
+  const enterIcon = btn.querySelector('.fs-enter');
+  const exitIcon = btn.querySelector('.fs-exit');
+  if (enterIcon) enterIcon.classList.toggle('hidden', active);
+  if (exitIcon) exitIcon.classList.toggle('hidden', !active);
+}
+
+function openFullscreenGuide() {
+  $('#fullscreenGuideScrim')?.classList.remove('hidden');
+}
+
+async function toggleFullscreen() {
+  unlockAudio();
+  const fsEl = getFullscreenElement();
+  if (fsEl) {
+    const exitFn = document.exitFullscreen
+      || document.webkitExitFullscreen
+      || document.mozCancelFullScreen
+      || document.msExitFullscreen;
+    if (exitFn) {
+      try {
+        await exitFn.call(document);
+      } catch (_) {}
+    }
+    syncFullscreenBtn();
+    setTimeout(resizeFxCanvas, 120);
+    return;
+  }
+
+  const root = document.documentElement;
+  const reqFn = root.requestFullscreen
+    || root.webkitRequestFullscreen
+    || root.mozRequestFullScreen
+    || root.msRequestFullscreen;
+  if (!reqFn) {
+    openFullscreenGuide();
+    return;
+  }
+  try {
+    const ret = reqFn.call(root, { navigationUI: 'hide' });
+    if (ret && typeof ret.then === 'function') await ret;
+    setTimeout(() => {
+      syncFullscreenBtn();
+      resizeFxCanvas();
+      if (!getFullscreenElement()) openFullscreenGuide();
+    }, 180);
+  } catch (_) {
+    openFullscreenGuide();
+  }
+}
+
 function bindModals() {
   $('#learnerModalBtn').onclick = () => { unlockAudio(); openLearnerModal(); };
   const simBannerBtn = $('#simBanner');
   if (simBannerBtn) simBannerBtn.onclick = () => { unlockAudio(); openLearnerModal(); };
+  const fsBtn = $('#fullscreenBtn');
+  if (fsBtn) {
+    fsBtn.onclick = () => { toggleFullscreen(); };
+    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach((evt) => {
+      document.addEventListener(evt, () => {
+        syncFullscreenBtn();
+        setTimeout(resizeFxCanvas, 120);
+      });
+    });
+    syncFullscreenBtn();
+  }
   $('#mapModalBtn').onclick = () => { unlockAudio(); openMapModal(); };
   $('#settingsModalBtn').onclick = () => { unlockAudio(); openSettingsModal(); };
 
@@ -4151,21 +4244,30 @@ function openDonateModal() {
   const s = state.data?.site_settings || {};
   const sp = s.site_profile || {};
   const dn = s.donation || {};
-  $('#donateHeadline').textContent = `❤️ ${dn.headline || '免费使用与自愿支持'}`;
+  $('#donateHeadline').textContent = `关于慢慢学院`;
   const qrHtml = dn.qr_image_data
     ? `<div class="donate-qr"><img src="${esc(dn.qr_image_data)}" alt="${esc(dn.qr_label || '赞赏码')}"><small>${esc(dn.qr_label || '')}</small></div>`
     : `<div class="donate-qr-empty">${esc(dn.qr_label || '可在后台上传赞赏二维码或填写支持链接')}</div>`;
   const linkHtml = dn.donate_url
     ? `<a class="btn-print" href="${esc(dn.donate_url)}" target="_blank" rel="noopener">前往支持链接 ↗</a>`
     : '';
-  const repoHtml = sp.repo_url
-    ? `<a class="btn-soft-action" href="${esc(sp.repo_url)}" target="_blank" rel="noopener">开源共创仓库 ↗</a>`
-    : '';
+  const repoUrl = String(sp.repo_url || '').trim() || 'https://github.com/chendlcom/manman-academy';
+  const repoHtml = `<a class="btn-soft-action" href="${esc(repoUrl)}" target="_blank" rel="noopener">慢慢学院开源仓库（GitHub）↗</a>`;
   $('#donateBody').innerHTML = `
+    <div style="text-align:left;padding:12px 14px;border:1px solid #fde68a;border-radius:12px;background:#fffdf7;margin-bottom:12px;">
+      <strong style="display:block;font-size:14.5px;margin-bottom:4px;">发起人：德文陈（Devin Chen）</strong>
+      <p style="margin:0 0 8px;font-size:13px;line-height:1.65;color:#4b5563;">曾任阿里巴巴资深开发、华为技术专家；2025 年离开大厂投入创业、内容创作与 AI 研究，发起「汤姆店」，并结合家庭陪学实践持续打磨免费的「慢慢学院」。</p>
+      <a class="btn-soft-action" href="https://devinchen.cc/" target="_blank" rel="noopener" style="display:inline-flex;">访问德文陈主页（devinchen.cc）↗</a>
+    </div>
+    <p class="donate-desc" style="font-weight:700;margin-bottom:4px;">${esc(dn.headline || '免费使用与自愿支持')}</p>
     <p class="donate-desc">${esc(dn.description || '本系统永久免费，自愿支持共创。')}</p>
     ${sp.open_source_note ? `<p class="donate-os">${esc(sp.open_source_note)}</p>` : ''}
-    ${dn.enabled !== false ? `${qrHtml}<div class="parent-action-row">${linkHtml}${repoHtml}</div>` : '<p class="donate-os">当前已关闭捐赠入口，全部功能免费开放。</p>'}
+    ${dn.enabled !== false ? `${qrHtml}<div class="parent-action-row">${linkHtml}${repoHtml}</div>` : `<div class="parent-action-row">${repoHtml}</div><p class="donate-os">当前已关闭捐赠入口，全部功能免费开放。</p>`}
     <p class="donate-thanks">${esc(dn.thank_you_note || '无论是否捐赠，所有学习功能永远完全免费开放。')}</p>
+    <div style="text-align:left;margin-top:12px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;line-height:1.65;color:#475569;">
+      <strong style="display:block;color:#1f2937;margin-bottom:3px;">免责声明</strong>
+      本平台仅为家庭日常陪学辅助工具，不替代学校教育、专业评估或医疗诊断；请家长陪同并注意护眼时长。站内内容与 AI 建议仅供参考；受网络与云服务限制不承诺永不中断，重要记录建议定期导出留存。
+    </div>
   `;
   $('#donateModalScrim').classList.remove('hidden');
 }
@@ -4226,6 +4328,9 @@ function init() {
   window.addEventListener('resize', resizeFxCanvas);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') eyeRestTick();
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) loadBootstrap(state.learnerId, state.simulateLearnerId).catch(() => {});
   });
   document.body.addEventListener('pointerdown', () => { unlockAudio(); resetIdleTimer(); });
   document.body.addEventListener('keydown', resetIdleTimer);

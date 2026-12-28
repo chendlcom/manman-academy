@@ -2,7 +2,7 @@ import type { DbAdapter } from '../db/types';
 import { getAgeStage } from '../lib/content';
 import { constantTimeEqualStr, hashToken, randomHex } from '../lib/crypto';
 import { BadRequestError } from '../lib/errors';
-import { nowIso } from '../lib/time';
+import { daysAgoIso, nowIso } from '../lib/time';
 import { maskEmail, maskPhone, revokeFamilySessions } from './auth';
 import { defaultLanUrls, type LanUrls } from './learning';
 
@@ -18,7 +18,7 @@ export const DEFAULT_SITE_SETTINGS: Record<string, Record<string, unknown>> = {
     site_title: '慢慢学院',
     tagline: '不着急，慢慢来 · 把世界弄真懂',
     open_source_note: '慢慢学院永久免费、无广告，家庭数据严格隔离。不在乎考多少分，只在乎孩子真正理解了什么、保持钻研精神与有活力的生活态度。',
-    repo_url: '',
+    repo_url: 'https://github.com/chendlcom/manman-academy',
   },
   donation: {
     enabled: true,
@@ -250,14 +250,16 @@ export async function updateSiteSettings(
   return getPlatformSettings(db);
 }
 
-// ==================== Families (Masked) & Overview ====================
+// ==================== Families & Overview ====================
 
-function formatFamilyMasked(row: Record<string, unknown>) {
+function formatFamilySummary(row: Record<string, unknown>, maskContact = true) {
+  const email = String(row.email || '');
+  const phone = String(row.phone || '');
   return {
     id: String(row.id),
     name: String(row.name),
-    email: maskEmail(String(row.email || '')),
-    phone: maskPhone(String(row.phone || '')),
+    email: maskContact ? maskEmail(email) : email,
+    phone: maskContact ? maskPhone(phone) : phone,
     guardian_name: String(row.guardian_name || '爸爸妈妈'),
     is_claimed: Boolean(row.is_claimed),
     status: String(row.status || 'active'),
@@ -267,7 +269,13 @@ function formatFamilyMasked(row: Record<string, unknown>) {
   };
 }
 
-export async function listFamiliesMasked(db: DbAdapter, search = '', status = '') {
+export async function listFamiliesMasked(
+  db: DbAdapter,
+  search = '',
+  status = '',
+  opts: { maskContact?: boolean } = {},
+) {
+  const maskContact = opts.maskContact ?? true;
   const q = String(search || '').trim().toLowerCase();
   const clauses: string[] = [];
   const params: unknown[] = [];
@@ -276,9 +284,14 @@ export async function listFamiliesMasked(db: DbAdapter, search = '', status = ''
     params.push(status.trim());
   }
   if (q) {
-    clauses.push('(name_norm LIKE ? OR id LIKE ? OR guardian_name LIKE ?)');
     const like = `%${q}%`;
-    params.push(like, like, like);
+    if (maskContact) {
+      clauses.push('(name_norm LIKE ? OR id LIKE ? OR guardian_name LIKE ?)');
+      params.push(like, like, like);
+    } else {
+      clauses.push('(name_norm LIKE ? OR id LIKE ? OR guardian_name LIKE ? OR LOWER(email) LIKE ? OR phone LIKE ?)');
+      params.push(like, like, like, like, like);
+    }
   }
   let sql = 'SELECT * FROM families';
   if (clauses.length > 0) sql += ` WHERE ${clauses.join(' AND ')}`;
@@ -286,7 +299,7 @@ export async function listFamiliesMasked(db: DbAdapter, search = '', status = ''
   const rows = await db.all<Record<string, unknown>>(sql, params);
   const out: Array<Record<string, unknown>> = [];
   for (const r of rows) {
-    const fd = formatFamilyMasked(r) as Record<string, unknown>;
+    const fd = formatFamilySummary(r, maskContact) as Record<string, unknown>;
     const fid = String(fd.id);
     const lc = await db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM learners WHERE COALESCE(family_id, 'default_family') = ? AND COALESCE(archived, 0) = 0", [fid]);
     const ac = await db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM attempts WHERE learner_id IN (SELECT id FROM learners WHERE COALESCE(family_id, 'default_family') = ?)", [fid]);
@@ -299,6 +312,100 @@ export async function listFamiliesMasked(db: DbAdapter, search = '', status = ''
     out.push(fd);
   }
   return out;
+}
+
+export async function listFamilyLearnersWithStats(db: DbAdapter, familyId: string) {
+  const fid = String(familyId || '').trim();
+  if (!fid) throw new BadRequestError('必须指定 family_id');
+  const fam = await db.first<{ id: string }>('SELECT id FROM families WHERE id = ?', [fid]);
+  if (!fam) throw new BadRequestError('未找到该家庭');
+
+  const learners = await db.all<Record<string, unknown>>(
+    `SELECT id, name, role, age_stage, experience_mode, birth_ym, grade,
+            visual_style, companion, daily_goal_min, archived, created_at, updated_at
+     FROM learners
+     WHERE COALESCE(family_id, 'default_family') = ?
+     ORDER BY COALESCE(sort_order, 10) ASC, is_primary DESC, id ASC`,
+    [fid],
+  );
+  if (!learners.length) return [];
+
+  const lids = learners.map((l) => String(l.id));
+  const ph = lids.map(() => '?').join(',');
+  const cutoff7d = daysAgoIso(7);
+
+  const attRows = await db.all<{
+    learner_id: string;
+    attempts_count: number;
+    correct_count: number;
+    independent_count: number;
+    recent_7d_attempts: number;
+    active_days: number;
+    last_attempt_at: string | null;
+  }>(
+    `SELECT learner_id,
+            COUNT(*) AS attempts_count,
+            SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS correct_count,
+            SUM(CASE WHEN independence = 'independent' THEN 1 ELSE 0 END) AS independent_count,
+            SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS recent_7d_attempts,
+            COUNT(DISTINCT substr(created_at, 1, 10)) AS active_days,
+            MAX(created_at) AS last_attempt_at
+     FROM attempts
+     WHERE learner_id IN (${ph})
+     GROUP BY learner_id`,
+    [cutoff7d, ...lids],
+  );
+
+  const evtRows = await db.all<{
+    learner_id: string;
+    events_count: number;
+    last_event_at: string | null;
+  }>(
+    `SELECT learner_id,
+            COUNT(*) AS events_count,
+            MAX(created_at) AS last_event_at
+     FROM activity_events
+     WHERE learner_id IN (${ph})
+     GROUP BY learner_id`,
+    lids,
+  );
+
+  const attMap = new Map(attRows.map((r) => [String(r.learner_id), r]));
+  const evtMap = new Map(evtRows.map((r) => [String(r.learner_id), r]));
+
+  return learners.map((lr) => {
+    const lid = String(lr.id);
+    const att = attMap.get(lid);
+    const evt = evtMap.get(lid);
+    const attemptsCount = Number(att?.attempts_count ?? 0);
+    const correctCount = Number(att?.correct_count ?? 0);
+    const independentCount = Number(att?.independent_count ?? 0);
+    const lastAtt = String(att?.last_attempt_at || '');
+    const lastEvt = String(evt?.last_event_at || '');
+    const lastActive = lastAtt && lastEvt ? (lastAtt >= lastEvt ? lastAtt : lastEvt) : (lastAtt || lastEvt);
+    return {
+      id: lid,
+      name: String(lr.name || ''),
+      role: String(lr.role || 'child'),
+      age_stage: String(lr.age_stage || ''),
+      experience_mode: String(lr.experience_mode || 'islands'),
+      birth_ym: String(lr.birth_ym || ''),
+      grade: String(lr.grade || ''),
+      visual_style: String(lr.visual_style || 'storybook'),
+      companion: String(lr.companion || 'truck'),
+      daily_goal_min: Number(lr.daily_goal_min ?? 15),
+      archived: Boolean(lr.archived),
+      attempts_count: attemptsCount,
+      correct_count: correctCount,
+      accuracy_rate: attemptsCount > 0 ? Math.round((correctCount / attemptsCount) * 100) : null,
+      independent_count: independentCount,
+      independence_rate: attemptsCount > 0 ? Math.round((independentCount / attemptsCount) * 100) : null,
+      recent_7d_attempts: Number(att?.recent_7d_attempts ?? 0),
+      active_days: Number(att?.active_days ?? 0),
+      events_count: Number(evt?.events_count ?? 0),
+      last_active_at: lastActive,
+    };
+  });
 }
 
 export async function setFamilyStatus(
@@ -318,7 +425,7 @@ export async function setFamilyStatus(
   const revoked = st === 'disabled' ? await revokeFamilySessions(db, fid) : 0;
   await logOp(db, 'platform.family.status', 'family', fid, { status: st, revoked_sessions: revoked }, opts.actor || 'platform', 'platform', fid, opts.ip || '');
   const updated = await db.first<Record<string, unknown>>('SELECT * FROM families WHERE id = ?', [fid]);
-  return { ...formatFamilyMasked(updated ?? row), revoked_sessions: revoked };
+  return { ...formatFamilySummary(updated ?? row, false), revoked_sessions: revoked };
 }
 
 export async function getPlatformOverview(db: DbAdapter, lanUrls?: LanUrls) {

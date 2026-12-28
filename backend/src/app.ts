@@ -209,7 +209,7 @@ export function createApp(rt: AppRuntime) {
   app.get('/', handleHome);
   app.get('/index.html', handleHome);
 
-  for (const p of ['/about', '/about/', '/intro', '/intro/']) {
+  for (const p of ['/home', '/home/', '/about', '/about/', '/intro', '/intro/']) {
     app.get(p, (c) => serveMappedAsset(c, 'landing/index.html'));
   }
   for (const p of ['/play', '/play/']) {
@@ -597,7 +597,12 @@ export function createApp(rt: AppRuntime) {
   app.get('/api/family/overview', async (c) => {
     const fam = await requireFamily(c);
     const ov = await familySvc.getFamilyOverview(rt.db, fam.id, rt.getLanUrls(getBaseUrl(c)));
-    return jsonWithCookies({ ...ov, age_stages: await platform.listCmsStages(rt.db, false) });
+    return jsonWithCookies({
+      ...ov,
+      age_stages: await platform.listCmsStages(rt.db, false),
+      visual_styles: curriculum.VISUAL_STYLES,
+      companions: curriculum.COMPANIONS,
+    });
   });
 
   app.get('/api/family/learner-themes', async (c) => {
@@ -687,6 +692,44 @@ export function createApp(rt: AppRuntime) {
       ip: auth.getClientIp(c.req.raw.headers),
     });
     return jsonWithCookies({ ok: true, ...res });
+  });
+
+  app.post('/api/family/learner-appearance', async (c) => {
+    const fam = await requireFamily(c);
+    const payload = await readJsonBody(c);
+    const lid = String(payload.learner_id || '').trim();
+    if (!lid) throw new BadRequestError('必须指定 learner_id');
+    const visualStyle = payload.visual_style !== undefined && payload.visual_style !== null && String(payload.visual_style).trim()
+      ? String(payload.visual_style).trim()
+      : null;
+    const companion = payload.companion !== undefined && payload.companion !== null && String(payload.companion).trim()
+      ? String(payload.companion).trim()
+      : null;
+    if (visualStyle === null && companion === null) {
+      throw new BadRequestError('请提供要切换的画风或陪伴伙伴');
+    }
+    const updated = await learning.updateLearnerPrefs(
+      rt.db,
+      lid,
+      { visual_style: visualStyle, companion },
+      fam.id,
+    );
+    await platform.logOp(
+      rt.db,
+      'learner.appearance.update',
+      'learner',
+      lid,
+      { visual_style: visualStyle, companion },
+      fam.guardian_name,
+      'family',
+      fam.id,
+      auth.getClientIp(c.req.raw.headers),
+    );
+    return jsonWithCookies({
+      ok: true,
+      learner: updated,
+      learners: await familySvc.listLearnersFull(rt.db, { includeArchived: true, familyId: fam.id }),
+    });
   });
 
   app.get('/api/family/events', async (c) => {
@@ -856,7 +899,23 @@ export function createApp(rt: AppRuntime) {
   app.get('/api/platform/families', async (c) => {
     await requirePlatform(c);
     return jsonWithCookies({
-      families: await platform.listFamiliesMasked(rt.db, c.req.query('search') || '', c.req.query('status') || ''),
+      families: await platform.listFamiliesMasked(
+        rt.db,
+        c.req.query('search') || '',
+        c.req.query('status') || '',
+        { maskContact: false },
+      ),
+    });
+  });
+
+  app.get('/api/platform/families/learners', async (c) => {
+    await requirePlatform(c);
+    const fid = (c.req.query('family_id') || '').trim();
+    if (!fid) throw new BadRequestError('必须指定 family_id');
+    return jsonWithCookies({
+      ok: true,
+      family_id: fid,
+      learners: await platform.listFamilyLearnersWithStats(rt.db, fid),
     });
   });
 

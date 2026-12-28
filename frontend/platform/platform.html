@@ -14,7 +14,7 @@
     <div class="gate-card">
       <div class="gate-badge platform-badge">🛡️ 平台管理后台</div>
       <h1 id="authTitle">平台管理员登录</h1>
-      <p id="authDesc">管理全站公共课程 CMS、多家庭启停（脱敏）、留言与邮件发件箱、系统与 Agent API 配置。</p>
+      <p id="authDesc">管理全站公共课程 CMS、多家庭与孩子统计、留言与邮件发件箱、系统与 Agent API 配置。</p>
 
       <form class="auth-form hidden" id="setupForm">
         <label>首个管理员账号（3–32 位字母/数字）
@@ -41,7 +41,7 @@
 
       <div class="gate-error hidden" id="authError"></div>
       <div class="gate-links">
-        <a href="/family">家长入口：家庭管理后台 →</a> · <a href="/">学习主页</a>
+        <a href="/family">家长入口：家庭管理后台 →</a> · <a href="/home">首页</a> · <a href="/">学习主页</a>
       </div>
     </div>
   </section>
@@ -53,10 +53,11 @@
         <span class="brand-dot">🛡️</span>
         <div>
           <strong>慢慢学院 · 平台管理后台</strong>
-          <small id="adminSub">脱敏聚合视图</small>
+          <small id="adminSub">全站管理视图</small>
         </div>
       </div>
       <nav class="tab-nav">
+        <a class="tab-btn" href="/home">首页</a>
         <button class="tab-btn active" data-tab="families" type="button">概览与多家庭</button>
         <button class="tab-btn" data-tab="cms" type="button">公共课程 CMS</button>
         <button class="tab-btn" data-tab="feedback" type="button">留言与发件箱 <span class="badge hidden" id="fbBadge">0</span></button>
@@ -75,9 +76,9 @@
       <section class="tab-pane" id="tab-families">
         <div class="card">
           <div class="card-head">
-            <h2>注册家庭列表（邮箱/手机号已脱敏，不展示私密备注）</h2>
+            <h2>注册家庭列表（点击行或展开按钮查看家庭内孩子与学习统计）</h2>
             <div class="row-actions">
-              <input id="famSearch" type="search" placeholder="搜索家庭名 / ID / 称呼" style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;">
+              <input id="famSearch" type="search" placeholder="搜索家庭名 / ID / 邮箱 / 手机号" style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;min-width:220px;">
               <select id="famStatusFilter" style="padding:6px 8px;border:1px solid var(--border);border-radius:8px;">
                 <option value="">全部状态</option>
                 <option value="active">启用中</option>
@@ -93,8 +94,8 @@
                   <th>序号</th>
                   <th>家庭名称</th>
                   <th>ID</th>
-                  <th>邮箱（脱敏）</th>
-                  <th>手机号（脱敏）</th>
+                  <th>邮箱</th>
+                  <th>手机号</th>
                   <th>认领</th>
                   <th>孩子 / 练习 / 留言</th>
                   <th>状态</th>

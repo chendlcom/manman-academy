@@ -214,14 +214,18 @@ export async function upsertLearner(
   const sortOrder = Math.max(0, Math.min(999, Math.trunc(Number(payload.sort_order ?? 10) || 10)));
   const archived = payload.archived ? 1 : 0;
 
-  const hasVisualStyle = payload.visual_style !== undefined && payload.visual_style !== null;
-  const visualStyle = hasVisualStyle && (VALID_VISUAL_STYLES as readonly string[]).includes(String(payload.visual_style))
-    ? String(payload.visual_style)
-    : 'storybook';
-  const hasCompanion = payload.companion !== undefined && payload.companion !== null;
-  const companion = hasCompanion && (VALID_COMPANIONS as readonly string[]).includes(String(payload.companion))
-    ? String(payload.companion)
-    : 'truck';
+  const rawVisualStyle = payload.visual_style !== undefined && payload.visual_style !== null
+    ? String(payload.visual_style).trim()
+    : '';
+  if (rawVisualStyle && !(VALID_VISUAL_STYLES as readonly string[]).includes(rawVisualStyle)) {
+    throw new BadRequestError(`不支持的画风：${rawVisualStyle}`);
+  }
+  const rawCompanion = payload.companion !== undefined && payload.companion !== null
+    ? String(payload.companion).trim()
+    : '';
+  if (rawCompanion && !(VALID_COMPANIONS as readonly string[]).includes(rawCompanion)) {
+    throw new BadRequestError(`不支持的伙伴：${rawCompanion}`);
+  }
   const hasTheme = payload.theme !== undefined && payload.theme !== null;
   const theme = hasTheme && (VALID_THEMES as readonly string[]).includes(String(payload.theme))
     ? String(payload.theme)
@@ -231,6 +235,8 @@ export async function upsertLearner(
   let lid = rawId;
   let action = 'learner.create';
   let finalAgeStage = rawStage || (role === 'guardian' ? 'primary_low_6_8' : recommendAgeStage(birthYm, expMode, grade));
+  let finalStyle = rawVisualStyle || 'storybook';
+  let finalComp = rawCompanion || (finalAgeStage === 'sprout_1_3' ? 'mengke' : 'truck');
 
   if (rawId) {
     if (!ID_RE.test(rawId)) throw new BadRequestError('角色 ID 格式无效（需 2–48 位字母/数字/下划线/短横线）');
@@ -263,8 +269,8 @@ export async function upsertLearner(
         if (!hasExpMode) expMode = String(existing.experience_mode || 'islands');
       }
 
-      const finalStyle = hasVisualStyle ? visualStyle : String(existing.visual_style || 'storybook');
-      const finalComp = hasCompanion ? companion : String(existing.companion || 'truck');
+      finalStyle = rawVisualStyle || String(existing.visual_style || 'storybook');
+      finalComp = rawCompanion || String(existing.companion || 'truck');
       const finalTheme = hasTheme ? theme : String(existing.theme || 'dino');
       const finalRest = 'eye_rest_work_min' in payload ? eyeRestWorkMin : Number(existing.eye_rest_work_min || 0);
 
@@ -292,7 +298,7 @@ export async function upsertLearner(
            daily_goal_min, sort_order, archived, created_at, updated_at
          ) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
-          rawId, fid, name, theme, stageNote, visualStyle, companion,
+          rawId, fid, name, theme, stageNote, finalStyle, finalComp,
           role, expMode, finalAgeStage, eyeRestWorkMin,
           birthYm, grade, avatarText, interests, focusNotes,
           dailyGoalMin, sortOrder, archived, stamp, stamp,
@@ -314,7 +320,7 @@ export async function upsertLearner(
          daily_goal_min, sort_order, archived, created_at, updated_at
        ) VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        lid, fid, name, theme, stageNote, visualStyle, companion,
+        lid, fid, name, theme, stageNote, finalStyle, finalComp,
         role, expMode, finalAgeStage, eyeRestWorkMin,
         birthYm, grade, avatarText, interests, focusNotes,
         dailyGoalMin, sortOrder, archived, stamp, stamp,
@@ -322,7 +328,7 @@ export async function upsertLearner(
     );
   }
 
-  await logOp(db, action, 'learner', lid, { name, role, age_stage: finalAgeStage, archived: Boolean(archived) }, opts.actor || 'guardian', 'family', fid, opts.ip || '');
+  await logOp(db, action, 'learner', lid, { name, role, age_stage: finalAgeStage, visual_style: finalStyle, companion: finalComp, archived: Boolean(archived) }, opts.actor || 'guardian', 'family', fid, opts.ip || '');
   const saved = await db.first<Record<string, unknown>>('SELECT * FROM learners WHERE id = ?', [lid]);
   if (!saved) throw new Error('保存角色失败');
   return {

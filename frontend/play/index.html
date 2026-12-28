@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="慢慢学院">
   <meta name="theme-color" content="#f59e0b">
   <title>慢慢学院</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f59e0b'/%3E%3Cpath d='M32 14l5.2 10.6 11.7 1.7-8.4 8.2 2 11.6L32 40.6l-10.5 5.5 2-11.6-8.4-8.2 11.7-1.7z' fill='%23fffdf8'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" sizes="192x192" href="/art/icon-192.png">
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/app.css">
 </head>
@@ -43,6 +45,14 @@
   </button>
 
   <div class="corner-tr">
+    <button class="corner-circle corner-circle-fs" id="fullscreenBtn" type="button" aria-label="全屏显示" title="全屏显示">
+      <svg class="fs-icon fs-enter" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+      </svg>
+      <svg class="fs-icon fs-exit hidden" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
+      </svg>
+    </button>
     <button class="corner-circle" id="mapModalBtn" type="button" aria-label="选游戏">
       <span>🗺️</span>
     </button>
@@ -175,7 +185,7 @@
             <div class="parent-action-row">
               <a class="btn-admin-link" href="/family" target="_blank" rel="noopener">🏠 家庭管理后台</a>
               <button class="btn-soft-action" id="openFeedbackModalBtn" type="button">💬 留言反馈</button>
-              <button class="btn-soft-action" id="openDonateModalBtn" type="button">❤️ 免费与支持</button>
+              <button class="btn-soft-action" id="openDonateModalBtn" type="button">ℹ️ 关于与支持</button>
             </div>
           </div>
         </div>
@@ -214,14 +224,33 @@
     </div>
   </div>
 
-  <!-- 免费开源与自愿捐赠弹窗 -->
+  <!-- 关于慢慢学院、发起人与免责声明弹窗 -->
   <div class="modal-scrim hidden" id="donateModalScrim">
-    <div class="modal-card modal-compact" role="dialog" aria-label="免费与支持">
+    <div class="modal-card modal-compact" role="dialog" aria-label="关于慢慢学院">
       <div class="modal-head">
-        <h2 id="donateHeadline">❤️ 免费使用与自愿支持</h2>
+        <h2 id="donateHeadline">关于慢慢学院</h2>
         <button class="modal-close" data-close-modal="donateModalScrim" type="button">✕</button>
       </div>
       <div class="donate-box" id="donateBody"></div>
+    </div>
+  </div>
+
+  <!-- 平板全屏引导弹窗（不支持 Fullscreen API 时的兜底） -->
+  <div class="modal-scrim hidden" id="fullscreenGuideScrim">
+    <div class="modal-card modal-compact" role="dialog" aria-label="如何全屏使用慢慢学院">
+      <div class="modal-head">
+        <h2>全屏使用提示</h2>
+        <button class="modal-close" data-close-modal="fullscreenGuideScrim" type="button">✕</button>
+      </div>
+      <p class="fs-guide-intro">当前浏览器限制了网页一键隐藏地址栏，按下面两步「添加到主屏幕」，以后从桌面打开就是永久无地址栏的全屏模式：</p>
+      <ol class="fs-guide-list">
+        <li><strong>iPad：</strong>请用 <b>Safari</b> 打开（微信或 Chrome 内请先切到 Safari），点顶部分享按钮 → <b>添加到主屏幕</b>。</li>
+        <li><strong>安卓 / 鸿蒙平板：</strong>用系统浏览器 / Chrome / Edge 打开，点右上角菜单 → <b>添加到主屏幕</b>（或「安装应用」）。</li>
+        <li><strong>微信 / 钉钉内：</strong>先点右上角 <b>···</b> → <b>在浏览器中打开</b>，再点全屏按钮或添加到主屏幕。</li>
+      </ol>
+      <div class="parent-action-row" style="justify-content:center;margin-top:14px;">
+        <button class="btn-primary" data-close-modal="fullscreenGuideScrim" type="button">知道了</button>
+      </div>
     </div>
   </div>
 

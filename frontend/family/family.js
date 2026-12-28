@@ -57,9 +57,90 @@ const state = {
   learners: [],
   islands: [],
   ageStages: [],
+  visualStyles: [],
+  companions: [],
   themeChildId: '',
   themeChildData: null,
+  activeTab: 'family',
 };
+
+const HIDE_KPI_TABS = new Set(['feedback', 'donate']);
+
+function syncKpiVisibility() {
+  const kpi = $('#kpiStrip');
+  if (kpi) kpi.classList.toggle('hidden', HIDE_KPI_TABS.has(state.activeTab));
+}
+
+const VISUAL_STYLE_FALLBACK = [
+  { id: 'storybook', name: '暖色绘本风', desc: '奶油纸感 · 低饱和护眼', badge: '📖' },
+  { id: 'candy', name: '明快糖果风', desc: '亮彩彩虹 · 3D 按压按钮', badge: '🍬' },
+];
+const COMPANION_FALLBACK = [
+  { id: 'mengke', name: '星愿小萌灵', desc: '魔法星星 · 柔和鼓励', avatar: '/art/mascot-mengke.jpg' },
+  { id: 'truck', name: '工程小卡车精灵', desc: '搬运积木 · 闯关队长', avatar: '/art/mascot-truck.svg' },
+];
+
+function getVisualStyles() {
+  return state.visualStyles.length ? state.visualStyles : VISUAL_STYLE_FALLBACK;
+}
+function getCompanions() {
+  return state.companions.length ? state.companions : COMPANION_FALLBACK;
+}
+function getStyleMeta(styleId) {
+  const list = getVisualStyles();
+  return list.find((s) => s.id === styleId) || list[0];
+}
+function getCompanionMeta(compId) {
+  const list = getCompanions();
+  return list.find((c) => c.id === compId) || list[0];
+}
+
+function renderStyleCards(container, activeId, onPick) {
+  if (!container) return;
+  container.innerHTML = getVisualStyles().map((s) => `
+    <button class="pref-card ${s.id === activeId ? 'active' : ''}" data-style-id="${esc(s.id)}" type="button" aria-pressed="${s.id === activeId ? 'true' : 'false'}">
+      <span class="pref-card-badge" aria-hidden="true">${esc(s.badge || '🎨')}</span>
+      <span class="pref-card-meta">
+        <strong>${esc(s.name)}</strong>
+        <small>${esc(s.desc || '')}</small>
+      </span>
+    </button>
+  `).join('');
+  container.querySelectorAll('[data-style-id]').forEach((btn) => {
+    btn.onclick = () => onPick(btn.dataset.styleId);
+  });
+}
+
+function renderCompanionCards(container, activeId, onPick) {
+  if (!container) return;
+  container.innerHTML = getCompanions().map((c) => `
+    <button class="pref-card ${c.id === activeId ? 'active' : ''}" data-companion-id="${esc(c.id)}" type="button" aria-pressed="${c.id === activeId ? 'true' : 'false'}">
+      <img class="pref-card-avatar" src="${esc(c.avatar || '/art/mascot-truck.svg')}" alt="${esc(c.name)}">
+      <span class="pref-card-meta">
+        <strong>${esc(c.name)}</strong>
+        <small>${esc(c.desc || '')}</small>
+      </span>
+    </button>
+  `).join('');
+  container.querySelectorAll('[data-companion-id]').forEach((btn) => {
+    btn.onclick = () => onPick(btn.dataset.companionId);
+  });
+}
+
+function syncLearnerFormPrefPickers() {
+  const styleInput = $('#lrVisualStyle');
+  const compInput = $('#lrCompanion');
+  const curStyle = styleInput?.value || 'storybook';
+  const curComp = compInput?.value || 'truck';
+  renderStyleCards($('#lrStylePicker'), curStyle, (sid) => {
+    if (styleInput) styleInput.value = sid;
+    syncLearnerFormPrefPickers();
+  });
+  renderCompanionCards($('#lrCompanionPicker'), curComp, (cid) => {
+    if (compInput) compInput.value = cid;
+    syncLearnerFormPrefPickers();
+  });
+}
 
 const STAGE_LABEL_FALLBACK = {
   sprout_1_3: { code: 'S1', name: '萌芽感官', default_work_min: 10 },
@@ -132,8 +213,10 @@ async function bindNameCheck(inputEl, msgEl) {
 }
 
 function switchTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  state.activeTab = tab;
+  document.querySelectorAll('.tab-btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
+  syncKpiVisibility();
   if (tab === 'ai') loadAiTab();
   if (tab === 'feedback') loadFeedbackTab();
 }
@@ -168,6 +251,7 @@ function renderOverview() {
   renderLearners();
   renderIslands();
   renderDonate(ov.public_settings || {});
+  syncKpiVisibility();
 }
 
 function renderLearners() {
@@ -180,12 +264,18 @@ function renderLearners() {
     const st = getStageMeta(l.age_stage || (l.experience_mode === 'toybox' ? 'sprout_1_3' : 'primary_low_6_8'));
     const restMin = Number(l.eye_rest_work_min || 0) > 0 ? Number(l.eye_rest_work_min) : st.default_work_min;
     const roleTag = l.role === 'guardian' ? '监护人（免锁测试）' : `${st.code} ${st.name} · 护眼 ${restMin}分`;
+    const styleMeta = getStyleMeta(l.visual_style || 'storybook');
+    const compMeta = getCompanionMeta(l.companion || (l.age_stage === 'sprout_1_3' ? 'mengke' : 'truck'));
     return `
     <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:10px;padding:8px 12px;${l.archived ? 'opacity:.55;' : ''}">
-      <div>
+      <div style="min-width:0;">
         <strong>${esc(l.name)}</strong>
         <small style="color:var(--muted);margin-left:6px;">${esc(roleTag)}${l.grade ? ` · ${esc(l.grade)}` : ''}${l.archived ? '（已归档）' : ''}</small>
-        <div style="font-size:12px;color:var(--muted);">练习 ${l.attempts_count || 0} 次 · 事件 ${l.events_count || 0} 条</div>
+        <div class="learner-pref-chips">
+          <span class="learner-pref-chip">${esc(styleMeta.badge || '🎨')} ${esc(styleMeta.name)}</span>
+          <span class="learner-pref-chip"><img src="${esc(compMeta.avatar || '/art/mascot-truck.svg')}" alt="">${esc(compMeta.name)}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">练习 ${l.attempts_count || 0} 次 · 事件 ${l.events_count || 0} 条</div>
       </div>
       <button class="btn sm ghost" data-edit-lr="${esc(l.id)}" type="button">编辑</button>
     </div>`;
@@ -204,11 +294,15 @@ function fillLearnerForm(l) {
   $('#lrId').value = l ? l.id : '';
   $('#lrName').value = l ? l.name : '';
   $('#lrRole').value = l ? l.role : 'child';
-  $('#lrStage').value = l ? (l.age_stage || (l.experience_mode === 'toybox' ? 'sprout_1_3' : 'primary_low_6_8')) : 'primary_low_6_8';
+  const stageVal = l ? (l.age_stage || (l.experience_mode === 'toybox' ? 'sprout_1_3' : 'primary_low_6_8')) : 'primary_low_6_8';
+  $('#lrStage').value = stageVal;
   $('#lrRestMin').value = l ? (l.eye_rest_work_min || 0) : 0;
   $('#lrGoal').value = l ? (l.daily_goal_min || 15) : 15;
   $('#lrGrade').value = l ? (l.grade || l.stage_note || '') : '';
   $('#lrBirth').value = l ? (l.birth_ym || '') : '';
+  if ($('#lrVisualStyle')) $('#lrVisualStyle').value = l ? (l.visual_style || 'storybook') : 'storybook';
+  if ($('#lrCompanion')) $('#lrCompanion').value = l ? (l.companion || (stageVal === 'sprout_1_3' ? 'mengke' : 'truck')) : (stageVal === 'sprout_1_3' ? 'mengke' : 'truck');
+  syncLearnerFormPrefPickers();
   $('#lrInterests').value = l ? (l.interests || '') : '';
   $('#lrFocus').value = l ? (l.focus_notes || '') : '';
   $('#lrArchived').checked = Boolean(l && l.archived);
@@ -234,6 +328,47 @@ function syncStageSelectOptions() {
       if (cur2 && state.ageStages.some((s) => s.id === cur2)) thSel.value = cur2;
     }
   }
+}
+
+async function applyChildAppearance(learnerId, patch) {
+  const lr = state.learners.find((x) => x.id === learnerId);
+  const childName = lr?.name || '孩子';
+  try {
+    const res = await api('/api/family/learner-appearance', { learner_id: learnerId, ...patch });
+    if (Array.isArray(res.learners)) state.learners = res.learners;
+    if (state.themeChildData && state.themeChildData.learner?.id === learnerId && res.learner) {
+      state.themeChildData.learner = res.learner;
+    }
+    renderLearners();
+    if ($('#lrId')?.value.trim() === learnerId && res.learner) {
+      if ($('#lrVisualStyle')) $('#lrVisualStyle').value = res.learner.visual_style || 'storybook';
+      if ($('#lrCompanion')) $('#lrCompanion').value = res.learner.companion || 'truck';
+      syncLearnerFormPrefPickers();
+    }
+    renderThemeAppearance(res.learner || state.learners.find((x) => x.id === learnerId));
+    if (patch.visual_style) {
+      const sm = getStyleMeta(patch.visual_style);
+      showToast(`已将「${childName}」默认画风切换为「${sm.name}」，孩子进入主页即生效`);
+    } else if (patch.companion) {
+      const cm = getCompanionMeta(patch.companion);
+      showToast(`已将「${childName}」默认伙伴切换为「${cm.name}」，孩子进入主页即生效`);
+    }
+  } catch (err) {
+    showToast(`切换失败：${err.message}`);
+  }
+}
+
+function renderThemeAppearance(learner) {
+  if (!learner) return;
+  const lid = learner.id;
+  const curStyle = learner.visual_style || 'storybook';
+  const curComp = learner.companion || (learner.age_stage === 'sprout_1_3' ? 'mengke' : 'truck');
+  renderStyleCards($('#themeStylePicker'), curStyle, (sid) => {
+    if (sid !== curStyle) applyChildAppearance(lid, { visual_style: sid });
+  });
+  renderCompanionCards($('#themeCompanionPicker'), curComp, (cid) => {
+    if (cid !== curComp) applyChildAppearance(lid, { companion: cid });
+  });
 }
 
 async function loadChildThemes(learnerId) {
@@ -269,6 +404,7 @@ async function loadChildThemes(learnerId) {
     if ($('#themeChildStageMeta')) {
       $('#themeChildStageMeta').textContent = `${st.icon || ''} ${st.age_label || ''} · 默认护眼 ${st.default_work_min || 20}/${st.default_break_min || 5} 分钟 · ${st.summary || ''}`;
     }
+    renderThemeAppearance(res.learner || state.learners.find((x) => x.id === chosenId));
     const themes = res.themes || [];
     grid.innerHTML = themes.length ? themes.map((t) => `
       <label class="island-toggle-card ${t.enabled ? 'is-on' : 'is-off'}">
@@ -301,18 +437,50 @@ function renderIslands() {
   loadChildThemes(state.themeChildId);
 }
 
+const DEFAULT_REPO_URL = 'https://github.com/chendlcom/manman-academy';
+
 function renderDonate(pubSettings) {
   const sp = pubSettings.site_profile || {};
   const dn = pubSettings.donation || {};
+  const repoUrl = String(sp.repo_url || '').trim() || DEFAULT_REPO_URL;
   const qr = dn.qr_image_data ? `<img class="donate-qr-img" src="${esc(dn.qr_image_data)}" alt="赞赏二维码">` : '';
   const link = dn.donate_url ? `<a class="btn primary sm" href="${esc(dn.donate_url)}" target="_blank" rel="noopener">前往支持链接 ↗</a>` : '';
-  const repo = sp.repo_url ? `<a class="btn ghost sm" href="${esc(sp.repo_url)}" target="_blank" rel="noopener">开源仓库 ↗</a>` : '';
+  const repo = `<a class="btn ghost sm" href="${esc(repoUrl)}" target="_blank" rel="noopener">慢慢学院开源仓库（GitHub）↗</a>`;
   $('#donateCard').innerHTML = `
-    <h2>❤️ ${esc(dn.headline || '免费使用与自愿支持')}</h2>
-    <p style="color:#374151;line-height:1.6;">${esc(dn.description || '本系统永久免费，所有家庭数据严格隔离。')}</p>
-    <p style="color:var(--muted);font-size:13px;">${esc(sp.open_source_note || '')}</p>
-    ${dn.enabled !== false ? `${qr}<div class="row-actions" style="margin-top:10px;">${link}${repo}</div>` : '<p style="color:var(--muted);">当前已关闭捐赠展示。</p>'}
-    <p style="margin-top:14px;font-size:12.5px;color:#b45309;">${esc(dn.thank_you_note || '无论是否捐赠，所有功能永久免费。')}</p>
+    <div class="about-section">
+      <h2>关于慢慢学院与发起人</h2>
+      <div class="creator-box">
+        <div class="creator-mark" aria-hidden="true">DC</div>
+        <div class="creator-body">
+          <strong>德文陈（Devin Chen）</strong>
+          <p class="creator-role">创业者 · 内容创作者 · AI 研究者 · 慢慢学院发起人</p>
+          <p class="creator-bio">2007 年进入软件行业，先后在阿里巴巴（资深开发）、华为（技术专家）从事软件架构与工程效率实践。2025 年离开大厂投入真实创业、内容创作与 AI 研究，发起健康商品严选平台「汤姆店」，并结合家庭陪学实践持续打磨免费的「慢慢学院」。</p>
+          <div class="row-actions" style="margin-top:10px;">
+            <a class="btn primary sm" href="https://devinchen.cc/" target="_blank" rel="noopener">访问德文陈主页（devinchen.cc）↗</a>
+            ${repo}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-section">
+      <h3>${esc(dn.headline || '免费使用与自愿支持')}</h3>
+      <p style="color:#374151;line-height:1.65;margin:6px 0 8px;">${esc(dn.description || '本系统永久免费，所有家庭数据严格隔离。')}</p>
+      <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 10px;">${esc(sp.open_source_note || '')}</p>
+      <p style="margin:0 0 10px;font-size:13px;color:#374151;">开源仓库：<a href="${esc(repoUrl)}" target="_blank" rel="noopener" style="color:var(--primary-dark);text-decoration:underline;word-break:break-all;">${esc(repoUrl)}</a></p>
+      ${dn.enabled !== false ? `${qr}${link ? `<div class="row-actions" style="margin-top:10px;">${link}</div>` : ''}` : '<p style="color:var(--muted);">当前已关闭捐赠展示。</p>'}
+      <p style="margin:12px 0 0;font-size:12.5px;color:#b45309;">${esc(dn.thank_you_note || '无论是否捐赠，所有功能永久免费。')}</p>
+    </div>
+
+    <div class="about-section disclaimer-box">
+      <h3>免责声明</h3>
+      <ol>
+        <li><strong>辅助陪学定位：</strong>慢慢学院仅作为家庭日常启蒙与陪学辅助工具，不替代学校系统教学、专业教育评估、心理咨询或医疗诊断。</li>
+        <li><strong>家长监护与护眼提醒：</strong>未成年人请在家长知情与陪同下使用。请结合孩子实际年龄与用眼情况合理控制单次时长，并注意配合纸笔练习与户外活动。</li>
+        <li><strong>内容与 AI 建议参考边界：</strong>站内课程、语音素材、练习统计及 AI 辅导建议仅供家长参考，不构成任何学习效果或考试成绩承诺；如发现错漏，欢迎在「留言反馈」中告知修正。</li>
+        <li><strong>免费服务与数据留存说明：</strong>平台按家庭严格隔离存储数据，但受网络环境、浏览器及第三方云服务运行条件限制，不承诺服务永不中断。重要观察记录与分析内容建议家长定期导出留存。</li>
+      </ol>
+    </div>
   `;
 }
 
@@ -382,7 +550,10 @@ async function enterApp() {
   state.learners = ov.learners || [];
   state.islands = ov.islands || [];
   state.ageStages = ov.age_stages || [];
+  state.visualStyles = ov.visual_styles || [];
+  state.companions = ov.companions || [];
   renderOverview();
+  syncLearnerFormPrefPickers();
 }
 
 async function boot() {
@@ -409,7 +580,7 @@ function bindEvents() {
   document.querySelectorAll('.auth-tab').forEach((b) => {
     b.onclick = () => switchAuthTab(b.dataset.authMode);
   });
-  document.querySelectorAll('.tab-btn').forEach((b) => {
+  document.querySelectorAll('.tab-btn[data-tab]').forEach((b) => {
     b.onclick = () => switchTab(b.dataset.tab);
   });
   bindNameCheck($('#regName'), $('#regNameCheck'));
@@ -507,6 +678,8 @@ function bindEvents() {
         daily_goal_min: Number($('#lrGoal').value || 15),
         grade: $('#lrGrade').value.trim(),
         birth_ym: $('#lrBirth').value.trim(),
+        visual_style: $('#lrVisualStyle')?.value || 'storybook',
+        companion: $('#lrCompanion')?.value || 'truck',
         interests: $('#lrInterests').value.trim(),
         focus_notes: $('#lrFocus').value.trim(),
         archived: $('#lrArchived').checked,
