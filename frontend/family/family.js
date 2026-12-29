@@ -453,8 +453,12 @@ function renderDonate(pubSettings) {
         <div class="creator-mark" aria-hidden="true">DC</div>
         <div class="creator-body">
           <strong>德文陈（Devin Chen）</strong>
-          <p class="creator-role">创业者 · 内容创作者 · AI 研究者 · 慢慢学院发起人</p>
+          <p class="creator-role">两个孩子的爸爸 · 创业者 · 内容创作者 · AI 研究者 · 慢慢学院发起人</p>
           <p class="creator-bio">2007 年进入软件行业，先后在阿里巴巴（资深开发）、华为（技术专家）从事软件架构与工程效率实践。2025 年离开大厂投入真实创业、内容创作与 AI 研究，发起健康商品严选平台「汤姆店」，并结合家庭陪学实践持续打磨免费的「慢慢学院」。</p>
+          <div class="creator-origin">
+            <p><strong>为什么做慢慢学院：</strong>作为两个孩子的爸爸（大娃刚上小学一年级、小娃还在学龄前），这套系统最初源于老师反馈大娃分不清方位、找不到参照物，加上写字爱倒笔、前后鼻音和凑十法几个卡点。低龄孩子字认不全，买册子干刷往往两头烦躁，便和 AI 一起磨出了这套适合平板横屏、边玩边学的小工具。</p>
+            <p><strong>想做的事：</strong>「不着急，慢慢来——把世界真的弄懂。」这里不放红叉和错题排名，只把每天 15 分钟家庭陪学的阻力降下来，帮孩子在互动里真理解，守住独立思考和追问到底的钻研劲。系统永久免费并开源，也欢迎更多父母一起慢慢打磨共建。</p>
+          </div>
           <div class="row-actions" style="margin-top:10px;">
             <a class="btn primary sm" href="https://devinchen.cc/" target="_blank" rel="noopener">访问德文陈主页（devinchen.cc）↗</a>
             ${repo}
