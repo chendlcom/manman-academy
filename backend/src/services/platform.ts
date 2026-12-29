@@ -16,7 +16,7 @@ const ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{1,47}$/;
 export const DEFAULT_SITE_SETTINGS: Record<string, Record<string, unknown>> = {
   site_profile: {
     site_title: '慢慢学院',
-    tagline: '不着急，慢慢来 · 把世界弄真懂',
+    tagline: '不着急，慢慢来，把世界真的弄懂。',
     open_source_note: '慢慢学院永久免费、无广告，家庭数据严格隔离。不在乎考多少分，只在乎孩子真正理解了什么、保持钻研精神与有活力的生活态度。',
     repo_url: 'https://github.com/chendlcom/manman-academy',
   },
