@@ -1,0 +1,17 @@
+name = "manman-academy-api"
+main = "backend/src/worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[placement]
+region = "aws:ap-northeast-2"
+
+[vars]
+MANMAN_ALLOW_UNCLAIMED_DEFAULT = "0"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "manman-academy-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "backend/migrations"

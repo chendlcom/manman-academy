@@ -765,7 +765,9 @@ async function reportAttempt(payload) {
     }
     if (res.daily_quest && state.data) state.data.daily_quest = res.daily_quest;
     if (res.world_map && state.data) state.data.world_map = res.world_map;
-  } catch (_) {}
+  } catch (_) {
+    showToast('答题保存结果未确认，请稍后查看学习记录');
+  }
 }
 
 /* ==================== 导航：四岛大地图 → 子地图 → 节点闯关 ==================== */

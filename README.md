@@ -84,7 +84,7 @@ npm test
 
 ## 运维与部署
 
-- **第一期上线方案（零费用 Cloudflare：Workers + D1 + Static Assets）**：见 [ops/DEPLOY.md](ops/DEPLOY.md)（附 [ops/deploy/wrangler.toml.example](ops/deploy/wrangler.toml.example)）。后端已采用统一 TypeScript + Hono 源码，支持直接 `npm run cf:deploy` 零费用部署。
+- **第一期上线方案（零费用 Cloudflare：Workers + D1 + Static Assets）**：见 [ops/DEPLOY.md](ops/DEPLOY.md)。复制[入口模板](ops/deploy/wrangler.toml.example)与[内部 API 模板](ops/deploy/wrangler.api.toml.example)，两者绑定同一个 D1。`npm run cf:deploy` 先部署内部 API，再部署入口。
 - **数据库备份与恢复**：
   ```bash
   ./ops/scripts/backup_db.sh
@@ -104,6 +104,7 @@ npm test
 | 3 | 2026-12-29 | 后端统一迁移为 TypeScript + Hono（Cloudflare Workers + D1 与本机 Node 22 + `node:sqlite` 双运行），移除旧 Python 后端与废弃 `admin.js`。 |
 | 4 | 2026-12-29 | 补充在线访问地址 `https://mma.devinchen.cc/`、更新 `/home` 路由说明，并新增作者德文陈介绍。 |
 | 5 | 2026-12-29 | 修正标语为「把世界真的弄懂」，并新增学生端、家庭管理端、平台管理端三张脱敏演示截图。 |
+| 6 | 2026-12-29 | 更新双 Worker 部署入口。 |
 
 ## 关于作者
 

@@ -22,6 +22,7 @@ ops/.env.*
 .dev.vars
 .dev.vars.*
 /wrangler.toml
+/wrangler.api.toml
 *.pem
 *.key
 

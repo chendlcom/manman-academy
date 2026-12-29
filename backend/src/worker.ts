@@ -5,7 +5,9 @@ import { defaultLanUrls } from './services/learning';
 
 export interface Env {
   DB: D1Database;
-  ASSETS: Fetcher;
+  ASSETS?: Fetcher;
+  API?: Fetcher;
+  MANMAN_API_MODE?: 'bootstrap' | 'all' | 'off';
   MANMAN_ALLOW_UNCLAIMED_DEFAULT?: string;
   MANMAN_ADMIN_USER?: string;
   MANMAN_ADMIN_PASS?: string;
@@ -15,6 +17,16 @@ let envAdminInitialized = false;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const path = new URL(request.url).pathname;
+    const isApi = path.startsWith('/api/');
+    // A private API Worker has no public routes or asset binding.
+    if (!isApi && !env.ASSETS) return new Response(null, { status: 404 });
+    if (env.API && isApi && (env.MANMAN_API_MODE === 'all' ||
+        (env.MANMAN_API_MODE === 'bootstrap' && path === '/api/edu/bootstrap' && request.method === 'GET'))) {
+      // Preserve the original URL, cookies, Origin and body. Never replay a failed write.
+      return env.API.fetch(request);
+    }
+
     const db = createD1Adapter(env.DB);
     if (!envAdminInitialized && env.MANMAN_ADMIN_USER && env.MANMAN_ADMIN_PASS) {
       envAdminInitialized = true;
@@ -31,6 +43,7 @@ export default {
       db,
       assets: {
         async fetchAsset(mappedRelPath: string, origRequest: Request) {
+          if (!env.ASSETS) return new Response(null, { status: 404 });
           const assetUrl = new URL(`/${mappedRelPath}`, origRequest.url);
           return env.ASSETS.fetch(new Request(assetUrl.toString(), { method: 'GET' }));
         },
