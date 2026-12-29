@@ -4244,26 +4244,35 @@ function openDonateModal() {
   const s = state.data?.site_settings || {};
   const sp = s.site_profile || {};
   const dn = s.donation || {};
+  const donateUrl = String(dn.donate_url || '').trim();
+  const qrData = String(dn.qr_image_data || '').trim();
+  const showDonate = dn.enabled !== false && Boolean(donateUrl || qrData);
   $('#donateHeadline').textContent = `关于慢慢学院`;
-  const qrHtml = dn.qr_image_data
-    ? `<div class="donate-qr"><img src="${esc(dn.qr_image_data)}" alt="${esc(dn.qr_label || '赞赏码')}"><small>${esc(dn.qr_label || '')}</small></div>`
-    : `<div class="donate-qr-empty">${esc(dn.qr_label || '可在后台上传赞赏二维码或填写支持链接')}</div>`;
-  const linkHtml = dn.donate_url
-    ? `<a class="btn-print" href="${esc(dn.donate_url)}" target="_blank" rel="noopener">前往支持链接 ↗</a>`
+  const qrHtml = qrData
+    ? `<div class="donate-qr"><img src="${esc(qrData)}" alt="${esc(dn.qr_label || '赞赏码')}"><small>${esc(dn.qr_label || '')}</small></div>`
+    : '';
+  const linkHtml = donateUrl
+    ? `<a class="btn-print" href="${esc(donateUrl)}" target="_blank" rel="noopener">前往支持链接 ↗</a>`
     : '';
   const repoUrl = String(sp.repo_url || '').trim() || 'https://github.com/chendlcom/manman-academy';
   const repoHtml = `<a class="btn-soft-action" href="${esc(repoUrl)}" target="_blank" rel="noopener">慢慢学院开源仓库（GitHub）↗</a>`;
+  const donateBlockHtml = showDonate ? `
+    <p class="donate-desc" style="font-weight:700;margin-bottom:4px;">${esc(dn.headline || '自愿支持')}</p>
+    ${dn.description ? `<p class="donate-desc">${esc(dn.description)}</p>` : ''}
+    ${qrHtml}
+    ${linkHtml ? `<div class="parent-action-row">${linkHtml}</div>` : ''}
+    ${dn.thank_you_note ? `<p class="donate-thanks">${esc(dn.thank_you_note)}</p>` : ''}` : '';
   $('#donateBody').innerHTML = `
     <div style="text-align:left;padding:12px 14px;border:1px solid #fde68a;border-radius:12px;background:#fffdf7;margin-bottom:12px;">
       <strong style="display:block;font-size:14.5px;margin-bottom:4px;">发起人：德文陈（Devin Chen）</strong>
       <p style="margin:0 0 8px;font-size:13px;line-height:1.65;color:#4b5563;">曾任阿里巴巴资深开发、华为技术专家；2025 年离开大厂投入创业、内容创作与 AI 研究，发起「汤姆店」，并结合家庭陪学实践持续打磨免费的「慢慢学院」。</p>
-      <a class="btn-soft-action" href="https://devinchen.cc/" target="_blank" rel="noopener" style="display:inline-flex;">访问德文陈主页（devinchen.cc）↗</a>
+      <div class="parent-action-row">
+        <a class="btn-soft-action" href="https://devinchen.cc/" target="_blank" rel="noopener" style="display:inline-flex;">访问德文陈主页（devinchen.cc）↗</a>
+        ${repoHtml}
+      </div>
     </div>
-    <p class="donate-desc" style="font-weight:700;margin-bottom:4px;">${esc(dn.headline || '免费使用与自愿支持')}</p>
-    <p class="donate-desc">${esc(dn.description || '本系统永久免费，自愿支持共创。')}</p>
     ${sp.open_source_note ? `<p class="donate-os">${esc(sp.open_source_note)}</p>` : ''}
-    ${dn.enabled !== false ? `${qrHtml}<div class="parent-action-row">${linkHtml}${repoHtml}</div>` : `<div class="parent-action-row">${repoHtml}</div><p class="donate-os">当前已关闭捐赠入口，全部功能免费开放。</p>`}
-    <p class="donate-thanks">${esc(dn.thank_you_note || '无论是否捐赠，所有学习功能永远完全免费开放。')}</p>
+    ${donateBlockHtml}
     <div style="text-align:left;margin-top:12px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;line-height:1.65;color:#475569;">
       <strong style="display:block;color:#1f2937;margin-bottom:3px;">免责声明</strong>
       本平台仅为家庭日常陪学辅助工具，不替代学校教育、专业评估或医疗诊断；请家长陪同并注意护眼时长。站内内容与 AI 建议仅供参考；受网络与云服务限制不承诺永不中断，重要记录建议定期导出留存。

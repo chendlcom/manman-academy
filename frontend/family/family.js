@@ -443,9 +443,20 @@ function renderDonate(pubSettings) {
   const sp = pubSettings.site_profile || {};
   const dn = pubSettings.donation || {};
   const repoUrl = String(sp.repo_url || '').trim() || DEFAULT_REPO_URL;
-  const qr = dn.qr_image_data ? `<img class="donate-qr-img" src="${esc(dn.qr_image_data)}" alt="赞赏二维码">` : '';
-  const link = dn.donate_url ? `<a class="btn primary sm" href="${esc(dn.donate_url)}" target="_blank" rel="noopener">前往支持链接 ↗</a>` : '';
+  const donateUrl = String(dn.donate_url || '').trim();
+  const qrData = String(dn.qr_image_data || '').trim();
+  const showDonate = dn.enabled !== false && Boolean(donateUrl || qrData);
+  const qr = qrData ? `<img class="donate-qr-img" src="${esc(qrData)}" alt="赞赏二维码">` : '';
+  const link = donateUrl ? `<a class="btn primary sm" href="${esc(donateUrl)}" target="_blank" rel="noopener">前往支持链接 ↗</a>` : '';
   const repo = `<a class="btn ghost sm" href="${esc(repoUrl)}" target="_blank" rel="noopener">慢慢学院开源仓库（GitHub）↗</a>`;
+  const donateSectionHtml = showDonate ? `
+    <div class="about-section donate-section">
+      <h3>${esc(dn.headline || '自愿支持')}</h3>
+      ${dn.description ? `<p class="donate-section-desc">${esc(dn.description)}</p>` : ''}
+      ${qr}
+      ${link ? `<div class="row-actions" style="margin-top:10px;">${link}</div>` : ''}
+      ${dn.thank_you_note ? `<p class="donate-section-note">${esc(dn.thank_you_note)}</p>` : ''}
+    </div>` : '';
   $('#donateCard').innerHTML = `
     <div class="about-section">
       <h2>关于慢慢学院与发起人</h2>
@@ -466,16 +477,7 @@ function renderDonate(pubSettings) {
         </div>
       </div>
     </div>
-
-    <div class="about-section">
-      <h3>${esc(dn.headline || '免费使用与自愿支持')}</h3>
-      <p style="color:#374151;line-height:1.65;margin:6px 0 8px;">${esc(dn.description || '本系统永久免费，所有家庭数据严格隔离。')}</p>
-      <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 10px;">${esc(sp.open_source_note || '')}</p>
-      <p style="margin:0 0 10px;font-size:13px;color:#374151;">开源仓库：<a href="${esc(repoUrl)}" target="_blank" rel="noopener" style="color:var(--primary-dark);text-decoration:underline;word-break:break-all;">${esc(repoUrl)}</a></p>
-      ${dn.enabled !== false ? `${qr}${link ? `<div class="row-actions" style="margin-top:10px;">${link}</div>` : ''}` : '<p style="color:var(--muted);">当前已关闭捐赠展示。</p>'}
-      <p style="margin:12px 0 0;font-size:12.5px;color:#b45309;">${esc(dn.thank_you_note || '无论是否捐赠，所有功能永久免费。')}</p>
-    </div>
-
+    ${donateSectionHtml}
     <div class="about-section disclaimer-box">
       <h3>免责声明</h3>
       <ol>
