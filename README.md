@@ -10,19 +10,47 @@
 
 ## 界面预览
 
-> 以下截图均基于纯虚构演示数据生成，不含任何真实家庭隐私。
+以下画面来自本地演示环境，家庭、孩子与练习记录均为虚构数据。
 
-### 1. 学生端（孩子学习主页）
+### 孩子学习主页
 
-![慢慢学院学生端学习主页](.github/screenshots/play-student.png)
+左上角圆环显示当前等级和升级进度，旁边的星星跨天、跨阶段累计。点击查看 20 级成长路线。地图上的星星单独记录当前阶段各岛的通关进度。
 
-### 2. 家庭管理端（家长后台）
+![S3 学习主页，显示成长等级、累计星星、护眼倒计时和五个主题岛](.github/screenshots/play-student.png)
 
-![慢慢学院家庭管理端](.github/screenshots/family-admin.png)
+### 家庭管理后台
 
-### 3. 平台管理端（可展开多家庭与孩子统计）
+「家庭与孩子」把每个孩子的阶段、等级和近 7 天练习放在一张卡片里。点「成长数据」可查看趋势，点「编辑档案」再调整偏好。
 
-![慢慢学院平台管理端](.github/screenshots/platform-admin.png)
+![家庭与孩子，两个孩子分别使用 S3 和 S2](.github/screenshots/family-admin.png)
+
+<details>
+<summary>查看「过程与 AI 辅导」的每日趋势与模块分布</summary>
+
+按孩子切换近 7、14 或 30 天，比较练习量、陪学时长和独立完成率。点趋势图上的日期查看当天明细。
+
+![近 14 天成长数据和每日趋势](.github/screenshots/family-analytics.png)
+
+</details>
+
+### 平台管理后台
+
+「家庭概览」显示注册家庭、在用角色、累计练习和待回复留言。注册家庭列表直接显示每户的 Agent API 开启状态和 LLM 配置状态，窄屏时显示在家庭名下方。点击行首三角或家庭所在行，就能在下方查看每个孩子的学习情况。可以同时展开多户对照。联系方式默认收起。
+
+![注册家庭列表中的 Agent API、LLM 与家庭状态](.github/screenshots/platform-admin.png)
+
+<details>
+<summary>查看家庭详情与公共课程管理</summary>
+
+![注册家庭行内展开，按角色对照学习统计](.github/screenshots/platform-detail.png)
+
+在「公共课程」选择阶段，展开主题查看所属关卡。阶段维护和条目库各有独立入口。
+
+![筛选 S3 后展开英语岛，查看关卡](.github/screenshots/platform-cms.png)
+
+</details>
+
+更多操作见[平台管理后台使用说明](docs/PLATFORM_ADMIN.md)。
 
 ## 目录结构
 
@@ -33,8 +61,8 @@ manman-academy/
 ├── frontend/
 │   ├── landing/       # 未登录首页：纯产品介绍 + 家长注册/登录入口（/、/home 与 /about）
 │   ├── play/          # 孩子学习主页（登录后 / 直达，含 S1 玩具箱与 S2/S3 群岛）
-│   ├── family/        # 家长家庭管理后台（/family，大人锁后进入）
-│   ├── platform/      # 平台管理员后台（/platform，课程 CMS、可展开多家庭与孩子统计）
+│   ├── family/        # 家庭管理后台（/family，家庭账号登录）
+│   ├── platform/      # 平台管理后台（/platform，家庭概览、公共课程、留言中心、系统设置）
 │   ├── admin/         # 后台入口选择页（/admin）
 │   └── assets/        # 自托管静态资源：art/、audio/（311 条 MP3）、vendor/（hanzi-writer）
 ├── backend/
@@ -47,6 +75,7 @@ manman-academy/
 │   ├── deploy/        # wrangler.toml.example, Dockerfile, docker-compose.yml, nginx.conf.example, systemd & launchd 示例
 │   └── .env.example   # 运行环境变量模板
 ├── docs/
+│   ├── PLATFORM_ADMIN.md # 平台操作、统计口径和截图更新
 │   └── LEVEL_SYSTEM.md # 等级与获星机制说明（Lv.1–Lv.20、防刷分、选错扣星与时长口径）
 └── README.md
 ```
@@ -58,14 +87,15 @@ manman-academy/
 | 1 | `/` | 未登录 | 慢慢学院纯介绍页 + 注册（含孩子阶段 S1–S3 选择）/ 登录 |
 | 2 | `/` | 已登录 | 直接呈现孩子的学习主页（iPad 添加到主屏幕后秒进） |
 | 3 | `/home`（兼容 `/about`） | 任意 | 始终展示介绍页，便于已登录家长随时查看或分享给朋友 |
-| 4 | `/family` | 已登录 | 家庭管理后台（孩子档案、默认画风与伙伴、主题开关、过程记录、AI 辅导建议与关于页） |
-| 5 | `/platform` | 管理员 | 平台运营后台（公共课程 CMS、可展开多家庭与孩子统计、留言与系统设置） |
+| 4 | `/family` | 已登录 | 家庭与孩子、阶段与主题、过程与 AI 辅导、留言反馈、关于 |
+| 5 | `/platform` | 管理员 | 家庭概览、公共课程、留言中心、系统设置，使用独立的平台账号登录 |
 | 6 | `/api/edu/health` | 公开 | 服务健康检查（含音频数量与模式状态） |
 
 > 默认以**公网安全模式**运行（`MANMAN_ALLOW_UNCLAIMED_DEFAULT=0`），未登录访问受保护 API 一律返回 `401`。
 
 ## 产品与机制文档
 
+- [平台管理后台使用说明](docs/PLATFORM_ADMIN.md)涵盖家庭详情、公共课程、留言、系统设置与审计。
 - [等级与获星机制说明（Lv.1–Lv.20）](docs/LEVEL_SYSTEM.md)：累计星星、防重复刷分、分阶段日上限（S1:6 / S2:15 / S3+:30）、选错扣星、陪学时长估算口径与 20 级成长阶梯表。
 
 ## 本地启动与测试
@@ -101,18 +131,6 @@ npm test
   python3 ops/scripts/build_assets.py
   ```
 
-## 变更记录
-
-| 序号 | 日期 | 变更说明 |
-| --- | --- | --- |
-| 1 | 2026-12-28 | 初始化慢慢学院独立代码库（前端 / 后端 / 运维工具三分结构），新增纯介绍落地页与注册直达孩子主页流转。 |
-| 2 | 2026-12-28 | 移除 `docs/` 目录，将部署方案迁至 `ops/DEPLOY.md` 并改为第一期零费用 Cloudflare（Workers + D1 + R2）方案。 |
-| 3 | 2026-12-29 | 后端统一迁移为 TypeScript + Hono（Cloudflare Workers + D1 与本机 Node 22 + `node:sqlite` 双运行），移除旧 Python 后端与废弃 `admin.js`。 |
-| 4 | 2026-12-29 | 补充在线访问地址 `https://mma.devinchen.cc/`、更新 `/home` 路由说明，并新增作者德文陈介绍。 |
-| 5 | 2026-12-29 | 修正标语为「把世界真的弄懂」，并新增学生端、家庭管理端、平台管理端三张脱敏演示截图。 |
-| 6 | 2026-12-29 | 更新双 Worker 部署入口。 |
-| 7 | 2026-12-30 | 新增 [docs/LEVEL_SYSTEM.md](docs/LEVEL_SYSTEM.md)，完整记录 Lv.1–Lv.20 等级阶梯、获星防刷、选错扣星与时长估算口径并链接至 README。 |
-
 ## 关于作者
 
 **德文陈（Devin Chen）**——创业者、内容创作者、AI 研究者、慢慢学院发起人。
@@ -124,3 +142,18 @@ npm test
 - 个人主页：[https://devinchen.cc/](https://devinchen.cc/)
 - 慢慢学院在线版：[https://mma.devinchen.cc/](https://mma.devinchen.cc/)
 - 内容平台：公众号 · 视频号 · 抖音（搜索 **德文陈**）
+
+## 变更记录
+
+| 序号 | 日期 | 变更说明 |
+| --- | --- | --- |
+| 1 | 2026-12-28 | 初始化慢慢学院独立代码库（前端 / 后端 / 运维工具三分结构），新增纯介绍落地页与注册直达孩子主页流转。 |
+| 2 | 2026-12-28 | 移除 `docs/` 目录，将部署方案迁至 `ops/DEPLOY.md` 并改为第一期零费用 Cloudflare（Workers + D1 + R2）方案。 |
+| 3 | 2026-12-29 | 后端统一迁移为 TypeScript + Hono（Cloudflare Workers + D1 与本机 Node 22 + `node:sqlite` 双运行），移除旧 Python 后端与废弃 `admin.js`。 |
+| 4 | 2026-12-29 | 补充在线访问地址 `https://mma.devinchen.cc/`、更新 `/home` 路由说明，并新增作者德文陈介绍。 |
+| 5 | 2026-12-29 | 修正标语为「把世界真的弄懂」，并新增学生端、家庭管理端、平台管理端三张脱敏演示截图。 |
+| 6 | 2026-12-29 | 更新双 Worker 部署入口。 |
+| 7 | 2026-12-30 | 新增 [docs/LEVEL_SYSTEM.md](docs/LEVEL_SYSTEM.md)，完整记录 Lv.1–Lv.20 等级阶梯、获星防刷、选错扣星与时长估算口径并链接至 README。 |
+| 8 | 2026-12-30 | 平台管理后台按家庭后台样式重新分层，统一近 7 天练习口径，更新三端截图与操作说明。 |
+| 9 | 2026-12-30 | 注册家庭恢复行首三角展开，更新概览和行内详情截图。 |
+| 10 | 2026-12-30 | 注册家庭列表新增 Agent API 和 LLM 状态，更新概览与展开截图。 |

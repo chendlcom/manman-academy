@@ -47,22 +47,101 @@ async function api(url, body) {
 }
 
 const state = {
-  stages: [],
-  islands: [],
-  items: [],
-  ageStages: [],
-  stageFilter: '',
-  itemModuleFilter: '',
-  cmsEditorTab: 'stage',
-  families: [],
-  expandedFamilies: new Set(),
-  familyLearnersCache: new Map(),
+  stages: [], islands: [], items: [], families: [], page: 0,
+  course: 'islands', stageFilter: '', expanded: new Set(), openFamilies: new Set(),
 };
+const panel = $('#panel');
+const pageSize = 20;
+const empty = (text) => `<div class="empty">${esc(text)}</div>`;
+const toggle = (selector, visible) => $(selector).classList.toggle('hidden', !visible);
+const formatNumber = n => Number(n || 0).toLocaleString('zh-CN');
+
+function activate(button) {
+  for (const b of button.parentElement.querySelectorAll('button')) {
+    b.classList.toggle('active', b === button);
+    b.setAttribute('aria-pressed', String(b === button));
+  }
+}
+
+function confirmAction(title, text, action) {
+  const dialog = $('#confirmation');
+  $('#confirmTitle').textContent = title;
+  $('#confirmText').textContent = text;
+  $('#accept').textContent = action;
+  dialog.returnValue = '';
+  return new Promise(resolve => {
+    dialog.onclose = () => resolve(dialog.returnValue === 'ok');
+    dialog.showModal();
+  });
+}
+
+function openPanel(title, sub, view = 'dynamic', actions = '') {
+  $('#panelTitle').textContent = title;
+  $('#panelSub').textContent = sub;
+  $('#dynamic').replaceChildren();
+  for (const child of $('.drawer-body', panel).children) child.classList.toggle('hidden', child.id !== view);
+  $('#panelFoot').innerHTML = `<button class="btn" id="cancelPanel">${actions ? '取消' : '关闭'}</button>${actions}`;
+  $('#cancelPanel').onclick = dismissPanel;
+  toggle('#panelError', false);
+  panel.showModal();
+  $('.drawer-body', panel).scrollTop = 0;
+}
+
+let dirty = false;
+let saving = false;
+function closePanel() {
+  dirty = false;
+  panel.close();
+  $('#platNewTokenVal').textContent = '';
+  toggle('#platNewTokenBox', false);
+  $('#smtpPw').value = '';
+  $('#dynamic').replaceChildren();
+}
+async function dismissPanel() {
+  if (saving) return;
+  if (!dirty || await confirmAction('放弃修改？', '尚未保存的内容将丢失。', '放弃修改')) closePanel();
+}
+function panelError(error) {
+  $('#panelError').textContent = error.message;
+  toggle('#panelError', true);
+}
+
+// Keep failed drafts open. A failed refresh must never replay an accepted write.
+async function save(write, message, refresh) {
+  if (saving) return;
+  saving = true;
+  toggle('#panelError', false);
+  const buttons = [...panel.querySelectorAll('button:not(:disabled)')];
+  buttons.forEach(btn => { btn.disabled = true; });
+  try {
+    await write();
+    closePanel();
+    showToast(message);
+    await reload(refresh);
+  } catch (err) {
+    panelError(err);
+  } finally {
+    saving = false;
+    buttons.forEach(btn => { btn.disabled = false; });
+  }
+}
+async function reload(load) {
+  toggle('#loadError', false);
+  try {
+    await Promise.all([load(), loadOverview()]);
+  } catch (err) {
+    $('#loadError').textContent = `数据刷新失败，请重新打开当前栏目。 ${err.message}`;
+    toggle('#loadError', true);
+  }
+}
+const submitButton = (id, label) => `<button class="btn primary" form="${id}" type="submit">${label}</button>`;
+const panelAction = (label, danger = false) => `<button class="btn ${danger ? 'danger-outline' : 'primary-soft'}" id="panelAction">${label}</button>`;
 
 const STAGE_LABEL_MAP = {
   sprout_1_3: 'S1 萌芽感官',
   preschool_3_6: 'S2 启蒙乐园',
   primary_low_6_8: 'S3 筑基冒险',
+  teen_12_15: 'S5 少年拓展',
   primary_high_9_12: 'S4 进阶探险',
 };
 const STYLE_LABEL_MAP = {
@@ -86,16 +165,200 @@ function fmtStageBadges(stages) {
   return arr.map((s) => codeMap[s] || s).join('/');
 }
 
-function switchCmsEditor(tab) {
-  state.cmsEditorTab = tab;
-  document.querySelectorAll('[data-cms-ed]').forEach((b) => {
-    const active = b.dataset.cmsEd === tab;
-    b.classList.toggle('primary', active);
-    b.classList.toggle('ghost', !active);
-  });
-  $('#stageForm')?.classList.toggle('hidden', tab !== 'stage');
-  $('#islandForm')?.classList.toggle('hidden', tab !== 'theme');
-  $('#cmsContentPane')?.classList.toggle('hidden', tab !== 'content');
+function switchTab(tab) {
+  activate($(`[data-tab="${tab}"]`));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
+  return reload({ families: loadFamilies, cms: loadCms, feedback: loadFeedback, settings: loadSettings }[tab]);
+}
+
+const icons = [
+  'M3 10 12 3l9 7v10H3Z M9 20v-7h6v7',
+  'M16 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4q6 3 0 6 M18 13q4 1 4 7',
+  'M4 20V4 M4 20h17 M9 15v-4 M14 15V6 M19 15V9',
+  'M3 5q0-2 2-2h14q2 0 2 2v10q0 2-2 2H9l-6 4Z M8 8h8 M8 12h5',
+];
+let overviewRequest = 0;
+async function loadOverview() {
+  const request = ++overviewRequest;
+  const {counts: c} = await api('/api/platform/overview');
+  if (request !== overviewRequest) return;
+  const metrics = [
+    ['注册家庭', c.families, `${c.active_families} 户启用中`],
+    ['在用角色', c.learners, '含孩子和监护人'],
+    ['累计练习', c.attempts, `${formatNumber(c.events)} 条过程记录`],
+    ['待回复留言', c.open_feedback, '查看留言 →'],
+  ];
+  $('#kpiStrip').innerHTML = metrics.map(([name, count, hint], i) => {
+    const tag = i === 3 ? 'button' : 'div';
+    return `<${tag} class="fam-card metric">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[i]}"/></svg>
+      <span>${name}</span><strong>${formatNumber(count)}</strong><small>${hint}</small>
+    </${tag}>`;
+  }).join('');
+  $('button.metric').onclick = () => {
+    if (panel.open) closePanel();
+    $('#fbFilter').value = 'open';
+    $('[data-mail="inbox"]').click();
+    switchTab('feedback');
+  };
+  $('#fbBadge').textContent = c.open_feedback;
+  toggle('#fbBadge', c.open_feedback > 0);
+  $('#mailStats').textContent = `累计发送 ${c.outbox_sent} · 跳过 ${c.outbox_skipped} · 失败 ${c.outbox_failed}　下方显示最近 60 条`;
+}
+
+let familyRequest = 0;
+async function loadFamilies() {
+  const request = ++familyRequest;
+  const params = new URLSearchParams({search: $('#famSearch').value.trim(), status: $('#famStatusFilter').value});
+  const res = await api('/api/platform/families?' + params);
+  if (request !== familyRequest) return;
+  state.families = res.families || [];
+  renderFamilies();
+}
+
+const integrationLabels = {
+  enabled: ['已开启', '已启用家庭 Agent API 并生成令牌'],
+  pending_token: ['待生成令牌', '开关已打开，生成家庭令牌后即可接入'],
+  disabled: ['已关闭', '家庭已关闭 Agent API'],
+  configured: ['已配置', '已填写服务地址和模型名，未测试连接'],
+  incomplete: ['待补全', '请补全服务地址和模型名'],
+  unconfigured: ['未配置', '尚未配置'],
+};
+
+function integrationBadge(status) {
+  const [text, hint] = integrationLabels[status] || ['—', '暂无状态'];
+  const tone = ['enabled', 'configured'].includes(status) ? 'ready'
+    : ['pending_token', 'incomplete'].includes(status) ? 'pending' : '';
+  return `<span class="integration ${tone}" title="${hint}">${text}</span>`;
+}
+
+function renderFamilies() {
+  const total = state.families.length;
+  state.page = Math.max(0, Math.min(state.page, Math.ceil(total / pageSize) - 1));
+  const start = state.page * pageSize;
+  const rows = state.families.slice(start, start + pageSize);
+  $('#familyCount').textContent = total;
+  $('#familiesBody').innerHTML = rows.map((f, i) => `
+    <tr data-family="${start + i}">
+      <td><button class="family-toggle" type="button" aria-expanded="false" aria-controls="family-detail-${start+i}" aria-label="展开${esc(f.name)}">
+        <span aria-hidden="true">▶</span></button><span class="family-index">${start + i + 1}</span></td>
+      <td><div class="identity"><span class="initial tint-${i%4}">${esc(Array.from(f.name)[0])}</span><b>${esc(f.name)}</b></div>
+        <div class="integration-compact">
+          <span>Agent API ${integrationBadge(f.agent_api_status)}</span>
+          <span>LLM ${integrationBadge(f.llm_status)}</span>
+        </div>
+      </td>
+      <td>${f.learners_count}</td><td>${formatNumber(f.attempts_count)}</td>
+      <td class="optional">${f.feedback_count}</td><td class="optional">${esc(fmtTime(f.last_login_at))}</td>
+      <td class="integration-column">${integrationBadge(f.agent_api_status)}</td>
+      <td class="integration-column">${integrationBadge(f.llm_status)}</td>
+      <td>${f.status === 'active' ? '<span class="tag on">启用中</span>' : '<span class="tag">已停用</span>'}</td>
+    </tr>
+    <tr id="family-detail-${start+i}" class="family-detail" hidden><td colspan="9"></td></tr>
+    `).join('') || '<tr><td colspan="9" class="empty">没有匹配的家庭</td></tr>';
+  for (const row of document.querySelectorAll('#familiesBody [data-family]')) {
+    if (state.openFamilies.has(state.families[row.dataset.family].id)) toggleFamily(row, false);
+  }
+  $('#range').textContent = total ? `第 ${start+1}–${start+rows.length} 户，共 ${total} 户` : '共 0 户';
+  $('#prev').disabled = start === 0;
+  $('#next').disabled = start + rows.length >= total;
+  $('.data-scroll').scrollTop = 0;
+}
+
+const learnerColumns = ['累计练习', '近 7 天练习', '正确率', '独立完成率', '最近活跃'];
+
+function learnerRow(lr) {
+  const stage = state.stages.find(s => s.id === lr.age_stage);
+  const label = stage ? stage.code + ' ' + stage.name : STAGE_LABEL_MAP[lr.age_stage] || lr.age_stage;
+  const role = lr.role === 'guardian' ? '监护人' : label;
+  const percent = v => v == null ? '—' : v + '%';
+  const stats = [
+    formatNumber(lr.attempts_count), formatNumber(lr.recent_7d_attempts),
+    percent(lr.accuracy_rate), percent(lr.independence_rate), fmtTime(lr.last_active_at),
+  ];
+  const preferences = [lr.grade, STYLE_LABEL_MAP[lr.visual_style] || lr.visual_style,
+    COMPANION_LABEL_MAP[lr.companion] || lr.companion].filter(Boolean).join(' · ');
+  return `<details class="role-row">
+    <summary>
+      <span class="role-name"><b>${esc(lr.name)}${lr.archived ? '（已归档）' : ''}</b>${role && role !== lr.name ? `<span class="tag">${esc(role)}</span>` : ''}</span>
+      ${stats.map((value,i) => `<span><small>${learnerColumns[i]}</small>${esc(value)}</span>`).join('')}
+    </summary>
+    <div class="role-extra">累计活跃 ${lr.active_days} 天 · 答对 ${lr.correct_count} 次 · 独立完成 ${lr.independent_count} 次 · 过程事件 ${lr.events_count} 条
+      <span>${esc(preferences)}</span>
+    </div>
+  </details>`;
+}
+
+async function loadFamilyDetail(f, target) {
+  target.innerHTML = `
+    <div class="family-info">
+      <b>孩子与角色</b>
+      <span>${f.is_claimed ? '已认领' : '未认领'} · ${formatNumber(f.events_count)} 条过程记录</span>
+    </div>
+    <div class="role-list" aria-live="polite">正在读取学习统计…</div>
+    <details class="contact"><summary>家庭资料与联系方式</summary>
+      <div class="family-meta">
+        <span>家庭 ID　${esc(f.id)}</span><span>家长称呼　${esc(f.guardian_name)}</span>
+        <span>邮箱　${esc(f.email || '—')}</span><span>手机　${esc(f.phone || '—')}</span>
+        <span>注册时间　${esc(fmtTime(f.created_at))}</span><span>最近登录　${esc(fmtTime(f.last_login_at))}</span>
+        <button class="btn sm ${f.status === 'active' ? 'danger-outline' : 'primary-soft'}" type="button">
+          ${f.status === 'active' ? '停用家庭' : '启用家庭'}
+        </button>
+      </div>
+    </details>`;
+  const button = $('.family-meta button', target);
+  button.onclick = async () => {
+    const enabled = f.status === 'active';
+    const action = button.textContent.trim();
+    if (!await confirmAction(action + '「' + f.name + '」？', enabled ? '所有家庭登录会话将立即失效，练习记录会保留。' : '家庭成员可以重新登录。', action)) return;
+    button.disabled = true;
+    try {
+      await api('/api/platform/families/status', {family_id:f.id, status:enabled ? 'disabled' : 'active'});
+      showToast('家庭状态已更新');
+      await reload(loadFamilies);
+    } catch (err) {
+      showToast(err.message);
+      button.disabled = false;
+    }
+  };
+
+  // Keep each response bound to its own row, even after a filter or page change.
+  const list = $('.role-list', target);
+  try {
+    const {learners} = await api('/api/platform/families/learners?family_id=' + encodeURIComponent(f.id));
+    const heading = `<div class="role-columns" aria-hidden="true"><span>姓名与阶段</span>
+      ${learnerColumns.map(label => `<span>${label}</span>`).join('')}</div>`;
+    list.innerHTML = learners.length ? heading + learners.map(learnerRow).join('') : empty('暂无角色档案');
+  } catch (err) {
+    list.innerHTML = `读取失败，${esc(err.message)} <button class="text-link">重试</button>`;
+    $('button', list).onclick = () => loadFamilyDetail(f, target);
+  }
+}
+
+function toggleFamily(row, reveal = true) {
+  const f = state.families[row.dataset.family];
+  const detail = row.nextElementSibling;
+  const button = $('.family-toggle', row);
+  const opening = detail.hidden;
+  detail.hidden = !opening;
+  button.setAttribute('aria-expanded', String(opening));
+  button.setAttribute('aria-label', (opening ? '收起' : '展开') + f.name);
+  row.classList.toggle('is-open', opening);
+  if (!opening) {
+    state.openFamilies.delete(f.id);
+    detail.querySelectorAll('details[open]').forEach(d => { d.open = false; });
+    return;
+  }
+  state.openFamilies.add(f.id);
+  const target = detail.cells[0];
+  if (!target.firstElementChild) loadFamilyDetail(f, target);
+  if (reveal) {
+    const scroll = $('.data-scroll');
+    const top = $('thead', scroll).getBoundingClientRect().bottom;
+    const bottom = scroll.getBoundingClientRect().bottom;
+    const y = row.getBoundingClientRect().top;
+    if (y < top || bottom - y < 240) scroll.scrollTop += y - top;
+  }
 }
 
 function renderStageCheckboxes() {
@@ -104,21 +367,6 @@ function renderStageCheckboxes() {
   const mk = (attr) => state.stages.map((s) => `<label class="inline-check"><input type="checkbox" ${attr}="${esc(s.id)}"> ${esc(s.code)}</label>`).join('');
   if (islBox) islBox.innerHTML = mk('data-isl-stage');
   if (ndBox) ndBox.innerHTML = mk('data-nd-stage');
-}
-
-function fillStageForm(st) {
-  $('#stId').value = st ? st.id : '';
-  $('#stCode').value = st ? st.code : '';
-  $('#stName').value = st ? st.name : '';
-  $('#stAgeLabel').value = st ? (st.age_label || '') : '';
-  $('#stUiMode').value = st ? (st.ui_mode || 'islands') : 'islands';
-  $('#stWorkMin').value = st ? (st.default_work_min || 20) : 20;
-  $('#stBreakMin').value = st ? (st.default_break_min || 5) : 5;
-  $('#stIcon').value = st ? (st.icon || '🧭') : '🧭';
-  $('#stColor').value = st ? (st.color || '#0ea5e9') : '#0ea5e9';
-  $('#stSort').value = st ? (st.sort_order ?? 60) : (state.stages.length + 1) * 10;
-  $('#stSummary').value = st ? (st.summary || '') : '';
-  $('#stEnabled').checked = st ? Boolean(st.enabled) : true;
 }
 
 function readStageChecks(attr) {
@@ -134,436 +382,324 @@ function setStageChecks(attr, stages) {
   });
 }
 
-function switchTab(tab) {
-  document.querySelectorAll('.tab-btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-  document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
-  if (tab === 'families') loadFamilies();
-  if (tab === 'cms') loadCms();
-  if (tab === 'feedback') loadFeedbackAndOutbox();
-  if (tab === 'settings') loadSettingsAndLogs();
-}
-
-async function loadOverview() {
-  const ov = await api('/api/platform/overview');
-  const c = ov.counts;
-  $('#kpiStrip').innerHTML = `
-    <div class="kpi-card"><small>总家庭 / 启用</small><b>${c.families} / ${c.active_families}</b></div>
-    <div class="kpi-card"><small>活跃孩子角色</small><b>${c.learners}</b></div>
-    <div class="kpi-card"><small>累计练习</small><b>${c.attempts}</b></div>
-    <div class="kpi-card"><small>岛屿 / 关卡 / 条目</small><b>${c.islands}/${c.nodes}/${c.custom_items}</b></div>
-    <div class="kpi-card"><small>待回复留言</small><b>${c.open_feedback}</b></div>
-    <div class="kpi-card"><small>邮件(发/跳/败)</small><b>${c.outbox_sent}/${c.outbox_skipped}/${c.outbox_failed}</b></div>
-  `;
-  const fbBadge = $('#fbBadge');
-  fbBadge.textContent = String(c.open_feedback || 0);
-  fbBadge.classList.toggle('hidden', !c.open_feedback);
-}
-
-function renderFamilyDetailHtml(fam, learners) {
-  const meta = `
-    <div class="fam-meta-bar">
-      <span>家长称呼：<b>${esc(fam?.guardian_name || '爸爸妈妈')}</b></span>
-      <span>注册时间：<b>${esc(fmtTime(fam?.created_at))}</b></span>
-      <span>最近登录：<b>${esc(fmtTime(fam?.last_login_at))}</b></span>
-      <span>过程事件总数：<b>${Number(fam?.events_count ?? 0)}</b></span>
-    </div>`;
-  if (!learners.length) {
-    return `<div class="fam-detail-panel">${meta}<div class="fam-empty-note">该家庭暂无孩子或角色档案。</div></div>`;
-  }
-  const rowsHtml = learners.map((lr, i) => {
-    const roleLabel = lr.role === 'guardian' ? '监护人（测试）' : '孩子';
-    const stageLabel = lr.role === 'guardian' ? '—' : (STAGE_LABEL_MAP[lr.age_stage] || lr.age_stage || '—');
-    const styleLabel = STYLE_LABEL_MAP[lr.visual_style] || lr.visual_style || '—';
-    const compLabel = COMPANION_LABEL_MAP[lr.companion] || lr.companion || '—';
-    const accText = lr.accuracy_rate === null || lr.accuracy_rate === undefined ? '—' : `${lr.accuracy_rate}%`;
-    const indText = lr.independence_rate === null || lr.independence_rate === undefined ? '—' : `${lr.independence_rate}%`;
-    const gradeText = lr.grade ? ` · ${esc(lr.grade)}` : '';
-    const archTag = lr.archived ? ' <span class="arch-tag">已归档</span>' : '';
-    return `
-      <tr class="${lr.archived ? 'is-archived' : ''}">
-        <td>${i + 1}</td>
-        <td><strong>${esc(lr.name)}</strong>${archTag}<div class="sub-muted">${esc(roleLabel)}${gradeText}</div></td>
-        <td>${esc(stageLabel)}</td>
-        <td><div>${esc(styleLabel)}</div><div class="sub-muted">${esc(compLabel)}</div></td>
-        <td><b>${Number(lr.attempts_count ?? 0)}</b><div class="sub-muted">对 ${Number(lr.correct_count ?? 0)}</div></td>
-        <td>${esc(accText)}</td>
-        <td>${esc(indText)}</td>
-        <td>${Number(lr.recent_7d_attempts ?? 0)} / ${Number(lr.active_days ?? 0)}天</td>
-        <td>${Number(lr.events_count ?? 0)}</td>
-        <td>${esc(fmtTime(lr.last_active_at))}</td>
-      </tr>`;
-  }).join('');
-
-  return `
-    <div class="fam-detail-panel">
-      ${meta}
-      <div class="sub-table-wrap">
-        <table class="child-sub-table">
-          <thead>
-            <tr>
-              <th>序号</th>
-              <th>孩子 / 角色</th>
-              <th>成长阶段</th>
-              <th>画风与伙伴</th>
-              <th>累计练习</th>
-              <th>正确率</th>
-              <th>独立率</th>
-              <th>近7天 / 活跃天</th>
-              <th>过程事件</th>
-              <th>最近活跃</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
-    </div>`;
-}
-
-async function toggleFamilyDetail(fid, forceOpen = false) {
-  const detailRow = document.querySelector(`[data-detail-for="${CSS.escape(fid)}"]`);
-  const detailCell = detailRow?.querySelector('td');
-  const mainRow = document.querySelector(`[data-fam-row="${CSS.escape(fid)}"]`);
-  const expandBtn = document.querySelector(`[data-expand-fam="${CSS.escape(fid)}"]`);
-  const actionBtn = document.querySelector(`[data-expand-label="${CSS.escape(fid)}"]`);
-  if (!detailRow || !detailCell) return;
-
-  const willOpen = forceOpen ? true : !state.expandedFamilies.has(fid);
-  if (!willOpen) {
-    state.expandedFamilies.delete(fid);
-    detailRow.classList.add('hidden');
-    mainRow?.classList.remove('is-expanded');
-    if (expandBtn) {
-      expandBtn.textContent = '▸';
-      expandBtn.setAttribute('aria-expanded', 'false');
-    }
-    if (actionBtn) actionBtn.textContent = '展开';
-    return;
-  }
-
-  state.expandedFamilies.add(fid);
-  detailRow.classList.remove('hidden');
-  mainRow?.classList.add('is-expanded');
-  if (expandBtn) {
-    expandBtn.textContent = '▾';
-    expandBtn.setAttribute('aria-expanded', 'true');
-  }
-  if (actionBtn) actionBtn.textContent = '收起';
-
-  const fam = state.families.find((x) => x.id === fid);
-  if (state.familyLearnersCache.has(fid)) {
-    detailCell.innerHTML = renderFamilyDetailHtml(fam, state.familyLearnersCache.get(fid));
-    return;
-  }
-  detailCell.innerHTML = '<div class="fam-detail-panel"><div class="fam-empty-note">正在加载孩子与学习统计…</div></div>';
-  try {
-    const res = await api(`/api/platform/families/learners?family_id=${encodeURIComponent(fid)}`);
-    const learners = res.learners || [];
-    state.familyLearnersCache.set(fid, learners);
-    if (state.expandedFamilies.has(fid)) {
-      detailCell.innerHTML = renderFamilyDetailHtml(fam, learners);
-    }
-  } catch (err) {
-    detailCell.innerHTML = `<div class="fam-detail-panel"><div class="fam-empty-note" style="color:var(--danger);">加载失败：${esc(err.message)}</div></div>`;
-  }
-}
-
-async function loadFamilies() {
-  const q = encodeURIComponent($('#famSearch').value.trim());
-  const st = encodeURIComponent($('#famStatusFilter').value);
-  const res = await api(`/api/platform/families?search=${q}&status=${st}`);
-  const rows = res.families || [];
-  state.families = rows;
-  state.familyLearnersCache.clear();
-  $('#familiesBody').innerHTML = rows.length
-    ? rows.map((f, idx) => {
-        const fid = String(f.id);
-        const isOpen = state.expandedFamilies.has(fid);
-        return `
-        <tr class="fam-row ${isOpen ? 'is-expanded' : ''}" data-fam-row="${esc(fid)}">
-          <td style="white-space:nowrap;">
-            <button class="expand-btn" data-expand-fam="${esc(fid)}" type="button" aria-expanded="${isOpen ? 'true' : 'false'}" aria-label="展开家庭孩子统计">${isOpen ? '▾' : '▸'}</button>
-            <span>${idx + 1}</span>
-          </td>
-          <td><b>${esc(f.name)}</b><div class="sub-muted">${esc(f.guardian_name || '爸爸妈妈')}</div></td>
-          <td><code style="font-size:11.5px;">${esc(fid)}</code></td>
-          <td style="word-break:break-all;">${esc(f.email || '—')}</td>
-          <td style="white-space:nowrap;">${esc(f.phone || '—')}</td>
-          <td>${f.is_claimed ? '已认领' : '未认领'}</td>
-          <td>${f.learners_count} / ${f.attempts_count} / ${f.feedback_count}</td>
-          <td><span class="status-pill ${esc(f.status)}">${f.status === 'active' ? '启用' : '停用'}</span></td>
-          <td style="white-space:nowrap;">
-            <div class="row-actions">
-              <button class="btn sm ghost" data-expand-label="${esc(fid)}" type="button">${isOpen ? '收起' : '展开'}</button>
-              <button class="btn sm ${f.status === 'active' ? 'ghost' : 'primary'}" data-toggle-fam="${esc(fid)}" data-next-st="${f.status === 'active' ? 'disabled' : 'active'}" type="button">
-                ${f.status === 'active' ? '停用' : '启用'}
-              </button>
-            </div>
-          </td>
-        </tr>
-        <tr class="fam-detail-row ${isOpen ? '' : 'hidden'}" data-detail-for="${esc(fid)}">
-          <td colspan="9"></td>
-        </tr>`;
-      }).join('')
-    : '<tr><td colspan="9" style="text-align:center;color:var(--muted);">暂无匹配的家庭</td></tr>';
-
-  document.querySelectorAll('[data-fam-row]').forEach((tr) => {
-    tr.onclick = (e) => {
-      if (e.target.closest('button, a, code, input, select')) return;
-      toggleFamilyDetail(tr.dataset.famRow);
-    };
-  });
-  document.querySelectorAll('[data-expand-fam]').forEach((btn) => {
-    btn.onclick = () => toggleFamilyDetail(btn.dataset.expandFam);
-  });
-  document.querySelectorAll('[data-expand-label]').forEach((btn) => {
-    btn.onclick = () => toggleFamilyDetail(btn.dataset.expandLabel);
-  });
-  document.querySelectorAll('[data-toggle-fam]').forEach((btn) => {
-    btn.onclick = async () => {
-      const fid = btn.dataset.toggleFam;
-      const next = btn.dataset.nextSt;
-      if (next === 'disabled' && !confirm(`停用后家庭「${fid}」的登录会话将被立即注销，确定继续吗？`)) return;
-      try {
-        await api('/api/platform/families/status', { family_id: fid, status: next });
-        showToast(next === 'disabled' ? '已停用并注销该家庭会话' : '已重新启用该家庭');
-        await loadFamilies();
-        await loadOverview();
-      } catch (err) { showToast(err.message); }
-    };
-  });
-
-  for (const f of rows) {
-    if (state.expandedFamilies.has(String(f.id))) {
-      toggleFamilyDetail(String(f.id), true);
-    }
-  }
-}
+const courseNames = {stage:'阶段', island:'主题', node:'关卡', item:'条目'};
+const newTypes = {islands:'island', stages:'stage', items:'item'};
+const options = entries => entries.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('');
+const row = (title, sub, attrs, suffix = '编辑 ›') => `
+  <button class="entry" ${attrs}><span><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="suffix">${esc(suffix)}</span></button>`;
 
 async function loadCms() {
   const res = await api('/api/platform/cms');
+  $('#newCourse').disabled = false;
   state.stages = res.stages || res.age_stages || [];
-  state.ageStages = state.stages;
   state.islands = res.islands || [];
   state.items = res.items || [];
-  if (state.stageFilter && !state.stages.some((s) => s.id === state.stageFilter)) {
-    state.stageFilter = '';
-  }
-  renderStageCheckboxes();
-  renderCmsView();
+  state.nodes = state.islands.flatMap(i => i.nodes);
+  if (!state.stages.some(s => s.id === state.stageFilter)) state.stageFilter = '';
+  const filter = $('#cmsItemFilter');
+  const modules = [...new Set(state.items.map(it => it.module))].sort();
+  const selected = filter.value;
+  filter.innerHTML = options([['', '全部模块'], ...modules.map(m => [m,m])]);
+  filter.value = modules.includes(selected) ? selected : '';
+  $('#courseCounts').textContent = `${state.stages.length} 个阶段 · ${state.islands.length} 个主题 · ${state.nodes.length} 个关卡 · ${state.items.length} 个条目`;
+  renderCourses();
 }
 
-function renderCmsView() {
-  const bar = $('#cmsStageBar');
-  if (bar) {
-    const countFor = (sid) => state.islands.filter((i) => Array.isArray(i.age_stages) && i.age_stages.includes(sid)).length;
-    bar.innerHTML = [
-      `<button class="btn sm ${state.stageFilter === '' ? 'primary' : 'ghost'}" data-filter-stage="" type="button">全部阶段 (${state.islands.length})</button>`,
-      ...state.stages.map((s) => `
-        <button class="btn sm ${state.stageFilter === s.id ? 'primary' : 'ghost'}" data-filter-stage="${esc(s.id)}" type="button" style="${s.enabled ? '' : 'opacity:.55;'}">
-          ${esc(s.icon || '')} ${esc(s.code)} ${esc(s.name)} (${countFor(s.id)})
-        </button>`),
-    ].join('');
-    bar.querySelectorAll('[data-filter-stage]').forEach((btn) => {
-      btn.onclick = () => {
-        state.stageFilter = btn.dataset.filterStage || '';
-        const stObj = state.stages.find((s) => s.id === state.stageFilter);
-        if (stObj) fillStageForm(stObj);
-        renderCmsView();
-      };
-    });
+function renderCourses() {
+  const {course, stageFilter, stages, islands, items} = state;
+  $('#newCourse').textContent = '＋ 新增' + courseNames[newTypes[course]];
+  toggle('#cmsStageBar', course === 'islands');
+  toggle('#itemTools', course === 'items');
+  const list = $('#courses');
+  if (course === 'items') {
+    const q = $('#itemSearch').value.trim().toLowerCase();
+    const mod = $('#cmsItemFilter').value;
+    const result = items.filter(it => (!mod || mod === it.module) && (it.title+' '+it.item_key).toLowerCase().includes(q));
+    $('#itemsCount').textContent = result.length + ' 项';
+    list.innerHTML = result.map(it => row(it.title, it.module + ' · ' + it.item_key + (it.enabled ? '' : ' · 已停用'), `data-edit="item" data-id="${esc(it.item_key)}"`)).join('') || empty('暂无匹配条目');
+    return;
   }
-
-  const filterStage = state.stageFilter;
-  const activeStageObj = state.stages.find((s) => s.id === filterStage);
-  if ($('#cmsFilterLabel')) {
-    $('#cmsFilterLabel').textContent = activeStageObj ? `（${activeStageObj.code} ${activeStageObj.name} · ${activeStageObj.age_label || ''}）` : '（全部阶段）';
+  if (course === 'stages') {
+    list.innerHTML = stages.map(s => row(`${s.icon}　${s.code} ${s.name}`, [s.age_label, s.ui_mode === 'toybox' ? '玩具箱' : '主题岛', s.enabled ? '启用中' : '已停用'].filter(Boolean).join(' · '), `data-edit="stage" data-id="${esc(s.id)}"`)).join('') || empty('暂无阶段');
+    return;
   }
-
-  const visibleIslands = filterStage
-    ? state.islands.filter((isl) => Array.isArray(isl.age_stages) && isl.age_stages.includes(filterStage))
-    : state.islands;
-
-  $('#cmsIslandsList').innerHTML = visibleIslands.length ? visibleIslands.map((isl) => {
-    const visNodes = filterStage
-      ? (isl.nodes || []).filter((nd) => Array.isArray(nd.age_stages) && nd.age_stages.includes(filterStage))
-      : (isl.nodes || []);
-    return `
-    <div class="cms-island-card">
-      <div class="cms-island-head">
-        <div class="isl-title-row">
-          ${islandSvg(isl.id, isl.icon)}
-          <strong>${esc(isl.title)}</strong>
-          <small style="color:var(--muted);">(${esc(isl.id)} · ${isl.enabled ? '启用' : '停用'} · ${esc(fmtStageBadges(isl.age_stages))})</small>
-        </div>
-        <button class="btn sm ghost" data-edit-isl="${esc(isl.id)}" type="button">编辑主题</button>
+  const matches = obj => !stageFilter || obj.age_stages?.includes(stageFilter);
+  $('#cmsStageBar').innerHTML = [{id:'', name:'全部阶段',code:'',enabled:true}, ...stages].map(s =>
+    `<button data-stage="${esc(s.id)}" class="btn sm ${stageFilter === s.id ? 'primary-soft' : 'ghost'}" aria-pressed="${s.id===stageFilter}">${esc(s.code)} ${esc(s.name)}${s.enabled ? '' : '（停用）'}</button>`
+  ).join('');
+  list.innerHTML = islands.filter(matches).map(isl => {
+    const nodes = isl.nodes.filter(matches);
+    return `<article class="topic">
+      <div class="topic-head">
+        <button class="topic-toggle" data-expand="${esc(isl.id)}" aria-expanded="${state.expanded.has(isl.id)}">
+          <span class="art">${islandSvg(isl.id,isl.icon)}</span>
+          <span><b>${esc(isl.title)}</b><small>${esc(fmtStageBadges(isl.age_stages))} · ${nodes.length} 个关卡${isl.enabled ? '' : ' · 已停用'}</small></span>
+        </button>
+        <button class="text-link" data-edit="island" data-id="${esc(isl.id)}">编辑主题</button>
       </div>
-      <div class="node-chips">
-        ${visNodes.map((nd) => `<button class="node-chip" data-edit-nd="${esc(nd.id)}" data-nd-isl="${esc(isl.id)}" type="button">${esc(nd.icon)} ${esc(nd.title)} <small style="opacity:.65;">[${esc(fmtStageBadges(nd.age_stages))}]</small></button>`).join('')}
+      <div class="nodes ${state.expanded.has(isl.id) ? '' : 'hidden'}">
+        ${nodes.map(nd => row(nd.title, fmtStageBadges(nd.age_stages) + ' · ' + nd.module + (nd.enabled ? '' : ' · 已停用'), `data-edit="node" data-id="${esc(nd.id)}"`)).join('')}
+        <button class="btn sm" data-add-node="${esc(isl.id)}">＋ 新增关卡</button>
       </div>
-    </div>`;
-  }).join('') : '<div style="color:var(--muted);font-size:13px;padding:12px 0;">该阶段暂未配置主题，可在右侧「主题维护」新建或勾选归属阶段。</div>';
-
-  const filteredItems = state.itemModuleFilter
-    ? state.items.filter((it) => it.module === state.itemModuleFilter)
-    : state.items;
-  $('#itemsCount').textContent = state.itemModuleFilter ? `${filteredItems.length}/${state.items.length}` : String(state.items.length);
-  $('#cmsItemsList').innerHTML = filteredItems.map((it) => `<button class="node-chip" data-edit-it="${esc(it.item_key)}" type="button">${esc(it.module)}: ${esc(it.title)}</button>`).join('');
-
-  document.querySelectorAll('[data-edit-isl]').forEach((b) => {
-    b.onclick = () => {
-      const isl = state.islands.find((x) => x.id === b.dataset.editIsl);
-      if (!isl) return;
-      switchCmsEditor('theme');
-      $('#islId').value = isl.id;
-      $('#islTitle').value = isl.title;
-      $('#islIcon').value = isl.icon;
-      $('#islColor').value = isl.color;
-      $('#islSort').value = isl.sort_order;
-      $('#islEnabled').checked = isl.enabled;
-      setStageChecks('data-isl-stage', isl.age_stages || []);
-    };
-  });
-  document.querySelectorAll('[data-edit-nd]').forEach((b) => {
-    b.onclick = () => {
-      const isl = state.islands.find((x) => x.id === b.dataset.ndIsl);
-      const nd = isl?.nodes.find((x) => x.id === b.dataset.editNd);
-      if (!nd) return;
-      switchCmsEditor('content');
-      $('#ndId').value = nd.id;
-      $('#ndIsland').value = nd.island_id;
-      $('#ndTitle').value = nd.title;
-      $('#ndModule').value = nd.module;
-      $('#ndKeys').value = (nd.item_keys || []).join(',');
-      setStageChecks('data-nd-stage', nd.age_stages || []);
-    };
-  });
-  document.querySelectorAll('[data-edit-it]').forEach((b) => {
-    b.onclick = () => {
-      const it = state.items.find((x) => x.item_key === b.dataset.editIt);
-      if (!it) return;
-      switchCmsEditor('content');
-      $('#itKey').value = it.item_key;
-      $('#itModule').value = it.module;
-      $('#itTitle').value = it.title;
-      $('#itPayload').value = JSON.stringify(it.payload || {}, null, 2);
-    };
-  });
-  switchCmsEditor(state.cmsEditorTab || 'stage');
+    </article>`;
+  }).join('') || empty('该阶段还没有主题。可新增主题，或在全部阶段中编辑已有主题的归属。');
 }
 
-async function loadFeedbackAndOutbox() {
-  const st = encodeURIComponent($('#fbFilter').value);
-  const [fbRes, obRes] = await Promise.all([
-    api(`/api/platform/feedback?status=${st}`),
+const fields = {
+  island: {id:'islId',title:'islTitle',icon:'islIcon',color:'islColor',sort_order:'islSort',enabled:'islEnabled'},
+  node: {id:'ndId',island_id:'ndIsland',title:'ndTitle',module:'ndModule'},
+  item: {item_key:'itKey',module:'itModule',title:'itTitle',sort_order:'itSort',enabled:'itEnabled'},
+  stage: {id:'stId',code:'stCode',name:'stName',age_label:'stAgeLabel',ui_mode:'stUiMode',default_work_min:'stWorkMin',
+    default_break_min:'stBreakMin',icon:'stIcon',color:'stColor',sort_order:'stSort',summary:'stSummary',enabled:'stEnabled'},
+  registration: {enabled:'regEnabled',notice:'regNotice'},
+  site_profile: {site_title:'spTitle',tagline:'spTagline',open_source_note:'spOsNote',repo_url:'spRepo'},
+  donation: {enabled:'dnEnabled',headline:'dnHeadline',donate_url:'dnUrl'},
+  smtp: {enabled:'smtpEnabled',host:'smtpHost',port:'smtpPort',use_tls:'smtpTls',username:'smtpUser',from_email:'smtpFromEmail',from_name:'smtpFromName'},
+};
+
+function fillFields(kind, data) {
+  for (const [key,id] of Object.entries(fields[kind])) {
+    const el = $('#' + id);
+    if (el.type === 'checkbox') el.checked = Boolean(data[key]);
+    else el.value = data[key] ?? '';
+  }
+}
+function readFields(kind) {
+  return Object.fromEntries(Object.entries(fields[kind]).map(([key,id]) => {
+    const el = $('#' + id);
+    return [key, el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value.trim()];
+  }));
+}
+
+function editCourse(kind, id, parentId) {
+  const key = kind === 'item' ? 'item_key' : 'id';
+  const records = state[kind + 's'];
+  const record = records.find(x => x[key] === id);
+  const name = courseNames[kind];
+  const form = $('#' + kind + 'Form');
+  form.reset();
+  if (kind === 'stage' && !record) $('#stSort').value = (state.stages.length + 1) * 10;
+  if (kind === 'node') {
+    $('#ndIsland').innerHTML = options(state.islands.map(i => [i.id, i.title + ' · ' + i.id]));
+    $('#ndIsland').value = record?.island_id || parentId;
+    $('#ndKeys').value = (record?.item_keys || []).join(', ');
+  }
+  if (kind === 'node' || kind === 'island') {
+    renderStageCheckboxes();
+    const parent = state.islands.find(i => i.id === parentId);
+    const preset = state.stageFilter ? [state.stageFilter] : parent?.age_stages || [];
+    setStageChecks(kind === 'node' ? 'data-nd-stage' : 'data-isl-stage', record?.age_stages || preset);
+  }
+  if (record) {
+    fillFields(kind, record);
+    if (kind === 'item') $('#itPayload').value = JSON.stringify(record.payload, null, 2);
+  }
+  $('#' + fields[kind][key]).readOnly = Boolean(record);
+  const actions = (record ? panelAction('删除' + name, true) : '') + submitButton(form.id, '保存' + name);
+  openPanel((record ? '编辑' : '新增') + name, record?.title || record?.name || '公共课程', form.id, actions);
+  const url = '/api/platform/cms/' + kind;
+  if (record) $('#panelAction').onclick = async () => {
+    const detail = kind === 'island' ? `同时删除主题下的 ${record.nodes.length} 个关卡。` : '删除后无法直接恢复。';
+    if (await confirmAction('删除' + name + '「' + (record.name || record.title) + '」？', detail, '确认删除')) {
+      save(() => api(url + '/delete', {[key]:id}), name + '已删除', loadCms);
+    }
+  };
+  form.onsubmit = e => {
+    e.preventDefault();
+    save(() => {
+      const payload = readFields(kind);
+      if (!record && records.some(x => x[key] === payload[key])) throw new Error('标识已存在，请从列表编辑原内容。');
+      if (kind === 'stage' && record) {
+        payload.default_daily_goal_min = record.default_daily_goal_min;
+        payload.standard_ref = record.standard_ref;
+      }
+      if (kind === 'island') payload.age_stages = readStageChecks('data-isl-stage');
+      if (kind === 'node') {
+        payload.age_stages = readStageChecks('data-nd-stage');
+        payload.item_keys = $('#ndKeys').value.split(/[,，]/).map(x => x.trim()).filter(Boolean);
+      }
+      if (kind === 'item') {
+        try { payload.payload = JSON.parse($('#itPayload').value); }
+        catch { throw new Error('请检查条目 JSON 的引号、括号和逗号。'); }
+        if (!payload.payload || typeof payload.payload !== 'object') throw new Error('请输入有效的 JSON 对象。');
+      }
+      return api(url, payload);
+    }, name + '已保存', loadCms);
+  };
+}
+
+function bindCourses() {
+  $('#newCourse').onclick = () => editCourse(newTypes[state.course]);
+  for (const b of document.querySelectorAll('[data-course]')) b.onclick = () => {
+    activate(b);
+    state.course = b.dataset.course;
+    renderCourses();
+  };
+  $('#cmsStageBar').onclick = e => {
+    const b = e.target.closest('[data-stage]');
+    if (!b) return;
+    state.stageFilter = b.dataset.stage;
+    renderCourses();
+  };
+  $('#courses').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const {edit,id,expand,addNode} = b.dataset;
+    if (edit) editCourse(edit, id);
+    if (addNode) editCourse('node', null, addNode);
+    if (expand) {
+      if (state.expanded.has(expand)) state.expanded.delete(expand);
+      else state.expanded.add(expand);
+      b.setAttribute('aria-expanded', state.expanded.has(expand));
+      $('.nodes', b.closest('.topic')).classList.toggle('hidden', !state.expanded.has(expand));
+    }
+  };
+  $('#itemSearch').oninput = $('#cmsItemFilter').onchange = renderCourses;
+  $('#packBtn').onclick = () => {
+    $('#packForm').reset();
+    openPanel('课程包', '导入与导出', 'packForm', submitButton('packForm', '导入课程包'));
+  };
+  $('#exportPackBtn').onclick = async () => {
+    try {
+      const pack = await api('/api/platform/cms/export');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(pack, null, 2)], {type:'application/json'}));
+      a.download = 'curriculum-pack.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (err) { panelError(err); }
+  };
+  $('#packFile').onchange = async e => {
+    const file = e.target.files[0];
+    if (file) $('#packText').value = await file.text();
+  };
+  $('#packForm').onsubmit = async e => {
+    e.preventDefault();
+    let pack;
+    try { pack = JSON.parse($('#packText').value); } catch { return panelError(new Error('课程包 JSON 格式有误。')); }
+    if (!Array.isArray(pack?.islands)) return panelError(new Error('课程包缺少 islands 数组。'));
+    if (await confirmAction('确认导入课程包？', `即将导入 ${pack.islands.length} 个主题，相同标识的内容会被更新。`, '确认导入')) {
+      save(() => api('/api/platform/cms/import', pack), '课程包已导入', loadCms);
+    }
+  };
+}
+
+const statusText = {open:'待回复', replied:'已回复', resolved:'已解决', sent:'已发送', skipped:'已跳过', failed:'失败', pending:'待发送', queued:'已入队'};
+let inboxRequest = 0;
+async function loadFeedback() {
+  const request = ++inboxRequest;
+  const [feedback, mail] = await Promise.all([
+    api('/api/platform/feedback?status=' + encodeURIComponent($('#fbFilter').value)),
     api('/api/platform/outbox?limit=60'),
   ]);
-  const threads = fbRes.threads || [];
-  $('#fbList').innerHTML = threads.length
-    ? threads.map((t) => `
-        <div class="cms-island-card">
-          <div class="cms-island-head" style="margin-bottom:8px;">
-            <div>
-              <strong>[${esc(t.category)}] ${esc(t.title)}</strong>
-              <small style="color:var(--muted);margin-left:6px;">来自：${esc(t.family_name || t.family_id)} ${t.family_email ? `(${esc(t.family_email)})` : ''}</small>
-            </div>
-            <div class="row-actions">
-              <span class="status-pill ${esc(t.status)}">${esc(t.status)}</span>
-              <button class="btn sm ghost" data-fb-resolve="${t.id}" type="button">标为已解决</button>
-            </div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
-            ${(t.messages || []).map((m) => `<div style="font-size:13px;padding:6px 10px;border-radius:8px;background:${m.sender_role === 'platform' ? '#eef2ff' : '#f8fafc'};"><b>${esc(m.sender_name)}:</b> ${esc(m.content)}</div>`).join('')}
-          </div>
-          <div class="row-actions">
-            <input data-reply-input="${t.id}" type="text" placeholder="输入平台回复（有邮箱将自动入队邮件发件箱）" style="flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;">
-            <button class="btn sm primary" data-reply-btn="${t.id}" type="button">回复</button>
-          </div>
-        </div>`).join('')
-    : '<div style="color:var(--muted);font-size:13px;">暂无留言。</div>';
-
-  document.querySelectorAll('[data-reply-btn]').forEach((btn) => {
-    btn.onclick = async () => {
-      const tid = Number(btn.dataset.replyBtn);
-      const inp = document.querySelector(`[data-reply-input="${tid}"]`);
-      const text = inp.value.trim();
-      if (!text) return;
-      try {
-        await api('/api/platform/feedback/reply', { thread_id: tid, content: text });
-        showToast('回复已发送，邮件通知已写入发件箱');
-        await loadFeedbackAndOutbox();
-        await loadOverview();
-      } catch (err) { showToast(err.message); }
-    };
-  });
-  document.querySelectorAll('[data-fb-resolve]').forEach((btn) => {
-    btn.onclick = async () => {
-      await api('/api/platform/feedback/status', { thread_id: Number(btn.dataset.fbResolve), status: 'resolved' });
-      await loadFeedbackAndOutbox();
-      await loadOverview();
-    };
-  });
-
-  const outbox = obRes.outbox || [];
-  $('#outboxBody').innerHTML = outbox.length
-    ? outbox.map((o, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${esc(o.family_name || o.family_id)}</td>
-          <td>${esc(o.to_email)}</td>
-          <td>${esc(o.subject)}</td>
-          <td><span class="status-pill ${esc(o.status)}">${esc(o.status)}</span></td>
-          <td>${esc(o.error_message || '—')}</td>
-          <td>${esc((o.created_at || '').slice(0, 16))}</td>
-        </tr>`).join('')
-    : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">暂无邮件通知记录</td></tr>';
+  if (request !== inboxRequest) return;
+  $('#fbList').innerHTML = feedback.threads.map((t,i) => row(t.title,
+    [t.family_name, t.category, fmtTime(t.updated_at)].join(' · '), `data-thread="${i}"`, (statusText[t.status] || t.status) + ' ›'
+  )).join('') || empty('暂无符合条件的留言');
+  $('#fbList').onclick = e => {
+    const b = e.target.closest('[data-thread]');
+    if (b) openThread(feedback.threads[b.dataset.thread]);
+  };
+  $('#mailList').innerHTML = mail.outbox.map(o => `
+    <details class="mail">
+      <summary>${esc(statusText[o.status] || o.status)}　${esc(o.subject)}<small>${esc(o.family_name || o.family_id)} · ${esc(fmtTime(o.created_at))}</small></summary>
+      <p>${esc(o.to_email)}　${esc(o.error_message || '')}</p>
+    </details>`).join('') || empty('还没有邮件通知记录');
 }
 
-async function loadSettingsAndLogs() {
-  const [setRes, agRes, logRes] = await Promise.all([
-    api('/api/platform/settings'),
-    api('/api/platform/agent-api'),
-    api('/api/platform/ops-logs?limit=50'),
-  ]);
-  const s = setRes.settings || {};
-  const rg = s.registration || {};
-  const sp = s.site_profile || {};
-  const dn = s.donation || {};
-  const sm = s.smtp || {};
-  $('#regEnabled').checked = rg.enabled !== false;
-  $('#regNotice').value = rg.notice || '';
-  $('#spTitle').value = sp.site_title || '';
-  $('#spTagline').value = sp.tagline || '';
-  $('#spOsNote').value = sp.open_source_note || '';
-  $('#spRepo').value = sp.repo_url || '';
-  $('#dnEnabled').checked = dn.enabled !== false;
-  $('#dnHeadline').value = dn.headline || '';
-  $('#dnUrl').value = dn.donate_url || '';
-  $('#smtpEnabled').checked = Boolean(sm.enabled);
-  $('#smtpHost').value = sm.host || '';
-  $('#smtpPort').value = sm.port || 587;
-  $('#smtpTls').checked = sm.use_tls !== false;
-  $('#smtpUser').value = sm.username || '';
-  $('#smtpPw').value = '';
-  $('#smtpPw').placeholder = sm.has_password ? '已保存密码（留空保持不变）' : '输入 SMTP 密码/授权码';
-  $('#smtpFromEmail').value = sm.from_email || '';
-  $('#smtpFromName').value = sm.from_name || '慢慢学院';
+function openThread(t) {
+  const actions = (t.status === 'resolved' ? '' : panelAction('标为已解决')) + submitButton('reply', '发送回复');
+  openPanel(t.title, [t.family_name,t.family_email,t.category].filter(Boolean).join(' · '), 'dynamic', actions);
+  $('#dynamic').innerHTML = t.messages.map(m => `
+    <div class="message ${m.sender_role === 'platform' ? 'ours' : ''}">
+      <small>${esc(m.sender_name)} · ${esc(fmtTime(m.created_at))}</small>${esc(m.content)}
+    </div>`).join('') + `
+    <form class="auth-form" id="reply">
+      <label>回复家长<textarea id="replyText" rows="4" maxlength="2000" required></textarea></label>
+      <small>邮件通知状态可到发件箱查看。</small>
+    </form>`;
+  $('#reply').onsubmit = e => {
+    e.preventDefault();
+    const content = $('#replyText').value.trim();
+    if (!content) return panelError(new Error('请先填写回复内容。'));
+    save(() => api('/api/platform/feedback/reply', {thread_id:t.id, content}), '已回复家长', loadFeedback);
+  };
+  if ($('#panelAction')) $('#panelAction').onclick = async () => {
+    if (await confirmAction('标为已解决？', dirty ? '当前草稿不会发送。' : t.title, '确认解决')) {
+      save(() => api('/api/platform/feedback/status', {thread_id:t.id, status:'resolved'}), '已标为解决', loadFeedback);
+    }
+  };
+}
 
-  const cfg = agRes.config || {};
-  $('#platTokenPreview').textContent = cfg.has_token ? cfg.token_preview : '未生成';
-  $('#platAgentGuide').textContent = agRes.guide?.prompt || '';
+function renderAgent({config,guide}) {
+  $('#platTokenPreview').textContent = config.has_token ? config.token_preview : '未生成';
+  $('#platAgentGuide').textContent = guide?.prompt || '';
+  $('#platNewTokenVal').textContent = config.new_token || '';
+  toggle('#platNewTokenBox', Boolean(config.new_token));
+}
 
-  const logs = logRes.logs || [];
-  $('#opsLogsList').innerHTML = logs.length
-    ? logs.map((l) => `<div style="border-bottom:1px dashed var(--border);padding:3px 0;"><b>[${esc(l.scope || 'family')}] ${esc(l.action)}</b> · ${esc(l.actor)} → ${esc(l.target_type)}:${esc(l.target_id)} <span style="color:var(--muted);">${esc((l.created_at || '').slice(5, 16))}</span></div>`).join('')
-    : '<div style="color:var(--muted);">暂无日志。</div>';
+async function changeToken(clear) {
+  const action = clear ? '清空' : '生成或重置';
+  if (!await confirmAction(action + '平台 Token？', '旧 Token 将立即失效。使用它的工具需重新配置。', action)) return;
+  if (saving) return;
+  saving = true;
+  try {
+    toggle('#panelError', false);
+    const res = await api('/api/platform/agent-api', clear ? {clear_token:true} : {regenerate_token:true});
+    renderAgent(res);
+    $('#agentStatus').textContent = res.config.has_token ? '已生成 ›' : '未生成 ›';
+  } catch (err) { panelError(err); }
+  finally { saving = false; }
+}
+
+async function loadSettings() {
+  const [{settings:s}, agent] = await Promise.all([api('/api/platform/settings'), api('/api/platform/agent-api')]);
+  const groups = {
+    registration:['家庭注册','自助注册开关与提示语', s.registration.enabled ? '开放中' : '已关闭'],
+    site_profile:['站点信息','站点标题、副标题与开源说明', s.site_profile.site_title],
+    donation:['自愿捐赠','捐赠展示、标题与链接', s.donation.enabled ? '已启用' : '已关闭'],
+    smtp:['邮件通知','家长留言回复通知与 SMTP 配置', s.smtp.enabled ? '已启用' : '已关闭'],
+    agent:['平台 Agent API','访问令牌与接入说明', agent.config.has_token ? '已生成' : '未生成'],
+  };
+  $('#configList').innerHTML = Object.entries(groups).map(([kind,[name,desc,status]]) =>
+    row(name, desc, `data-group="${kind}"`, status + ' ›')).join('');
+  $('[data-group="agent"] .suffix').id = 'agentStatus';
+  $('#configList').onclick = e => {
+    const kind = e.target.closest('button')?.dataset.group;
+    if (!kind) return;
+    const [title, sub] = groups[kind];
+    if (kind === 'agent') return openPanel(title,sub,'agent');
+    const form = $('#' + kind + 'Form');
+    fillFields(kind, s[kind]);
+    $('#smtpPw').placeholder = s.smtp.has_password ? '已设置，留空保留原密码' : '输入 SMTP 密码或授权码';
+    openPanel(title, sub, form.id, submitButton(form.id, '保存设置'));
+    form.onsubmit = e => {
+      e.preventDefault();
+      const data = readFields(kind);
+      if (kind === 'smtp' && $('#smtpPw').value) data.password = $('#smtpPw').value;
+      save(() => api('/api/platform/settings', {[kind]:data}), title + '已保存', loadSettings);
+    };
+  };
+  renderAgent(agent);
+  if (!$('#opsLogsList').classList.contains('hidden')) await loadLogs();
+}
+
+async function loadLogs() {
+  const el = $('#opsLogsList');
+  el.innerHTML = empty('正在加载最近 50 条记录…');
+  try {
+    const {logs} = await api('/api/platform/ops-logs?limit=50');
+    el.innerHTML = logs.map(l => `<div class="entry"><span><b>${esc(l.action)}</b>
+      <small>${esc(l.scope || 'family')} · ${esc(l.actor)} → ${esc(l.target_type)} · ${esc(l.target_id)}</small></span>
+      <small>${esc(fmtTime(l.created_at))}</small></div>`).join('') || empty('暂无日志');
+  } catch (err) { el.textContent = err.message; }
 }
 
 async function enterApp(admin) {
   $('#authScreen').classList.add('hidden');
   $('#appShell').classList.remove('hidden');
-  $('#adminSub').textContent = `管理员：${admin.display_name || admin.username} · 脱敏聚合视图`;
-  await loadOverview();
-  await loadFamilies();
+  $('#adminSub').textContent = `管理员：${admin.display_name || admin.username}`;
+  await switchTab('families');
 }
 
 async function boot() {
@@ -615,202 +751,53 @@ function bindEvents() {
     } catch (err) { $('#authError').textContent = err.message; $('#authError').classList.remove('hidden'); }
   };
   $('#logoutBtn').onclick = async () => {
-    await api('/api/platform/auth/logout', {});
-    location.reload();
+    try { await api('/api/platform/auth/logout', {}); location.reload(); }
+    catch (err) { showToast(err.message); }
   };
-  $('#famFilterBtn').onclick = loadFamilies;
-  $('#fbFilter').onchange = loadFeedbackAndOutbox;
-  if ($('#cmsItemFilter')) {
-    $('#cmsItemFilter').onchange = () => {
-      state.itemModuleFilter = $('#cmsItemFilter').value || '';
-      renderCmsView();
-    };
-  }
-
-  document.querySelectorAll('[data-cms-ed]').forEach((btn) => {
-    btn.onclick = () => switchCmsEditor(btn.dataset.cmsEd);
-  });
-  if ($('#newStageBtn')) {
-    $('#newStageBtn').onclick = () => {
-      fillStageForm(null);
-      switchCmsEditor('stage');
-    };
-  }
-  if ($('#stageForm')) {
-    $('#stageForm').onsubmit = async (e) => {
-      e.preventDefault();
-      try {
-        const res = await api('/api/platform/cms/stage', {
-          id: $('#stId').value.trim(),
-          code: $('#stCode').value.trim(),
-          name: $('#stName').value.trim(),
-          age_label: $('#stAgeLabel').value.trim(),
-          ui_mode: $('#stUiMode').value,
-          default_work_min: Number($('#stWorkMin').value || 20),
-          default_break_min: Number($('#stBreakMin').value || 5),
-          icon: $('#stIcon').value.trim(),
-          color: $('#stColor').value.trim(),
-          sort_order: Number($('#stSort').value || 60),
-          summary: $('#stSummary').value.trim(),
-          enabled: $('#stEnabled').checked,
-        });
-        showToast(`阶段「${res.stage.code} ${res.stage.name}」已保存`);
-        await loadCms();
-        await loadOverview();
-      } catch (err) { showToast(err.message); }
-    };
-  }
-  if ($('#stDelBtn')) {
-    $('#stDelBtn').onclick = async () => {
-      const id = $('#stId').value.trim();
-      if (!id || !confirm(`确定删除阶段「${id}」吗？`)) return;
-      try {
-        await api('/api/platform/cms/stage/delete', { id });
-        fillStageForm(null);
-        showToast('阶段已删除');
-        await loadCms();
-        await loadOverview();
-      } catch (err) { showToast(err.message); }
-    };
-  }
-
-  $('#islandForm').onsubmit = async (e) => {
+  panel.oninput = () => { dirty = true; };
+  panel.oncancel = e => { e.preventDefault(); dismissPanel(); };
+  panel.onclick = e => { if (e.target === panel && e.clientX < panel.getBoundingClientRect().left) dismissPanel(); };
+  $('#closePanel').onclick = dismissPanel;
+  $('#statsBtn').onclick = () => {
+    openPanel('全站数据', '家庭概览');
+    const copy = $('#kpiStrip').cloneNode(true);
+    copy.removeAttribute('id');
+    $('#dynamic').append(copy);
+    const shortcut = $('button.metric', copy);
+    if (shortcut) shortcut.onclick = () => $('#kpiStrip button').click();
+  };
+  $('#refreshBtn').onclick = () => reload(loadFamilies);
+  $('#filters').onsubmit = e => {
     e.preventDefault();
-    try {
-      await api('/api/platform/cms/island', {
-        id: $('#islId').value.trim(),
-        title: $('#islTitle').value.trim(),
-        icon: $('#islIcon').value.trim(),
-        color: $('#islColor').value.trim(),
-        sort_order: Number($('#islSort').value || 60),
-        enabled: $('#islEnabled').checked,
-        age_stages: readStageChecks('data-isl-stage'),
-      });
-      showToast('岛屿已保存');
-      await loadCms();
-      await loadOverview();
-    } catch (err) { showToast(err.message); }
+    state.page = 0;
+    loadFamilies().catch(err => showToast(err.message));
   };
-  $('#islDelBtn').onclick = async () => {
-    const id = $('#islId').value.trim();
-    if (!id || !confirm(`确定删除岛屿「${id}」及其关卡吗？`)) return;
-    await api('/api/platform/cms/island/delete', { id });
-    showToast('岛屿已删除');
-    await loadCms();
-    await loadOverview();
+  $('#famStatusFilter').onchange = () => $('#filters').requestSubmit();
+  $('#famSearch').oninput = e => { if (!e.target.value) $('#filters').requestSubmit(); };
+  $('#prev').onclick = () => { state.page--; renderFamilies(); };
+  $('#next').onclick = () => { state.page++; renderFamilies(); };
+  $('#familiesBody').onclick = e => {
+    const tr = e.target.closest('[data-family]');
+    if (tr) toggleFamily(tr);
   };
-  $('#nodeForm').onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await api('/api/platform/cms/node', {
-        id: $('#ndId').value.trim(),
-        island_id: $('#ndIsland').value.trim(),
-        title: $('#ndTitle').value.trim(),
-        module: $('#ndModule').value.trim(),
-        item_keys: $('#ndKeys').value.split(',').map((s) => s.trim()).filter(Boolean),
-        age_stages: readStageChecks('data-nd-stage'),
-      });
-      showToast('关卡已保存');
-      await loadCms();
-    } catch (err) { showToast(err.message); }
+  bindCourses();
+  $('#fbFilter').onchange = () => loadFeedback().catch(err => showToast(err.message));
+  for (const b of document.querySelectorAll('[data-mail]')) b.onclick = () => {
+    activate(b);
+    const inbox = b.dataset.mail === 'inbox';
+    toggle('#fbList',inbox);
+    toggle('#fbFilter',inbox);
+    toggle('#outbox',!inbox);
   };
-  $('#ndDelBtn').onclick = async () => {
-    const id = $('#ndId').value.trim();
-    if (!id || !confirm(`确定删除关卡「${id}」吗？`)) return;
-    await api('/api/platform/cms/node/delete', { id });
-    showToast('关卡已删除');
-    await loadCms();
+  for (const b of document.querySelectorAll('[data-config]')) b.onclick = () => {
+    activate(b);
+    const logs = b.dataset.config === 'logs';
+    toggle('#configList',!logs);
+    toggle('#opsLogsList',logs);
+    if (logs) loadLogs();
   };
-  $('#itemForm').onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await api('/api/platform/cms/item', {
-        item_key: $('#itKey').value.trim(),
-        module: $('#itModule').value.trim(),
-        title: $('#itTitle').value.trim(),
-        payload: JSON.parse($('#itPayload').value || '{}'),
-      });
-      showToast('条目已保存');
-      await loadCms();
-    } catch (err) { showToast(err.message); }
-  };
-  $('#itDelBtn').onclick = async () => {
-    const key = $('#itKey').value.trim();
-    if (!key || !confirm(`确定删除条目「${key}」吗？`)) return;
-    await api('/api/platform/cms/item/delete', { item_key: key });
-    showToast('条目已删除');
-    await loadCms();
-  };
-  $('#exportPackBtn').onclick = async () => {
-    const pack = await api('/api/platform/cms/export');
-    const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'curriculum-pack.json';
-    a.click();
-  };
-  $('#importPackBtn').onclick = async () => {
-    const raw = prompt('粘贴 curriculum_pack JSON 内容：');
-    if (!raw) return;
-    try {
-      await api('/api/platform/cms/import', JSON.parse(raw));
-      showToast('课程包导入成功');
-      await loadCms();
-      await loadOverview();
-    } catch (err) { showToast(`导入失败：${err.message}`); }
-  };
-
-  $('#settingsForm').onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await api('/api/platform/settings', {
-        registration: { enabled: $('#regEnabled').checked, notice: $('#regNotice').value.trim() },
-        site_profile: {
-          site_title: $('#spTitle').value.trim(),
-          tagline: $('#spTagline').value.trim(),
-          open_source_note: $('#spOsNote').value.trim(),
-          repo_url: $('#spRepo').value.trim(),
-        },
-        donation: {
-          enabled: $('#dnEnabled').checked,
-          headline: $('#dnHeadline').value.trim(),
-          donate_url: $('#dnUrl').value.trim(),
-        },
-        smtp: {
-          enabled: $('#smtpEnabled').checked,
-          host: $('#smtpHost').value.trim(),
-          port: Number($('#smtpPort').value || 587),
-          use_tls: $('#smtpTls').checked,
-          username: $('#smtpUser').value.trim(),
-          password: $('#smtpPw').value || undefined,
-          from_email: $('#smtpFromEmail').value.trim(),
-          from_name: $('#smtpFromName').value.trim(),
-        },
-      });
-      showToast('系统设置已保存');
-      await loadSettingsAndLogs();
-    } catch (err) { showToast(`保存失败：${err.message}`); }
-  };
-
-  $('#platRegenTokBtn').onclick = async () => {
-    try {
-      const res = await api('/api/platform/agent-api', { regenerate_token: true });
-      if (res.config.new_token) {
-        $('#platNewTokenVal').textContent = res.config.new_token;
-        $('#platNewTokenBox').classList.remove('hidden');
-      }
-      $('#platTokenPreview').textContent = res.config.token_preview || '已生成';
-      $('#platAgentGuide').textContent = res.guide?.prompt || '';
-      showToast('已生成平台 Token（仅本次显示明文）');
-    } catch (err) { showToast(err.message); }
-  };
-  $('#platClearTokBtn').onclick = async () => {
-    if (!confirm('清空后旧平台 Token 立即失效，确定吗？')) return;
-    await api('/api/platform/agent-api', { clear_token: true });
-    $('#platNewTokenBox').classList.add('hidden');
-    $('#platTokenPreview').textContent = '未生成';
-    showToast('平台 Token 已清空');
-  };
+  $('#platRegenTokBtn').onclick = () => changeToken(false);
+  $('#platClearTokBtn').onclick = () => changeToken(true);
 }
 
 bindEvents();

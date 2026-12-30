@@ -960,7 +960,7 @@ export function createApp(rt: AppRuntime) {
         rt.db,
         c.req.query('search') || '',
         c.req.query('status') || '',
-        { maskContact: false },
+        { maskContact: false, includeIntegrationStatus: true },
       ),
     });
   });

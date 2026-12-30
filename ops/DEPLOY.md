@@ -20,9 +20,10 @@
 - 把自己的域名 DNS 托管到 Cloudflare，绑定为 Custom Domain（HTTPS 证书由 Cloudflare 全自动签发与续期）。
 
 ### 2. 初始化 D1 数据库与一键部署
-仓库已固化两份纯净、无私人数据的 D1 迁移 SQL（不含 `PRAGMA` / `BEGIN` / `COMMIT` / `sqlite_sequence`）：
+仓库包含以下三份 D1 迁移文件。
 - `backend/migrations/0001_init_schema.sql`：全部 **23 张业务表** + **28 个查询索引**（已补齐 `family_id` / `learner_id` / `agent_token_hash` / `cms_*` 等防全表扫描索引）；
 - `backend/migrations/0002_seed_curriculum.sql`：公共课程种子（`cms_stages`、`cms_islands`、`cms_nodes`、`cms_items`、`site_settings`、`schema_meta`），**零私人家庭/孩子/练习数据**。
+- `backend/migrations/0003_strict_stage_content_isolation.sql` 为存量课程修正阶段归属，保留家庭和练习记录。
 
 [入口配置](deploy/wrangler.toml.example)绑定自定义域名和静态资源，根据会话决定首页内容。[内部 API 配置](deploy/wrangler.api.toml.example)关闭 workers.dev 和预览地址，只由入口通过服务绑定调用。两个 Worker 使用同一份代码及同一个 D1，部署时先更新内部 API，再更新入口。若改变了 Worker 名称，入口的 `services.service` 必须与内部 Worker 名称一致。
 
@@ -52,6 +53,8 @@ npm run cf:deploy
 
 内部 Worker 的 `placement.region` 使用 `aws:ap-northeast-2`，目标为靠近首尔 D1 主库。可用 `curl -sS -D - -o /dev/null https://mma.devinchen.cc/api/edu/health` 检查 `cf-placement`。登录、切换孩子、答题后重新读取进度都应单独验证。提交失败时页面提示保存状态未确认，避免自动重复提交。
 
+平台界面检查见[平台管理后台使用说明](../docs/PLATFORM_ADMIN.md)。入口需能读取 `/admin.css`、`/family.css`、`/platform.css` 和 `/platform.js`。新版近 7 天统计由内部 API 计算，界面调整和统计修正均无需新增迁移。
+
 ### 4. Free 档运行注意点
 - **每日限额策略**：D1 Free 档一旦触发当日 500 万行读或 10 万行写上限，查询会报错直到 **UTC 00:00（北京时间 08:00）** 重置。
 - **索引必须建齐**：D1 按**扫描行数**而非返回行数计费。所有按 `family_id`、`learner_id`、`created_at` 查询的表都必须走索引，防止全表扫描白白耗光额度。
@@ -80,3 +83,4 @@ npm run cf:deploy
 | 2 | 2026-12-28 | 固化 `backend/migrations/`（23 张表 + 28 个索引 + 纯净公共课程种子）与 `ops/scripts/cf_init_d1.sh` 一键初始化脚本，并通过本地 `wrangler d1 --local` 实测。 |
 | 3 | 2026-12-29 | 后端统一迁移为 TypeScript + Hono（Cloudflare Workers + D1 与本机 Node 22 + `node:sqlite` 共用一套代码），通过 `wrangler dev --local` Playwright E2E 与 `wrangler deploy --dry-run` 预检。 |
 | 4 | 2026-12-29 | 增加入口与内部 API 的双 Worker 配置、分阶段发布和回退方法。 |
+| 5 | 2026-12-30 | 补充阶段隔离迁移、平台后台样式依赖与验证入口。 |

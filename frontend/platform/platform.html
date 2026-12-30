@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>平台管理后台 · 慢慢学院</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M32 12l16 8v12c0 11-7 19-16 22-9-3-16-11-16-22V20l16-8z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d97706'/%3E%3Cpath d='M32 12l16 8v12c0 11-7 19-16 22-9-3-16-11-16-22V20l16-8z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href="/family.css">
   <link rel="stylesheet" href="/platform.css">
 </head>
-<body>
+<body class="fam-body platform-body">
   <!-- 未登录 / 首次初始化 -->
   <section class="gate-screen" id="authScreen">
     <div class="gate-card">
       <div class="gate-badge platform-badge">🛡️ 平台管理后台</div>
       <h1 id="authTitle">平台管理员登录</h1>
-      <p id="authDesc">管理全站公共课程 CMS、多家庭与孩子统计、留言与邮件发件箱、系统与 Agent API 配置。</p>
+      <p id="authDesc">查看家庭学习情况，维护公共课程，处理家长留言和站点设置。</p>
 
       <form class="auth-form hidden" id="setupForm">
         <label>首个管理员账号（3–32 位字母/数字）
@@ -46,267 +47,223 @@
     </div>
   </section>
 
-  <!-- 登录后平台控制台 -->
-  <div class="admin-shell hidden" id="appShell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot">🛡️</span>
-        <div>
-          <strong>慢慢学院 · 平台管理后台</strong>
-          <small id="adminSub">全站管理视图</small>
-        </div>
+  <div class="admin-shell fam-shell hidden" id="appShell">
+    <header class="topbar fam-topbar">
+      <div class="brand fam-brand">
+        <span class="brand-mark" aria-hidden="true">🛡️</span>
+        <div class="brand-text"><strong>平台管理后台</strong><small id="adminSub"></small></div>
       </div>
-      <nav class="tab-nav">
-        <a class="tab-btn" href="/home">首页</a>
-        <button class="tab-btn active" data-tab="families" type="button">概览与多家庭</button>
-        <button class="tab-btn" data-tab="cms" type="button">公共课程 CMS</button>
-        <button class="tab-btn" data-tab="feedback" type="button">留言与发件箱 <span class="badge hidden" id="fbBadge">0</span></button>
-        <button class="tab-btn" data-tab="settings" type="button">系统设置与日志</button>
+      <nav class="tab-nav fam-nav" aria-label="平台管理">
+        <button class="tab-btn active" data-tab="families">家庭概览</button>
+        <button class="tab-btn" data-tab="cms">公共课程</button>
+        <button class="tab-btn" data-tab="feedback">留言中心 <span class="badge hidden" id="fbBadge"></span></button>
+        <button class="tab-btn" data-tab="settings">系统设置</button>
       </nav>
-      <div class="top-actions">
-        <a class="btn ghost sm" href="/">学习主页</a>
-        <button class="btn ghost sm" id="logoutBtn" type="button">退出登录</button>
+      <div class="top-actions fam-top-actions">
+        <a class="nav-link-subtle" href="/home">首页</a>
+        <a class="btn primary-soft sm" href="/">学习主页</a>
+        <button class="btn ghost sm" id="logoutBtn">退出登录</button>
       </div>
     </header>
-
-    <main class="workspace">
-      <section class="kpi-strip" id="kpiStrip"></section>
-
-      <!-- Tab 1: 全站概览与多家庭 -->
+    <main class="workspace fam-workspace">
+      <div class="notice-danger hidden" role="alert" id="loadError"></div>
       <section class="tab-pane" id="tab-families">
-        <div class="card">
-          <div class="card-head">
-            <h2>注册家庭列表（点击行或展开按钮查看家庭内孩子与学习统计）</h2>
-            <div class="row-actions">
-              <input id="famSearch" type="search" placeholder="搜索家庭名 / ID / 邮箱 / 手机号" style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;min-width:220px;">
-              <select id="famStatusFilter" style="padding:6px 8px;border:1px solid var(--border);border-radius:8px;">
-                <option value="">全部状态</option>
-                <option value="active">启用中</option>
-                <option value="disabled">已停用</option>
-              </select>
-              <button class="btn sm primary" id="famFilterBtn" type="button">筛选</button>
-            </div>
+        <div class="page-header">
+          <h1>家庭概览</h1>
+          <div class="row-actions">
+            <button class="btn sm" id="statsBtn">全站数据</button>
+            <button class="btn sm" id="refreshBtn">↻　刷新数据</button>
           </div>
-          <div class="table-wrap">
-            <table class="plat-table">
-              <thead>
-                <tr>
-                  <th>序号</th>
-                  <th>家庭名称</th>
-                  <th>ID</th>
-                  <th>邮箱</th>
-                  <th>手机号</th>
-                  <th>认领</th>
-                  <th>孩子 / 练习 / 留言</th>
-                  <th>状态</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
+        </div>
+        <div class="metrics" id="kpiStrip"></div>
+        <div class="fam-card registry">
+          <div class="section-head">
+            <h2>注册家庭 <span class="count-chip" id="familyCount"></span></h2>
+            <form class="row-actions" id="filters">
+              <input id="famSearch" type="search" placeholder="家庭、ID、邮箱、手机" aria-label="搜索家庭">
+              <select id="famStatusFilter" aria-label="家庭状态">
+                <option value="">全部状态</option><option value="active">启用中</option><option value="disabled">已停用</option>
+              </select>
+              <button class="btn primary sm">搜索</button>
+            </form>
+          </div>
+          <div class="data-scroll">
+            <table>
+              <thead><tr><th>序号</th><th>家庭名称</th><th>在用角色</th><th>累计练习</th><th class="optional">留言</th><th class="optional">最近登录</th>
+                <th class="integration-column">Agent API</th><th class="integration-column">LLM</th><th>家庭状态</th></tr></thead>
               <tbody id="familiesBody"></tbody>
             </table>
           </div>
+          <div class="pager">
+            <span id="range" aria-live="polite"></span>
+            <button class="btn sm" id="prev">上一页</button>
+            <button class="btn sm" id="next">下一页</button>
+          </div>
         </div>
       </section>
-
-      <!-- Tab 2: 公共课程 CMS（阶段 → 主题 → 内容 三层维护） -->
       <section class="tab-pane hidden" id="tab-cms">
-        <div class="card" style="margin-bottom:14px;">
-          <div class="card-head" style="margin-bottom:8px;">
-            <h2 style="margin:0;">成长阶段（S1–S5+ 可定义与维护）</h2>
-            <div class="row-actions">
-              <button class="btn sm primary" id="newStageBtn" type="button">+ 新增阶段</button>
-              <button class="btn sm" id="exportPackBtn" type="button">导出课程包 JSON</button>
-              <button class="btn sm ghost" id="importPackBtn" type="button">导入 JSON</button>
-            </div>
-          </div>
-          <div id="cmsStageBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;"></div>
-        </div>
-
-        <div class="grid-two">
-          <div class="card">
-            <div class="card-head">
-              <h2>当前筛选主题与内容 <small id="cmsFilterLabel" style="color:var(--muted);font-weight:500;">（全部阶段）</small></h2>
-            </div>
-            <div id="cmsIslandsList"></div>
-          </div>
-
-          <div class="card">
-            <div class="row-actions" style="margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:10px;">
-              <button class="btn sm primary" data-cms-ed="stage" type="button">阶段维护</button>
-              <button class="btn sm ghost" data-cms-ed="theme" type="button">主题维护</button>
-              <button class="btn sm ghost" data-cms-ed="content" type="button">主题内容维护</button>
-            </div>
-
-            <form id="stageForm" class="auth-form">
-              <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-                <label>阶段 ID <input id="stId" placeholder="留空自动生成，如 teen_12_15"></label>
-                <label>编号 <input id="stCode" required placeholder="如：S5"></label>
-              </div>
-              <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-                <label>阶段名 <input id="stName" required placeholder="如：少年拓展"></label>
-                <label>年龄段 <input id="stAgeLabel" placeholder="如：12–15 岁"></label>
-              </div>
-              <div class="grid-two" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
-                <label>界面模式
-                  <select id="stUiMode" style="padding:8px;border:1.5px solid var(--border);border-radius:10px;">
-                    <option value="islands">主题岛闯关</option>
-                    <option value="toybox">幼儿玩具箱</option>
-                  </select>
-                </label>
-                <label>默认护眼(分) <input id="stWorkMin" type="number" min="5" max="60" value="20"></label>
-                <label>休息(分) <input id="stBreakMin" type="number" min="1" max="30" value="5"></label>
-              </div>
-              <div class="grid-two" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
-                <label>图标 <input id="stIcon" value="🧭"></label>
-                <label>主色 <input id="stColor" value="#0ea5e9"></label>
-                <label>排序 <input id="stSort" type="number" value="60"></label>
-              </div>
-              <label>阶段说明 <input id="stSummary" placeholder="简要说明该阶段的定位与目标"></label>
-              <label class="inline-check"><input id="stEnabled" type="checkbox" checked> 启用该阶段</label>
-              <div class="row-actions">
-                <button class="btn primary sm" type="submit">保存阶段</button>
-                <button class="btn ghost sm" id="stDelBtn" type="button" style="color:var(--danger);">删除阶段</button>
-              </div>
-            </form>
-
-            <form id="islandForm" class="auth-form hidden">
-              <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-                <label>主题/岛屿 ID <input id="islId" placeholder="如：science"></label>
-                <label>标题 <input id="islTitle" required placeholder="科学岛"></label>
-              </div>
-              <div class="grid-two" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
-                <label>图标 <input id="islIcon" value="🏝️"></label>
-                <label>主色 <input id="islColor" value="#0ea5e9"></label>
-                <label>排序 <input id="islSort" type="number" value="60"></label>
-              </div>
-              <label class="inline-check"><input id="islEnabled" type="checkbox" checked> 启用主题</label>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;">
-                <span style="color:var(--muted);font-weight:700;">归属阶段：</span>
-                <span id="islStagesBox" style="display:inline-flex;flex-wrap:wrap;gap:10px;"></span>
-              </div>
-              <div class="row-actions">
-                <button class="btn primary sm" type="submit">保存主题</button>
-                <button class="btn ghost sm" id="islDelBtn" type="button" style="color:var(--danger);">删除主题</button>
-              </div>
-            </form>
-
-            <div id="cmsContentPane" class="hidden">
-              <form id="nodeForm" class="auth-form" style="margin-bottom:14px;">
-                <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-                  <label>关卡 ID <input id="ndId" placeholder="留空自动生成"></label>
-                  <label>所属主题 <input id="ndIsland" required placeholder="例如：ai"></label>
-                </div>
-                <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-                  <label>关卡名 <input id="ndTitle" required></label>
-                  <label>模块 <input id="ndModule" value="custom" placeholder="ai / custom / hanzi / rongbao"></label>
-                </div>
-                <label>内容条目 keys（逗号分隔）<input id="ndKeys" placeholder="ai_s1,ai_s2,ai_s3"></label>
-                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;">
-                  <span style="color:var(--muted);font-weight:700;">适用阶段：</span>
-                  <span id="ndStagesBox" style="display:inline-flex;flex-wrap:wrap;gap:10px;"></span>
-                </div>
-                <div class="row-actions">
-                  <button class="btn primary sm" type="submit">保存关卡</button>
-                  <button class="btn ghost sm" id="ndDelBtn" type="button" style="color:var(--danger);">删除关卡</button>
-                </div>
-              </form>
-
-              <form id="itemForm" class="auth-form" style="border-top:1px dashed var(--border);padding-top:12px;">
-                <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-                  <label>条目 key <input id="itKey" required placeholder="ai_s1"></label>
-                  <label>模块 <input id="itModule" value="ai"></label>
-                </div>
-                <label>标题 <input id="itTitle" required></label>
-                <label>Payload JSON <textarea id="itPayload" rows="3">{"prompt":"","options":["A","B"],"answer_index":0,"explain":""}</textarea></label>
-                <div class="row-actions">
-                  <button class="btn primary sm" type="submit">保存条目</button>
-                  <button class="btn ghost sm" id="itDelBtn" type="button" style="color:var(--danger);">删除条目</button>
-                </div>
-              </form>
-            </div>
+        <div class="page-header">
+          <div><h1>公共课程</h1><p class="page-sub" id="courseCounts"></p></div>
+          <div class="row-actions">
+            <button class="btn sm" id="packBtn">课程包</button>
+            <button class="btn primary sm" id="newCourse" disabled>＋ 新增主题</button>
           </div>
         </div>
-        <div class="card">
-          <div class="card-head">
-            <h3>已入库自定义 / AI / 声音互动条目（<span id="itemsCount">0</span>）</h3>
-            <select id="cmsItemFilter" style="padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-size:13px;">
-              <option value="">全部模块</option>
-              <option value="ai">ai（AI 岛）</option>
-              <option value="direction">direction（方向与位置）</option>
-              <option value="custom">custom（S2/S3 互动）</option>
-            </select>
+        <div class="fam-card listing">
+          <div class="sub-tabs-bar">
+            <button class="sub-tab-btn active" data-course="islands">主题与关卡</button>
+            <button class="sub-tab-btn" data-course="stages">成长阶段</button>
+            <button class="sub-tab-btn" data-course="items">条目库</button>
           </div>
-          <div id="cmsItemsList" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+          <div id="cmsStageBar" class="row-actions"></div>
+          <div class="row-actions hidden" id="itemTools">
+            <input id="itemSearch" type="search" placeholder="搜索标题或 key" aria-label="搜索条目">
+            <select id="cmsItemFilter" aria-label="筛选模块"></select><span id="itemsCount"></span>
+          </div>
+          <div id="courses" class="rows"></div>
         </div>
       </section>
-
-      <!-- Tab 3: 留言收件箱与邮件发件箱 -->
       <section class="tab-pane hidden" id="tab-feedback">
-        <div class="card">
-          <div class="card-head">
-            <h2>全站家长留言收件箱</h2>
-            <select id="fbFilter" style="padding:6px 8px;border:1px solid var(--border);border-radius:8px;">
-              <option value="">全部状态</option>
-              <option value="open">待回复</option>
-              <option value="replied">已回复</option>
-              <option value="resolved">已解决</option>
-            </select>
-          </div>
-          <div id="fbList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div class="page-header"><h1>留言中心</h1>
+          <select id="fbFilter" aria-label="留言状态">
+            <option value="">全部状态</option><option value="open">待回复</option>
+            <option value="replied">已回复</option><option value="resolved">已解决</option>
+          </select>
         </div>
-        <div class="card">
-          <h2>邮件通知发件箱（Email Outbox）</h2>
-          <div class="table-wrap">
-            <table class="plat-table">
-              <thead>
-                <tr><th>序号</th><th>收件家庭</th><th>收件邮箱</th><th>主题</th><th>状态</th><th>说明</th><th>时间</th></tr>
-              </thead>
-              <tbody id="outboxBody"></tbody>
-            </table>
+        <div class="fam-card listing">
+          <div class="sub-tabs-bar">
+            <button class="sub-tab-btn active" data-mail="inbox">家长留言</button>
+            <button class="sub-tab-btn" data-mail="outbox">邮件发件箱</button>
+          </div>
+          <div id="fbList" class="rows"></div>
+          <div id="outbox" class="hidden">
+            <p class="page-sub" id="mailStats"></p>
+            <div id="mailList" class="rows"></div>
           </div>
         </div>
       </section>
-
-      <!-- Tab 4: 系统设置与审计日志 -->
       <section class="tab-pane hidden" id="tab-settings">
-        <div class="grid-two">
-          <div class="card">
-            <h2>站点、注册开关与捐赠设置</h2>
-            <form id="settingsForm" class="auth-form">
-              <label class="inline-check"><input id="regEnabled" type="checkbox"> 开放新家庭自助注册</label>
-              <label>注册提示语 <input id="regNotice" type="text" maxlength="240"></label>
-              <hr style="border:0;border-top:1px solid var(--border);margin:4px 0;">
-              <label>站点标题 <input id="spTitle" type="text" maxlength="60"></label>
-              <label>副标题 <input id="spTagline" type="text" maxlength="120"></label>
-              <label>开源说明 <textarea id="spOsNote" rows="2"></textarea></label>
-              <label>开源仓库 URL <input id="spRepo" type="url" placeholder="https://github.com/..."></label>
-              <hr style="border:0;border-top:1px solid var(--border);margin:4px 0;">
-              <label class="inline-check"><input id="dnEnabled" type="checkbox"> 启用自愿捐赠展示</label>
-              <label>捐赠标题 <input id="dnHeadline" type="text"></label>
-              <label>捐赠链接 URL <input id="dnUrl" type="url"></label>
-              <hr style="border:0;border-top:1px solid var(--border);margin:4px 0;">
-              <h3 style="margin:2px 0;">SMTP 邮件通知配置</h3>
-              <label class="inline-check"><input id="smtpEnabled" type="checkbox"> 启用回复邮件通知</label>
-              <div class="grid-two" style="grid-template-columns:2fr 1fr;gap:8px;">
-                <label>SMTP 主机 <input id="smtpHost" placeholder="smtp.example.com"></label>
-                <label>端口 <input id="smtpPort" type="number" value="587"></label>
-              </div>
-              <label class="inline-check"><input id="smtpTls" type="checkbox" checked> 使用 STARTTLS</label>
-              <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-                <label>用户名 <input id="smtpUser"></label>
-                <label>密码（留空不改）<input id="smtpPw" type="password"></label>
-              </div>
-              <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-                <label>发件邮箱 <input id="smtpFromEmail" type="email"></label>
-                <label>发件人名称 <input id="smtpFromName" value="慢慢学院"></label>
-              </div>
-              <button class="btn primary" type="submit">保存系统设置</button>
-            </form>
+        <div class="page-header"><h1>系统设置</h1></div>
+        <div class="fam-card listing">
+          <div class="sub-tabs-bar">
+            <button class="sub-tab-btn active" data-config="site">站点与接入</button>
+            <button class="sub-tab-btn" data-config="logs">审计日志</button>
           </div>
+          <div id="configList" class="rows"></div>
+          <div id="opsLogsList" class="rows hidden"></div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-          <div class="card">
-            <h2>平台专属 Agent Token（<code>fep_*</code>）</h2>
-            <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">可读写公共课程 CMS 与回复全站留言，不可读取他家私密备注。</p>
+  <dialog id="panel" class="drawer-panel" aria-labelledby="panelTitle">
+    <div class="drawer-head">
+      <div><h2 id="panelTitle"></h2><p class="drawer-sub" id="panelSub"></p></div>
+      <button class="icon-close-btn" id="closePanel" aria-label="关闭" autofocus>×</button>
+    </div>
+    <div class="drawer-body">
+      <div id="dynamic"></div>
+      <form id="stageForm" class="auth-form hidden">
+        <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
+          <label>阶段 ID <input id="stId" required placeholder="例如 teen_12_15"></label>
+          <label>编号 <input id="stCode" required placeholder="如：S5"></label>
+        </div>
+        <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
+          <label>阶段名 <input id="stName" required placeholder="如：少年拓展"></label>
+          <label>年龄段 <input id="stAgeLabel" placeholder="如：12–15 岁"></label>
+        </div>
+        <div class="grid-two" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <label>界面模式
+            <select id="stUiMode" style="padding:8px;border:1.5px solid var(--border);border-radius:10px;">
+              <option value="islands">主题岛闯关</option>
+              <option value="toybox">幼儿玩具箱</option>
+            </select>
+          </label>
+          <label>默认护眼(分) <input id="stWorkMin" type="number" min="5" max="60" value="20"></label>
+          <label>休息(分) <input id="stBreakMin" type="number" min="1" max="30" value="5"></label>
+        </div>
+        <div class="grid-two" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <label>图标 <input id="stIcon" value="🧭"></label>
+          <label>主色 <input id="stColor" value="#0ea5e9"></label>
+          <label>排序 <input id="stSort" type="number" value="60"></label>
+        </div>
+        <label>阶段说明 <input id="stSummary" placeholder="简要说明该阶段的定位与目标"></label>
+        <label class="inline-check"><input id="stEnabled" type="checkbox" checked> 启用该阶段</label>
+      </form>
+      <form id="islandForm" class="auth-form hidden">
+        <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
+          <label>主题/岛屿 ID <input id="islId" placeholder="如：science"></label>
+          <label>标题 <input id="islTitle" required placeholder="科学岛"></label>
+        </div>
+        <div class="grid-two" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <label>图标 <input id="islIcon" value="🏝️"></label>
+          <label>主色 <input id="islColor" value="#0ea5e9"></label>
+          <label>排序 <input id="islSort" type="number" value="60"></label>
+        </div>
+        <label class="inline-check"><input id="islEnabled" type="checkbox" checked> 启用主题</label>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;">
+          <span style="color:var(--muted);font-weight:700;">归属阶段：</span>
+          <span id="islStagesBox" style="display:inline-flex;flex-wrap:wrap;gap:10px;"></span>
+        </div>
+      </form>
+      <form id="nodeForm" class="auth-form hidden">
+        <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
+          <label>关卡 ID <input id="ndId" placeholder="留空自动生成"></label>
+          <label>所属主题 <select id="ndIsland" required></select></label>
+        </div>
+        <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
+          <label>关卡名 <input id="ndTitle" required></label>
+          <label>模块 <input id="ndModule" value="custom" placeholder="ai / custom / hanzi / rongbao"></label>
+        </div>
+        <label>内容条目 keys（逗号分隔）<input id="ndKeys" placeholder="ai_s1,ai_s2,ai_s3"></label>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;">
+          <span style="color:var(--muted);font-weight:700;">适用阶段：</span>
+          <span id="ndStagesBox" style="display:inline-flex;flex-wrap:wrap;gap:10px;"></span>
+        </div>
+      </form>
+      <form id="itemForm" class="auth-form hidden">
+        <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
+          <label>条目 key <input id="itKey" required placeholder="ai_s1"></label>
+          <label>模块 <input id="itModule" value="custom"></label>
+        </div>
+        <label>标题 <input id="itTitle" required></label>
+        <label>Payload JSON <textarea id="itPayload" rows="9">{"prompt":"","options":["A","B"],"answer_index":0,"explain":""}</textarea></label>
+        <label>排序 <input id="itSort" type="number" value="10"></label>
+        <label class="inline-check"><input type="checkbox" id="itEnabled" checked> 启用条目</label>
+      </form>
+      <form id="registrationForm" class="auth-form hidden">
+        <label class="inline-check"><input id="regEnabled" type="checkbox"> 开放新家庭自助注册</label>
+        <label>注册提示语 <input id="regNotice" type="text" maxlength="200"></label>
+      </form>
+      <form id="site_profileForm" class="auth-form hidden">
+        <label>站点标题 <input id="spTitle" type="text" maxlength="60"></label>
+        <label>副标题 <input id="spTagline" type="text" maxlength="120"></label>
+        <label>开源说明 <textarea id="spOsNote" rows="2"></textarea></label>
+        <label>开源仓库 URL <input id="spRepo" type="url" placeholder="https://github.com/..."></label>
+      </form>
+      <form id="donationForm" class="auth-form hidden">
+        <label class="inline-check"><input id="dnEnabled" type="checkbox"> 启用自愿捐赠展示</label>
+        <label>捐赠标题 <input id="dnHeadline" type="text"></label>
+        <label>捐赠链接 URL <input id="dnUrl" type="url"></label>
+      </form>
+      <form id="smtpForm" class="auth-form hidden">
+        <label class="inline-check"><input id="smtpEnabled" type="checkbox"> 启用回复邮件通知</label>
+        <div class="grid-two" style="grid-template-columns:2fr 1fr;gap:8px;">
+          <label>SMTP 主机 <input id="smtpHost" placeholder="smtp.example.com"></label>
+          <label>端口 <input id="smtpPort" type="number" value="587"></label>
+        </div>
+        <label class="inline-check"><input id="smtpTls" type="checkbox" checked> 使用 STARTTLS</label>
+        <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
+          <label>用户名 <input id="smtpUser"></label>
+          <label>密码（留空不改）<input id="smtpPw" type="password"></label>
+        </div>
+        <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
+          <label>发件邮箱 <input id="smtpFromEmail" type="email"></label>
+          <label>发件人名称 <input id="smtpFromName" value="慢慢学院"></label>
+        </div>
+      </form>
+      <section id="agent" class="hidden">
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">可读写公共课程 CMS 与回复全站留言，仅提供给受信任的工具。</p>
             <div id="platNewTokenBox" class="token-reveal-box hidden">
               <strong>新生成的平台 Token（仅本次显示明文）：</strong>
               <code id="platNewTokenVal"></code>
@@ -317,16 +274,25 @@
               <button class="btn ghost sm" id="platClearTokBtn" type="button">清空 Token</button>
             </div>
             <pre class="code-pre" id="platAgentGuide"></pre>
-
-            <h2 style="margin-top:16px;">审计日志（最近 50 条）</h2>
-            <div id="opsLogsList" style="max-height:260px;overflow:auto;font-size:12px;display:flex;flex-direction:column;gap:5px;"></div>
-          </div>
-        </div>
       </section>
-    </main>
-  </div>
-
-  <div class="toast hidden" id="toast"></div>
+      <form id="packForm" class="auth-form hidden">
+        <button class="btn" id="exportPackBtn" type="button">导出课程包 JSON</button>
+        <p class="page-sub">包含主题、关卡和条目。阶段定义需单独维护。导入会更新相同 ID 或 key 的内容，建议先导出备份。</p>
+        <label>选择课程包 <input type="file" id="packFile" accept=".json,application/json"></label>
+        <label>或粘贴 JSON <textarea required rows="9" id="packText"></textarea></label>
+      </form>
+    </div>
+    <div class="hidden notice-danger" role="alert" id="panelError"></div>
+    <div class="drawer-foot" id="panelFoot"></div>
+  </dialog>
+  <dialog id="confirmation" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+    <form method="dialog" class="row-actions">
+      <button class="btn" value="cancel" autofocus>取消</button>
+      <button class="btn danger" value="ok" id="accept"></button>
+    </form>
+  </dialog>
+  <div class="toast hidden" role="status" id="toast"></div>
   <script src="/platform.js"></script>
 </body>
 </html>

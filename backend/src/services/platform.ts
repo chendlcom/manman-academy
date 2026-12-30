@@ -2,7 +2,7 @@ import type { DbAdapter } from '../db/types';
 import { getAgeStage } from '../lib/content';
 import { constantTimeEqualStr, hashToken, randomHex } from '../lib/crypto';
 import { BadRequestError } from '../lib/errors';
-import { daysAgoIso, nowIso } from '../lib/time';
+import { nowIso, recentDateStrs } from '../lib/time';
 import { maskEmail, maskPhone, revokeFamilySessions } from './auth';
 import { defaultLanUrls, type LanUrls } from './learning';
 
@@ -273,7 +273,7 @@ export async function listFamiliesMasked(
   db: DbAdapter,
   search = '',
   status = '',
-  opts: { maskContact?: boolean } = {},
+  opts: { maskContact?: boolean; includeIntegrationStatus?: boolean } = {},
 ) {
   const maskContact = opts.maskContact ?? true;
   const q = String(search || '').trim().toLowerCase();
@@ -293,13 +293,32 @@ export async function listFamiliesMasked(
       params.push(like, like, like, like, like);
     }
   }
-  let sql = 'SELECT * FROM families';
+  // Only the admin list needs these states. Never select integration credentials.
+  let sql = opts.includeIntegrationStatus ? `
+    SELECT f.*,
+      CASE
+        WHEN i.family_id IS NULL THEN 'unconfigured'
+        WHEN i.agent_enabled = 0 THEN 'disabled'
+        WHEN i.agent_token_hash = '' THEN 'pending_token'
+        ELSE 'enabled'
+      END AS agent_api_status,
+      CASE
+        WHEN rtrim(trim(i.llm_base_url), '/') <> '' AND trim(i.llm_model) <> '' THEN 'configured'
+        WHEN trim(i.llm_base_url) <> '' OR trim(i.llm_model) <> '' THEN 'incomplete'
+        ELSE 'unconfigured'
+      END AS llm_status
+    FROM families f LEFT JOIN family_integrations i ON i.family_id = f.id`
+    : 'SELECT * FROM families';
   if (clauses.length > 0) sql += ` WHERE ${clauses.join(' AND ')}`;
   sql += ' ORDER BY created_at DESC';
   const rows = await db.all<Record<string, unknown>>(sql, params);
   const out: Array<Record<string, unknown>> = [];
   for (const r of rows) {
     const fd = formatFamilySummary(r, maskContact) as Record<string, unknown>;
+    if (opts.includeIntegrationStatus) {
+      fd.agent_api_status = r.agent_api_status;
+      fd.llm_status = r.llm_status;
+    }
     const fid = String(fd.id);
     const lc = await db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM learners WHERE COALESCE(family_id, 'default_family') = ? AND COALESCE(archived, 0) = 0", [fid]);
     const ac = await db.first<{ cnt: number }>("SELECT COUNT(*) AS cnt FROM attempts WHERE learner_id IN (SELECT id FROM learners WHERE COALESCE(family_id, 'default_family') = ?)", [fid]);
@@ -332,7 +351,8 @@ export async function listFamilyLearnersWithStats(db: DbAdapter, familyId: strin
 
   const lids = learners.map((l) => String(l.id));
   const ph = lids.map(() => '?').join(',');
-  const cutoff7d = daysAgoIso(7);
+  // Match the seven Shanghai calendar dates on the family dashboard.
+  const cutoff7d = recentDateStrs(7)[0];
 
   const attRows = await db.all<{
     learner_id: string;

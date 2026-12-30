@@ -337,7 +337,42 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal(crossSwitch.status, 403);
   });
 
-  it('exposes unmasked contact info and expandable child stats to platform admin only', async () => {
+  it('shows family integration states to admins without sharing credentials or creating missing settings', async () => {
+    const setup = await req('POST', '/api/platform/auth/setup', { username: 'admin', password: 'adminPassword1' });
+    const admin = { Cookie: (setup.headers.get('set-cookie') || '').split(';')[0] };
+    const reg = await req('POST', '/api/family/auth/register', {
+      name: '测试家庭', email: 'status@example.com', password: 'password123', child_name: '小风',
+    });
+    const family = { Cookie: (reg.headers.get('set-cookie') || '').split(';')[0] };
+    const id = String((reg.json?.family as Record<string, unknown>).id);
+    const url = '/api/platform/families?status=active&search=status%40example.com';
+    assert.equal((await req('GET', url, undefined, family)).status, 401);
+    const verify = async (agent: string, llm: string) => {
+      const res = await req('GET', url, undefined, admin);
+      assert.equal(res.status, 200);
+      const rows = res.json?.families as Array<Record<string, unknown>>;
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0].agent_api_status, agent);
+      assert.equal(rows[0].llm_status, llm);
+      assert.doesNotMatch(res.text, /token_hash|token_preview|llm_api_key|llm_base_url|llm_model|fef_|private-example/);
+    };
+    const configure = async (payload: Record<string, unknown>) => {
+      const res = await req('POST', '/api/family/integrations', payload, family);
+      assert.equal(res.status, 200);
+    };
+    await verify('pending_token', 'unconfigured');
+    await configure({ regenerate_token: true, llm_base_url: 'https://private-example.invalid/v1' });
+    await verify('enabled', 'incomplete');
+    await configure({ enabled: false, llm_model: 'private-example-model' });
+    await verify('disabled', 'configured');
+    await configure({ enabled: true, clear_token: true, llm_api_key: 'private-example-key' });
+    await verify('pending_token', 'configured');
+    await ctx.db.run('DELETE FROM family_integrations WHERE family_id = ?', [id]);
+    await verify('unconfigured', 'unconfigured');
+    assert.equal(await ctx.db.first('SELECT family_id FROM family_integrations WHERE family_id = ?', [id]), null);
+  });
+
+  it('exposes unmasked contact info and per-learner statistics to platform admin only', async () => {
     const setup = await req('POST', '/api/platform/auth/setup', { username: 'admin', password: 'adminPassword1' });
     assert.equal(setup.status, 201);
     const pCk = (setup.headers.get('set-cookie') || '').split(';')[0];
@@ -415,6 +450,8 @@ describe('Manman Academy TypeScript Backend API', () => {
     const agentTarget = ((agentRes.json?.families as Array<Record<string, unknown>>) || []).find((f) => f.id === famId);
     assert.notEqual(agentTarget?.email, 'qingfeng@example.com');
     assert.notEqual(agentTarget?.phone, '13800138000');
+    assert.equal(agentTarget?.agent_api_status, undefined);
+    assert.equal(agentTarget?.llm_status, undefined);
 
     // Family Agent Token analysis endpoint exposes exact read-only timing & module metrics
     const fInt = await req('POST', '/api/family/integrations', { regenerate_token: true }, { Cookie: fCk });
@@ -444,6 +481,22 @@ describe('Manman Academy TypeScript Backend API', () => {
     const weaks = stats.weak_items as Array<Record<string, unknown>>;
     assert.equal(weaks.length, 1);
     assert.equal(weaks[0].module_label, '数学岛');
+
+    // Both dashboards count today and the previous six Shanghai dates.
+    const boundaryAttempts = [
+      ['1+1', daysAgoIso(7).slice(0, 10) + 'T23:59:59+08:00'],
+      ['2+2', daysAgoIso(6).slice(0, 10) + 'T00:00:00+08:00'],
+    ];
+    for (const [key, timestamp] of boundaryAttempts) {
+      await ctx.db.run('UPDATE attempts SET created_at = ? WHERE learner_id = ? AND item_key = ?', [timestamp, lrId, key]);
+    }
+    const platformStats = await req('GET', '/api/platform/families/learners?family_id=' + famId, undefined, { Cookie: pCk });
+    const familyStats = await req('GET', '/api/family/learners', undefined, { Cookie: fCk });
+    for (const response of [platformStats, familyStats]) {
+      const kid = (response.json?.learners as Array<Record<string, unknown>>).find(l => l.id === lrId);
+      assert.equal(kid?.recent_7d_attempts, 1);
+      assert.equal(kid?.attempts_count, 2);
+    }
   });
 
   it('provides per-learner analytics, period comparisons, notes, and recent 7d overview metrics with strict isolation', async () => {
