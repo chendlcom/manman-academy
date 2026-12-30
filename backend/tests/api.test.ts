@@ -79,9 +79,12 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal(boot.status, 401);
 
     // Real assets & traversal protection
-    for (const p of ['/landing/landing.js', '/app.js', '/art/mascot-truck.svg', '/art/icon-192.png', '/art/icon-512.png', '/manifest.json', '/audio/manifest.json', '/vendor/hanzi-writer.min.js']) {
+    for (const p of ['/landing/landing.js', '/app.js', '/art/mascot-truck.svg', '/art/icon-192.png', '/art/icon-512.png', '/manifest.json', '/audio/manifest.json', '/vendor/hanzi-writer.min.js', '/assets/metric-help.js', '/assets/metric-help.css']) {
       const r = await req('GET', p);
       assert.equal(r.status, 200, `asset failed: ${p}`);
+      if (p.startsWith('/assets/metric-help.')) {
+        assert.ok((r.headers.get('cache-control') || '').includes('no-cache'), `expected no-cache for ${p}`);
+      }
     }
     const trav1 = await req('GET', '/%2e%2e/package.json');
     assert.ok(trav1.status === 403 || trav1.status === 404, `expected 403/404, got ${trav1.status}`);

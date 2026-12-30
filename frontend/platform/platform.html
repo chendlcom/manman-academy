@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/admin.css">
   <link rel="stylesheet" href="/family.css">
   <link rel="stylesheet" href="/platform.css">
+  <link rel="stylesheet" href="/assets/metric-help.css">
 </head>
 <body class="fam-body platform-body">
   <!-- 未登录 / 首次初始化 -->
@@ -89,8 +90,8 @@
           </div>
           <div class="data-scroll">
             <table>
-              <thead><tr><th>序号</th><th>家庭名称</th><th>在用角色</th><th>累计练习</th><th class="optional">留言</th><th class="optional">最近登录</th>
-                <th class="integration-column">Agent API</th><th class="integration-column">LLM</th><th>家庭状态</th></tr></thead>
+              <thead><tr><th>序号</th><th>家庭名称</th><th>在用角色<button class="metric-help-btn" type="button" data-metric-help="active_roles" aria-label="在用角色说明" aria-haspopup="dialog" aria-expanded="false">!</button></th><th>累计练习</th><th class="optional">留言</th><th class="optional">最近登录</th>
+                <th class="integration-column">Agent API<button class="metric-help-btn" type="button" data-metric-help="agent_api_status" aria-label="Agent API 状态说明" aria-haspopup="dialog" aria-expanded="false">!</button></th><th class="integration-column">LLM<button class="metric-help-btn" type="button" data-metric-help="llm_status" aria-label="LLM 配置状态说明" aria-haspopup="dialog" aria-expanded="false">!</button></th><th>家庭状态</th></tr></thead>
               <tbody id="familiesBody"></tbody>
             </table>
           </div>
@@ -293,6 +294,7 @@
     </form>
   </dialog>
   <div class="toast hidden" role="status" id="toast"></div>
+  <script src="/assets/metric-help.js"></script>
   <script src="/platform.js"></script>
 </body>
 </html>

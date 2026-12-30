@@ -35,6 +35,7 @@
   color: var(--muted);
   font-size: 12px;
   z-index: 1;
+  white-space: nowrap;
 }
 .data-scroll :is(th,td):first-child { color: var(--muted); padding-left: 20px; }
 .data-scroll tr:last-child td { border-bottom: none; }
@@ -98,6 +99,12 @@
   display: grid;
   gap: 6px;
   padding: 18px 20px;
+}
+.metric > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-right: 36px;
 }
 .metric strong { color: var(--ink); font-size: 28px; line-height: 1.2; }
 .metric svg { position: absolute; right: 16px; top: 16px; padding: 7px; }
@@ -194,17 +201,19 @@ summary { cursor: pointer; font-weight: 600; }
   list-style: none;
   display: grid;
   align-items: center;
-  gap: 10px;
-  grid-template-columns: minmax(0, 2fr) minmax(110px,1.2fr) repeat(4,minmax(0,1fr)) minmax(120px,1.35fr);
+  gap: 8px;
+  grid-template-columns: minmax(0, 1.85fr) minmax(108px, 1.15fr) repeat(4, minmax(84px, 1fr)) minmax(110px, 1.2fr);
   padding: 7px 16px;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   border-radius: 10px;
 }
 .role-columns { color: var(--muted); font-size: 12px; padding-block: 8px; border-bottom: 1px solid var(--border); }
+.role-columns > span { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
 .role-columns span:first-child { padding-left: 14px; }
 @container (min-width: 761px) {
   .role-row summary small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .role-row summary small .metric-help-btn { display: none; }
 }
 .role-row summary::-webkit-details-marker { display: none; }
 .role-row summary:hover { background: var(--accent-bg); }
@@ -220,14 +229,15 @@ summary { cursor: pointer; font-weight: 600; }
 @container (max-width: 760px) {
   .role-columns { display: none; }
   .role-row summary { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; padding: 10px; }
+  .role-row summary small { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
   .role-name, .role-progress { grid-column: 1/-1; }
   .role-progress { display: flex; align-items: center; gap: 8px; }
-  .role-progress small { margin-bottom: 0; }
+  .role-progress small { display: inline-flex; margin-bottom: 0; }
   .role-row summary > span:last-child { grid-column: 1/-1; color: var(--muted); font-size: 12px; font-weight: 400; }
-  .role-row summary > span:last-child small { display: inline; margin-right: 8px; }
+  .role-row summary > span:last-child small { display: inline-flex; align-items: center; gap: 2px; margin-right: 8px; }
 }
-@container (max-width: 330px) {
-  .role-row summary { grid-template-columns: 1fr 1fr; }
+@container (max-width: 440px) {
+  .role-row summary { grid-template-columns: 1fr 1fr; row-gap: 9px; }
 }
 body:has(dialog[open]) { overflow: hidden; }
 dialog:not([open]) { display: none; }

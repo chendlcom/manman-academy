@@ -4117,11 +4117,12 @@ async function loadParentContent() {
   $('#parentHintList').innerHTML = items.join('');
   try {
     const summary = await apiJson('/api/edu/summary?days=7');
+    const mHelp = (key) => (window.MetricHelp ? window.MetricHelp.btn(key) : '');
     $('#parentStats').innerHTML = `
-      <div class="stat-card"><small>近 7 天练习次数</small><b>${summary.total_attempts} 次</b></div>
-      <div class="stat-card"><small>估算练习时长</small><b>${summary.estimated_minutes} 分</b></div>
-      <div class="stat-card"><small>独立完成率</small><b>${summary.independence_rate == null ? '—' : `${summary.independence_rate}%`}</b></div>
-      <div class="stat-card"><small>彩蛋挑战数</small><b>${summary.challenge_count} 次</b></div>
+      <div class="stat-card"><small>近 7 天练习次数${mHelp('attempts_7d')}</small><b>${summary.total_attempts} 次</b></div>
+      <div class="stat-card"><small>估算练习时长${mHelp('minutes_7d')}</small><b>${summary.estimated_minutes} 分</b></div>
+      <div class="stat-card"><small>独立完成率${mHelp('independence_7d')}</small><b>${summary.independence_rate == null ? '—' : `${summary.independence_rate}%`}</b></div>
+      <div class="stat-card"><small>彩蛋挑战数${mHelp('challenge_7d')}</small><b>${summary.challenge_count} 次</b></div>
     `;
     $('#parentRecentNotes').innerHTML = (summary.recent_notes || []).slice(0, 5).map((n) => (
       `<div class="note-item">${esc(n.note)} <small style="display:block;opacity:.65;">${esc((n.created_at || '').slice(5, 16))}</small></div>`

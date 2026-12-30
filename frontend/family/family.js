@@ -4,6 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
+const mHelp = (key) => (window.MetricHelp ? window.MetricHelp.btn(key) : '');
 
 function islandSvg(id, fallbackIcon = '🏝️') {
   if (id === 'english') {
@@ -464,6 +465,7 @@ function bindNameCheck(inputEl, msgEl) {
 /* ========= Tab 切换 ========= */
 function switchTab(tab, opts = {}) {
   hideTooltip();
+  window.MetricHelp?.close();
   state.activeTab = tab;
   $$('.fam-nav .tab-btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
   $$('.tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${tab}`));
@@ -655,10 +657,10 @@ function renderLearnersGrid() {
         </div>
 
         <div class="micro-stats">
-          <div class="micro-stat"><b>${r7Att}</b><small>近7天练习</small></div>
-          <div class="micro-stat"><b>${r7Min}<span style="font-size:11px;font-weight:600;color:var(--muted);">分</span></b><small>预估陪学</small></div>
-          <div class="micro-stat"><b>${r7Ind}</b><small>独立完成率</small></div>
-          <div class="micro-stat"><b>${esc(lastActive)}</b><small>最近活跃</small></div>
+          <div class="micro-stat"><b>${r7Att}</b><small>近7天练习${mHelp('attempts_7d')}</small></div>
+          <div class="micro-stat"><b>${r7Min}<span style="font-size:11px;font-weight:600;color:var(--muted);">分</span></b><small>预估陪学${mHelp('minutes_7d')}</small></div>
+          <div class="micro-stat"><b>${r7Ind}</b><small>独立完成率${mHelp('independence_7d')}</small></div>
+          <div class="micro-stat"><b>${esc(lastActive)}</b><small>最近活跃${mHelp('last_active')}</small></div>
         </div>
 
         <div class="learner-pref-chips">
@@ -1497,7 +1499,7 @@ function renderAiAnalyticsView() {
     <section class="kpi-grid-4">
       <div class="stat-card">
         <div class="stat-label-row">
-          <span class="stat-label">周期练习次数</span>
+          <span class="stat-label">周期练习次数${mHelp('attempts_period')}</span>
           ${attDeltaHtml}
         </div>
         <div class="stat-value-row">
@@ -1508,7 +1510,7 @@ function renderAiAnalyticsView() {
 
       <div class="stat-card">
         <div class="stat-label-row">
-          <span class="stat-label">陪学时长与节奏</span>
+          <span class="stat-label">陪学时长与节奏${mHelp('minutes_period')}</span>
           ${minDeltaHtml}
         </div>
         <div class="stat-value-row">
@@ -1522,7 +1524,7 @@ function renderAiAnalyticsView() {
 
       <div class="stat-card">
         <div class="stat-label-row">
-          <span class="stat-label">独立完成率</span>
+          <span class="stat-label">独立完成率${mHelp('independence_period')}</span>
           ${indDeltaHtml}
         </div>
         <div class="stat-value-row">
@@ -1542,7 +1544,7 @@ function renderAiAnalyticsView() {
 
       <div class="stat-card">
         <div class="stat-label-row">
-          <span class="stat-label">探索与护眼</span>
+          <span class="stat-label">探索与护眼${mHelp('explore_eye')}</span>
           <span class="delta-pill flat">近 ${data.period_days} 天</span>
         </div>
         <div class="stat-value-row">
@@ -1714,10 +1716,10 @@ function renderAiSubTabBody() {
                 <th>序号</th>
                 <th>孩子</th>
                 <th>阶段</th>
-                <th>练习次数</th>
-                <th>预估时长</th>
-                <th>活跃天数</th>
-                <th>独立完成率</th>
+                <th>练习次数${mHelp('attempts_period')}</th>
+                <th>预估时长${mHelp('minutes_period')}</th>
+                <th>活跃天数${mHelp('active_days_period')}</th>
+                <th>独立完成率${mHelp('independence_period')}</th>
                 <th>最近活跃</th>
               </tr>
             </thead>

@@ -3,6 +3,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
+const mHelp = (key) => (window.MetricHelp ? window.MetricHelp.btn(key) : '');
 
 function islandSvg(id, fallbackIcon = '🏝️') {
   if (id === 'english') {
@@ -90,6 +91,7 @@ function openPanel(title, sub, view = 'dynamic', actions = '') {
 let dirty = false;
 let saving = false;
 function closePanel() {
+  window.MetricHelp?.close();
   dirty = false;
   panel.close();
   $('#platNewTokenVal').textContent = '';
@@ -166,6 +168,7 @@ function fmtStageBadges(stages) {
 }
 
 function switchTab(tab) {
+  window.MetricHelp?.close();
   activate($(`[data-tab="${tab}"]`));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
   return reload({ families: loadFamilies, cms: loadCms, feedback: loadFeedback, settings: loadSettings }[tab]);
@@ -183,16 +186,16 @@ async function loadOverview() {
   const {counts: c} = await api('/api/platform/overview');
   if (request !== overviewRequest) return;
   const metrics = [
-    ['注册家庭', c.families, `${c.active_families} 户启用中`],
-    ['在用角色', c.learners, '含孩子和监护人'],
-    ['累计练习', c.attempts, `${formatNumber(c.events)} 条过程记录`],
-    ['待回复留言', c.open_feedback, '查看留言 →'],
+    ['注册家庭', c.families, `${c.active_families} 户启用中`, ''],
+    ['在用角色', c.learners, '含孩子和监护人', 'active_roles'],
+    ['累计练习', c.attempts, `${formatNumber(c.events)} 条过程记录`, 'attempts_total'],
+    ['待回复留言', c.open_feedback, '查看留言 →', ''],
   ];
-  $('#kpiStrip').innerHTML = metrics.map(([name, count, hint], i) => {
+  $('#kpiStrip').innerHTML = metrics.map(([name, count, hint, helpKey], i) => {
     const tag = i === 3 ? 'button' : 'div';
     return `<${tag} class="fam-card metric">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[i]}"/></svg>
-      <span>${name}</span><strong>${formatNumber(count)}</strong><small>${hint}</small>
+      <span>${name}${helpKey ? mHelp(helpKey) : ''}</span><strong>${formatNumber(count)}</strong><small>${hint}</small>
     </${tag}>`;
   }).join('');
   $('button.metric').onclick = () => {
@@ -265,7 +268,13 @@ function renderFamilies() {
   $('.data-scroll').scrollTop = 0;
 }
 
-const learnerColumns = ['累计练习', '近 7 天练习', '正确率', '独立完成率', '最近活跃'];
+const learnerColumns = [
+  ['累计练习', 'attempts_total'],
+  ['近 7 天练习', 'attempts_7d'],
+  ['正确率', 'accuracy_total'],
+  ['独立完成率', 'independence_total'],
+  ['最近活跃', 'last_active'],
+];
 
 function learnerRow(lr) {
   const stage = state.stages.find(s => s.id === lr.age_stage);
@@ -284,8 +293,8 @@ function learnerRow(lr) {
   return `<details class="role-row">
     <summary>
       <span class="role-name"><b>${esc(lr.name)}${lr.archived ? '（已归档）' : ''}</b>${role && role !== lr.name ? `<span class="tag">${esc(role)}</span>` : ''}</span>
-      <span class="role-progress"><small>等级与星星</small>${progress}</span>
-      ${stats.map((value,i) => `<span><small>${learnerColumns[i]}</small>${esc(value)}</span>`).join('')}
+      <span class="role-progress"><small>等级与星星${mHelp('level_stars')}</small>${progress}</span>
+      ${stats.map((value,i) => `<span><small>${learnerColumns[i][0]}${mHelp(learnerColumns[i][1])}</small>${esc(value)}</span>`).join('')}
     </summary>
     <div class="role-extra">累计活跃 ${lr.active_days} 天 · 答对 ${lr.correct_count} 次 · 独立完成 ${lr.independent_count} 次 · 过程事件 ${lr.events_count} 条
       <span>${esc(preferences)}</span>
@@ -330,8 +339,8 @@ async function loadFamilyDetail(f, target) {
   const list = $('.role-list', target);
   try {
     const {learners} = await api('/api/platform/families/learners?family_id=' + encodeURIComponent(f.id));
-    const heading = `<div class="role-columns" aria-hidden="true"><span>姓名与阶段</span><span>等级与星星</span>
-      ${learnerColumns.map(label => `<span>${label}</span>`).join('')}</div>`;
+    const heading = `<div class="role-columns"><span>姓名与阶段</span><span>等级与星星${mHelp('level_stars')}</span>
+      ${learnerColumns.map(([label, key]) => `<span>${label}${mHelp(key)}</span>`).join('')}</div>`;
     list.innerHTML = learners.length ? heading + learners.map(learnerRow).join('') : empty('暂无角色档案');
   } catch (err) {
     list.innerHTML = `读取失败，${esc(err.message)} <button class="text-link">重试</button>`;
