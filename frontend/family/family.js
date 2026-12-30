@@ -645,6 +645,7 @@ function renderLearnersGrid() {
             <div class="learner-card-name-row">
               <strong>${esc(l.name)}</strong>
               <span class="stage-pill">${esc(st.code)} ${esc(st.name)}</span>
+              <span class="level-pill" title="累计 ${Number(l.total_stars || 0)} ⭐ · ${esc(l.level_title || '星星萌芽')}（距下一级还差 ${Number(l.stars_to_next ?? 10)} ⭐）">${esc(l.level_icon || '🌱')} Lv.${Number(l.level || 1)} · ⭐ ${Number(l.total_stars || 0)}</span>
               ${l.archived ? '<span class="stage-pill archived">已归档</span>' : ''}
             </div>
             <div class="learner-card-meta">${metaParts.join(' · ')}</div>
@@ -1461,8 +1462,33 @@ function renderAiAnalyticsView() {
         </div>`).join('')}</div>`
     : '';
 
+  const prog = data.progression || null;
+  const progStripHtml = prog
+    ? `<section class="analytics-level-strip" aria-label="跨阶段累计星星与成长等级">
+        <div class="level-strip-main">
+          <div class="level-strip-badge">
+            <span class="level-strip-ico">${esc(prog.icon || '🌱')}</span>
+            <strong>Lv.${Number(prog.level || 1)} ${esc(prog.title || '星星萌芽')}</strong>
+          </div>
+          <span class="level-strip-total">累计 <b>⭐ ${Number(prog.total_stars || 0)}</b></span>
+          <div class="level-strip-prog">
+            <div class="level-strip-track"><div class="level-strip-fill" style="width:${Math.min(100, Math.max(0, Number(prog.progress_pct || 0)))}%"></div></div>
+            <small>再得 ${Number(prog.stars_to_next ?? 10)} ⭐ 升至 Lv.${Number(prog.level || 1) + 1}${prog.today_stars > 0 ? ` · 今日 +${Number(prog.today_stars)}` : ''}</small>
+          </div>
+        </div>
+        <div class="level-strip-stages">
+          ${(prog.stage_breakdown || []).map((st) => `
+            <span class="stage-star-chip ${st.stars > 0 ? 'has-stars' : ''} ${st.is_current ? 'is-current' : ''}" title="${esc(st.code)} ${esc(st.name)}：累计 ${Number(st.stars || 0)} ⭐ / ${Number(st.attempts || 0)} 次练习">
+              ${esc(st.code)} ⭐${Number(st.stars || 0)}
+            </span>
+          `).join('')}
+        </div>
+      </section>`
+    : '';
+
   const body = $('#aiAnalyticsBody');
   body.innerHTML = `
+    ${progStripHtml}
     <section class="kpi-grid-4">
       <div class="stat-card">
         <div class="stat-label-row">

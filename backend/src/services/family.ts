@@ -1,5 +1,6 @@
 import type { DbAdapter } from '../db/types';
 import { getAgeStage, recommendAgeStage, type IslandDef } from '../lib/content';
+import { buildLearnerProgression, computeLevelFromStars } from '../lib/progression';
 import { hashPassword, hashPin, hashToken, randomHex, verifyPassword } from '../lib/crypto';
 import { BadRequestError, ConflictError, ForbiddenError } from '../lib/errors';
 import { daysAgoIso, nowIso, recentDateStrs, todayStr, weekdayLabel } from '../lib/time';
@@ -32,6 +33,7 @@ import {
   getCmsIslands,
   getCmsStage,
   getPublicSiteSettings,
+  listCmsStages,
   logOp,
   tokenPreview,
 } from './platform';
@@ -166,8 +168,8 @@ export async function listLearnersFull(
   const out: Array<Record<string, unknown>> = [];
   for (const r of rows) {
     const lid = String(r.id);
-    const att = await db.first<{ cnt: number; last_at: string | null }>(
-      'SELECT COUNT(*) AS cnt, MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?',
+    const att = await db.first<{ cnt: number; ok_cnt: number | null; last_at: string | null }>(
+      'SELECT COUNT(*) AS cnt, SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS ok_cnt, MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?',
       [lid],
     );
     const evt = await db.first<{ cnt: number; last_at: string | null }>(
@@ -191,6 +193,8 @@ export async function listLearnersFull(
     const role = String(r.role || 'child');
     const expMode = String(r.experience_mode || 'islands');
     const ageStage = String(r.age_stage || '').trim() || recommendAgeStage(String(r.birth_ym || ''), expMode, String(r.grade || ''));
+    const totalStars = Number(att?.ok_cnt ?? 0);
+    const prog = computeLevelFromStars(totalStars);
     out.push({
       ...r,
       role,
@@ -200,6 +204,12 @@ export async function listLearnersFull(
       is_primary: Boolean(r.is_primary),
       avatar_text: String(r.avatar_text || String(r.name || '').slice(0, 1)).slice(0, 2),
       attempts_count: Number(att?.cnt ?? 0),
+      total_stars: prog.total_stars,
+      level: prog.level,
+      level_title: prog.title,
+      level_icon: prog.icon,
+      level_progress_pct: prog.progress_pct,
+      stars_to_next: prog.stars_to_next,
       events_count: Number(evt?.cnt ?? 0),
       recent_7d_attempts: recentRows.length,
       recent_7d_minutes: estimateMinutes(recentRows),
@@ -973,9 +983,12 @@ export async function getLearnerAnalytics(
       if (d) sDates.add(d);
       if (String(rr.independence || 'independent') === 'independent') sInd += 1;
     }
-    const sLast = sid === learnerId
-      ? lastActiveAt
-      : String((await db.first<{ last_at: string | null }>('SELECT MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?', [sid]))?.last_at || '');
+    const sAllStats = await db.first<{ ok_cnt: number | null; last_at: string | null }>(
+      'SELECT SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS ok_cnt, MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?',
+      [sid],
+    );
+    const sLast = sid === learnerId ? lastActiveAt : String(sAllStats?.last_at || '');
+    const sProg = computeLevelFromStars(Number(sAllStats?.ok_cnt ?? 0));
     const sExp = String(sr.experience_mode || 'islands');
     siblingsOverview.push({
       id: sid,
@@ -986,14 +999,27 @@ export async function getLearnerAnalytics(
       minutes: estimateMinutes(sAttRows),
       active_days: sDates.size,
       independence_rate: pct(sInd, sAttRows.length),
+      total_stars: sProg.total_stars,
+      level: sProg.level,
+      level_title: sProg.title,
+      level_icon: sProg.icon,
       last_active_at: sLast,
     });
   }
 
   const stageId = String(learner.age_stage || '').trim()
     || recommendAgeStage(String(learner.birth_ym || ''), String(learner.experience_mode || 'islands'), String(learner.grade || ''));
+  const allLearnerAttempts = await db.all<{ module: string; item_key: string; is_correct: number }>(
+    'SELECT module, item_key, is_correct FROM attempts WHERE learner_id = ?',
+    [learnerId],
+  );
+  const allCmsIslands = await getCmsIslands(db, true);
+  const liveStages = await listCmsStages(db, false);
+  const todayCorrect = todayRows.filter((r) => Boolean(r.is_correct)).length;
+  const progression = buildLearnerProgression(allLearnerAttempts, allCmsIslands, liveStages, stageId, todayCorrect);
 
   return {
+    progression,
     learner: {
       id: learnerId,
       name: String(learner.name || ''),

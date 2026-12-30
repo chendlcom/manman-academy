@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { verifyPassword } from '../src/lib/crypto';
+import { computeLevelFromStars } from '../src/lib/progression';
+import { daysAgoIso } from '../src/lib/time';
 import { createNodeServerApp } from '../src/node-server';
 
 describe('Manman Academy TypeScript Backend API', () => {
@@ -707,5 +709,128 @@ describe('Manman Academy TypeScript Backend API', () => {
       const cnt = cmsIslands.filter((i) => Array.isArray(i.age_stages) && (i.age_stages as string[]).includes(stageId)).length;
       assert.equal(cnt, exp.islands, `CMS ${stageId} island count mismatch`);
     }
+  });
+
+  it('computes cumulative stars, level thresholds, and stage breakdown across days and stage switches', async () => {
+    // Pure threshold checks
+    assert.equal(computeLevelFromStars(0).level, 1);
+    assert.equal(computeLevelFromStars(9).level, 1);
+    assert.equal(computeLevelFromStars(9).stars_to_next, 1);
+    assert.equal(computeLevelFromStars(10).level, 2);
+    assert.equal(computeLevelFromStars(25).level, 3);
+    assert.equal(computeLevelFromStars(183).level, 6);
+    assert.equal(computeLevelFromStars(183).title, '智慧领航员');
+    assert.equal(computeLevelFromStars(560).level, 10);
+    assert.equal(computeLevelFromStars(710).level, 11);
+    assert.equal(computeLevelFromStars(710).title, '银河筑梦师 · 进阶');
+
+    const reg = await req('POST', '/api/family/auth/register', {
+      name: '星星之家',
+      email: 'stars@example.com',
+      password: 'password123',
+      child_name: '小星',
+      age_stage: 'primary_low_6_8',
+    });
+    assert.equal(reg.status, 201);
+    const ck = (reg.headers.get('set-cookie') || '').split(';')[0];
+
+    const boot0 = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: ck });
+    assert.equal(boot0.status, 200);
+    const lid = String((boot0.json?.learner as Record<string, unknown>).id);
+
+    // Insert 1 historical attempt from yesterday (S1 rongbao) + 1 today (S2 custom:life_a1) + 1 today (S3 math:8+5)
+    const yesterdayIso = daysAgoIso(1);
+    await ctx.db.run(
+      `INSERT INTO attempts (learner_id, module, item_key, item_label, is_correct, independence, mistakes_count, is_challenge, response_ms, detail_json, created_at)
+       VALUES (?, 'rongbao', 'cat', '小猫', 1, 'independent', 0, 0, 3000, '{}', ?)`,
+      [lid, yesterdayIso],
+    );
+    const a2 = await req('POST', '/api/edu/attempt', {
+      learner_id: lid,
+      module: 'custom',
+      item_key: 'life_a1',
+      item_label: '生活认知',
+      is_correct: true,
+    }, { Cookie: ck });
+    assert.equal(a2.status, 201);
+    const a3 = await req('POST', '/api/edu/attempt', {
+      learner_id: lid,
+      module: 'math',
+      item_key: '8+5',
+      item_label: '8+5',
+      is_correct: true,
+    }, { Cookie: ck });
+    assert.equal(a3.status, 201);
+
+    // Wrong attempt should not add a star
+    const aWrong = await req('POST', '/api/edu/attempt', {
+      learner_id: lid,
+      module: 'math',
+      item_key: '7+6',
+      item_label: '7+6',
+      is_correct: false,
+    }, { Cookie: ck });
+    assert.equal(aWrong.status, 201);
+    assert.equal((aWrong.json?.progression as Record<string, unknown>).total_stars, 3);
+
+    // Switch learner to S5 (empty stage: 0 islands) -> cumulative stars and breakdown persist!
+    await req('POST', '/api/family/learners', { id: lid, name: '小星', role: 'child', age_stage: 'teen_12_15' }, { Cookie: ck });
+    const bootS5 = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: ck });
+    assert.equal(bootS5.status, 200);
+    assert.equal(((bootS5.json?.world_map as Record<string, unknown>)?.islands as unknown[]).length, 0);
+    assert.equal((bootS5.json?.today as Record<string, unknown>).stars, 2); // Only today's 2 correct attempts
+    const progS5 = bootS5.json?.progression as Record<string, unknown>;
+    assert.equal(progS5.total_stars, 3);
+    assert.equal(progS5.level, 1);
+    const bd = progS5.stage_breakdown as Array<{ id: string; stars: number }>;
+    const starByStage = Object.fromEntries(bd.map((s) => [s.id, s.stars]));
+    assert.equal(starByStage.sprout_1_3, 1);
+    assert.equal(starByStage.preschool_3_6, 1);
+    assert.equal(starByStage.primary_low_6_8, 1);
+    assert.equal(starByStage.primary_high_9_12, 0);
+    assert.equal(starByStage.teen_12_15, 0);
+
+    // Submit 7 more correct attempts to cross 10 stars -> level up to Lv.2
+    let lastAttemptJson: Record<string, unknown> | null = null;
+    for (let i = 0; i < 7; i += 1) {
+      const res = await req('POST', '/api/edu/attempt', {
+        learner_id: lid,
+        module: 'english',
+        item_key: `en_word_${i}`,
+        item_label: `word ${i}`,
+        is_correct: true,
+      }, { Cookie: ck });
+      assert.equal(res.status, 201);
+      lastAttemptJson = res.json as Record<string, unknown>;
+    }
+    const progLv2 = lastAttemptJson?.progression as Record<string, unknown>;
+    assert.equal(progLv2.total_stars, 10);
+    assert.equal(progLv2.level, 2);
+    assert.equal(progLv2.title, '闪亮小芽');
+
+    // Family overview and analytics expose progression fields
+    const ov = await req('GET', '/api/family/overview', undefined, { Cookie: ck });
+    assert.equal(ov.status, 200);
+    const ovLearner = (ov.json?.learners as Array<Record<string, unknown>>).find((l) => l.id === lid);
+    assert.equal(ovLearner?.total_stars, 10);
+    assert.equal(ovLearner?.level, 2);
+
+    const an = await req('GET', `/api/family/learner-analytics?learner=${encodeURIComponent(lid)}&days=7`, undefined, { Cookie: ck });
+    assert.equal(an.status, 200);
+    const anProg = an.json?.progression as Record<string, unknown>;
+    assert.equal(anProg.total_stars, 10);
+    assert.equal(anProg.level, 2);
+    assert.ok(Array.isArray(anProg.stage_breakdown));
+
+    const anSib = (an.json?.siblings_overview as Array<Record<string, unknown>>).find((s) => s.id === lid);
+    assert.equal(anSib?.total_stars, 10);
+    assert.equal(anSib?.level, 2);
+
+    // Reset clears stars back to 0 / Lv.1
+    const resetRes = await req('POST', '/api/edu/learner/reset', { learner_id: lid, include_notes: false }, { Cookie: ck });
+    assert.equal(resetRes.status, 200);
+    const resetProg = resetRes.json?.progression as Record<string, unknown>;
+    assert.equal(resetProg.total_stars, 0);
+    assert.equal(resetProg.level, 1);
   });
 });

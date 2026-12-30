@@ -8,6 +8,7 @@ import {
   orderItemsAdaptive,
   recommendAgeStage,
 } from './lib/content';
+import { buildLearnerProgression } from './lib/progression';
 import {
   AppError,
   AuthError,
@@ -296,6 +297,8 @@ export function createApp(rt: AppRuntime) {
     const learnerToday = await learning.getLearnerToday(rt.db, viewLearnerId);
     const allAttempts = await learning.getAllAttemptsSummary(rt.db, viewLearnerId);
     const stageIslands = await familySvc.getEffectiveThemesForLearner(rt.db, familyId, viewLearnerId, activeStageId);
+    const allCmsIslands = await platform.getCmsIslands(rt.db, true);
+    const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, activeStageId, learnerToday.stars);
 
     const customItems = await platform.listCmsItems(rt.db, { module: 'custom', includeDisabled: false });
     const aiItems = await platform.listCmsItems(rt.db, { module: 'ai', includeDisabled: false });
@@ -342,6 +345,7 @@ export function createApp(rt: AppRuntime) {
       daily_quest: buildDailyQuest(todayByModule),
       world_map: buildWorldMap(allAttempts, stageIslands),
       today: learnerToday,
+      progression,
       stats_for_parent: {
         days: summary.days,
         total_attempts: summary.total_attempts,
@@ -417,6 +421,9 @@ export function createApp(rt: AppRuntime) {
     const learnerToday = await learning.getLearnerToday(rt.db, lid);
     const allAttempts = await learning.getAllAttemptsSummary(rt.db, lid);
     const stageIslands = await familySvc.getEffectiveThemesForLearner(rt.db, familyId, lid, lrStage);
+    const allCmsIslands = await platform.getCmsIslands(rt.db, true);
+    const liveStages = await platform.listCmsStages(rt.db, false);
+    const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, lrStage, learnerToday.stars);
     return jsonWithCookies(
       {
         ok: true,
@@ -424,6 +431,7 @@ export function createApp(rt: AppRuntime) {
         daily_quest: buildDailyQuest(todayByModule),
         world_map: buildWorldMap(allAttempts, stageIslands),
         today: learnerToday,
+        progression,
       },
       201,
     );
@@ -511,6 +519,9 @@ export function createApp(rt: AppRuntime) {
     const learnerToday = await learning.getLearnerToday(rt.db, lid);
     const allAttempts = await learning.getAllAttemptsSummary(rt.db, lid);
     const stageIslands = await familySvc.getEffectiveThemesForLearner(rt.db, familyId, lid, lrStage);
+    const allCmsIslands = await platform.getCmsIslands(rt.db, true);
+    const liveStages = await platform.listCmsStages(rt.db, false);
+    const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, lrStage, learnerToday.stars);
     return jsonWithCookies({
       ok: true,
       ...resetInfo,
@@ -518,6 +529,7 @@ export function createApp(rt: AppRuntime) {
       today: learnerToday,
       daily_quest: buildDailyQuest(todayByModule),
       world_map: buildWorldMap(allAttempts, stageIslands),
+      progression,
     });
   });
 

@@ -26,8 +26,12 @@
     <span class="avatar-circle avatar-child" id="cornerAvatarText">宝</span>
   </button>
 
-  <div class="corner-badge corner-tl-pill" id="energyPill" title="星星与今日能量">
-    <span class="pill-star">⭐ <b id="starCount">0</b></span>
+  <div class="corner-badge corner-tl-pill" id="energyPill" title="成长等级、星星与今日能量">
+    <button class="pill-level-btn" id="levelModalBtn" type="button" aria-label="查看成长等级与各阶段星星">
+      <span class="pill-lv-tag" id="levelBadge">Lv.1</span>
+      <span class="pill-star">⭐ <b id="starCount">0</b></span>
+      <span class="pill-lv-bar" aria-hidden="true"><i id="levelMiniBar" style="width:0%"></i></span>
+    </button>
     <span class="pill-egg hidden" id="eggPill">🥚 <b id="eggCount">0</b></span>
     <span class="pill-ring-wrap">
       <svg class="energy-ring" viewBox="0 0 36 36" aria-hidden="true">
@@ -280,6 +284,17 @@
     </div>
   </div>
 
+  <!-- 成长勋章与各阶段星星弹窗 -->
+  <div class="modal-scrim hidden" id="levelModalScrim">
+    <div class="modal-card modal-settings modal-scroll-inner" role="dialog" aria-label="我的成长勋章">
+      <div class="modal-head">
+        <h2>🌟 我的成长勋章</h2>
+        <button class="modal-close" data-close-modal="levelModalScrim" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="levelModalBody"></div>
+    </div>
+  </div>
+
   <!-- 站台通关庆祝弹窗 -->
   <div class="modal-scrim hidden" id="celebrateModalScrim">
     <div class="modal-card modal-compact celebrate-card" role="dialog" aria-label="通关庆祝">
@@ -290,6 +305,20 @@
       <div class="celebrate-actions">
         <button class="btn-action secondary" id="celebrateMapBtn" type="button">回小岛地图 🗺️</button>
         <button class="btn-action primary" id="celebrateNextBtn" type="button">下一节点 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 升级庆祝弹窗（层级高于通关弹窗，低于护眼休息层） -->
+  <div class="modal-scrim modal-levelup hidden" id="levelUpModalScrim">
+    <div class="modal-card modal-compact celebrate-card levelup-card" role="dialog" aria-label="升级啦">
+      <div class="celebrate-icon levelup-icon" id="levelUpIcon">✨</div>
+      <div class="levelup-badge" id="levelUpBadge">Lv.2</div>
+      <h2 id="levelUpTitle">升级成「闪亮小芽」啦！</h2>
+      <p id="levelUpSub">累计收集到 10 颗闪亮星星，继续加油！</p>
+      <div class="levelup-next" id="levelUpNext"></div>
+      <div class="celebrate-actions">
+        <button class="btn-action primary" id="levelUpOkBtn" type="button">太棒啦！继续探险</button>
       </div>
     </div>
   </div>
