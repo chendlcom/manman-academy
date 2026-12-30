@@ -2,7 +2,7 @@ import type { DbAdapter } from '../db/types';
 import { getAgeStage, recommendAgeStage, type IslandDef } from '../lib/content';
 import { hashPassword, hashPin, hashToken, randomHex, verifyPassword } from '../lib/crypto';
 import { BadRequestError, ConflictError, ForbiddenError } from '../lib/errors';
-import { daysAgoIso, nowIso } from '../lib/time';
+import { daysAgoIso, nowIso, todayStr } from '../lib/time';
 import {
   DEFAULT_FAMILY_ID,
   formatFamily,
@@ -15,11 +15,16 @@ import {
   type FamilyDto,
 } from './auth';
 import {
+  COMPANION_LABELS,
   defaultLanUrls,
   ensureLearner,
+  estimateMinutes,
+  MODULE_LABELS,
+  THEME_LABELS,
   VALID_COMPANIONS,
   VALID_THEMES,
   VALID_VISUAL_STYLES,
+  VISUAL_STYLE_LABELS,
   type LanUrls,
 } from './learning';
 import {
@@ -564,8 +569,12 @@ export async function buildAiAnalysisPacket(
     [ownerFam],
   );
   const attRows = await db.all<Record<string, unknown>>(
-    'SELECT * FROM attempts WHERE learner_id = ? AND substr(created_at,1,10) >= ? ORDER BY created_at DESC LIMIT 400',
+    'SELECT * FROM attempts WHERE learner_id = ? AND substr(created_at,1,10) >= ? ORDER BY created_at DESC LIMIT 2000',
     [learnerId, since],
+  );
+  const lastRow = await db.first<{ last_at: string | null }>(
+    'SELECT MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?',
+    [learnerId],
   );
   const evtRows = await db.all<Record<string, unknown>>(
     'SELECT * FROM activity_events WHERE learner_id = ? AND substr(created_at,1,10) >= ? ORDER BY id DESC LIMIT 300',
@@ -580,14 +589,32 @@ export async function buildAiAnalysisPacket(
     [learnerId, since],
   );
 
+  const today = todayStr();
+  const activeDates = new Set<string>();
+  const todayRows: Array<Record<string, unknown>> = [];
+  let challengeCount = 0;
   const indCounts = { independent: 0, hinted: 0, guided: 0 };
   const byMod = new Map<string, Record<string, unknown>>();
   const weakMap = new Map<string, Record<string, unknown>>();
   for (const r of attRows) {
+    const day = String(r.created_at || '').slice(0, 10);
+    if (day) activeDates.add(day);
+    if (day === today) todayRows.push(r);
+    if (Boolean(r.is_challenge)) challengeCount += 1;
+
     const ind = String(r.independence || 'independent') as keyof typeof indCounts;
     if (ind in indCounts) indCounts[ind] += 1;
     const m = String(r.module || '');
-    const st = (byMod.get(m) ?? { module: m, attempts: 0, correct: 0, mistakes: 0, independent: 0, hinted: 0, guided: 0 }) as Record<string, number | string>;
+    const st = (byMod.get(m) ?? {
+      module: m,
+      label: MODULE_LABELS[m] ?? m,
+      attempts: 0,
+      correct: 0,
+      mistakes: 0,
+      independent: 0,
+      hinted: 0,
+      guided: 0,
+    }) as Record<string, number | string>;
     st.attempts = Number(st.attempts) + 1;
     st.correct = Number(st.correct) + (r.is_correct ? 1 : 0);
     st.mistakes = Number(st.mistakes) + (Number(r.mistakes_count) || 0);
@@ -596,13 +623,40 @@ export async function buildAiAnalysisPacket(
 
     if (!r.is_correct || ind !== 'independent' || Number(r.mistakes_count || 0) > 0) {
       const k = `${m}:${String(r.item_key || '')}`;
-      const w = (weakMap.get(k) ?? { module: m, item_key: String(r.item_key || ''), item_label: String(r.item_label || ''), mistakes: 0, attempts: 0, non_independent: 0 }) as Record<string, number | string>;
+      const w = (weakMap.get(k) ?? {
+        module: m,
+        module_label: MODULE_LABELS[m] ?? m,
+        item_key: String(r.item_key || ''),
+        item_label: String(r.item_label || ''),
+        mistakes: 0,
+        attempts: 0,
+        non_independent: 0,
+      }) as Record<string, number | string>;
       w.attempts = Number(w.attempts) + 1;
       w.mistakes = Number(w.mistakes) + (Number(r.mistakes_count) || 0);
       if (ind !== 'independent') w.non_independent = Number(w.non_independent) + 1;
       weakMap.set(k, w);
     }
   }
+
+  const modules = [...byMod.values()].map((st) => ({
+    ...st,
+    independence_rate: Number(st.attempts) > 0
+      ? Math.round((Number(st.independent) / Number(st.attempts)) * 1000) / 10
+      : null,
+  }));
+
+  const labelMap = { ...THEME_LABELS, ...VISUAL_STYLE_LABELS, ...COMPANION_LABELS };
+  const interests = intRows.map((r) => {
+    const theme = String(r.theme || '');
+    return {
+      theme,
+      source: String(r.source || ''),
+      cnt: Number(r.cnt || 0),
+      count: Number(r.cnt || 0),
+      label: labelMap[theme] ?? theme,
+    };
+  });
 
   const eventSummary: Record<string, number> = {};
   for (const er of evtRows) {
@@ -616,6 +670,7 @@ export async function buildAiAnalysisPacket(
 
   const totalAtt = attRows.length;
   const indRate = totalAtt ? Math.round((indCounts.independent / totalAtt) * 1000) / 10 : null;
+  const todayGoalMin = Number(learner.daily_goal_min || 15) || 15;
 
   const packet = {
     generated_at: nowIso(),
@@ -628,20 +683,27 @@ export async function buildAiAnalysisPacket(
       grade: learner.grade || learner.stage_note || '',
       interests: learner.interests || '',
       focus_notes: learner.focus_notes || '',
-      daily_goal_min: learner.daily_goal_min || 15,
+      daily_goal_min: todayGoalMin,
       visual_style: learner.visual_style || '',
       companion: learner.companion || '',
     },
     stats: {
       total_attempts: totalAtt,
+      estimated_minutes: estimateMinutes(attRows),
+      today_minutes: estimateMinutes(todayRows),
+      today_attempts: todayRows.length,
+      today_goal_minutes: todayGoalMin,
+      active_days: activeDates.size,
+      challenge_count: challengeCount,
+      last_practice_at: String(lastRow?.last_at || ''),
       independence_rate: indRate,
       independence_counts: indCounts,
-      modules: [...byMod.values()],
+      modules,
       weak_items: weakItems,
       event_counts: eventSummary,
       total_events: evtRows.length,
     },
-    interests: intRows,
+    interests,
     parent_notes: noteRows,
   };
 

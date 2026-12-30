@@ -412,5 +412,34 @@ describe('Manman Academy TypeScript Backend API', () => {
     const agentTarget = ((agentRes.json?.families as Array<Record<string, unknown>>) || []).find((f) => f.id === famId);
     assert.notEqual(agentTarget?.email, 'qingfeng@example.com');
     assert.notEqual(agentTarget?.phone, '13800138000');
+
+    // Family Agent Token analysis endpoint exposes exact read-only timing & module metrics
+    const fInt = await req('POST', '/api/family/integrations', { regenerate_token: true }, { Cookie: fCk });
+    assert.equal(fInt.status, 200);
+    const fefTok = String((fInt.json?.config as Record<string, unknown>).new_token);
+    const analysisRes = await req(
+      'GET',
+      `/api/agent/analysis?learner=${encodeURIComponent(lrId)}&days=7`,
+      undefined,
+      { Authorization: `Bearer ${fefTok}` },
+    );
+    assert.equal(analysisRes.status, 200);
+    const packet = analysisRes.json?.packet as Record<string, unknown>;
+    const stats = packet?.stats as Record<string, unknown>;
+    assert.equal(stats.total_attempts, 2);
+    assert.ok(Number(stats.estimated_minutes) > 0);
+    assert.ok(Number(stats.today_minutes) > 0);
+    assert.equal(stats.today_attempts, 2);
+    assert.equal(stats.today_goal_minutes, 15);
+    assert.ok(Number(stats.active_days) >= 1);
+    assert.ok(String(stats.last_practice_at || '').length > 0);
+    const mods = stats.modules as Array<Record<string, unknown>>;
+    assert.equal(mods.length, 1);
+    assert.equal(mods[0].module, 'math');
+    assert.equal(mods[0].label, '数学岛');
+    assert.equal(mods[0].independence_rate, 50);
+    const weaks = stats.weak_items as Array<Record<string, unknown>>;
+    assert.equal(weaks.length, 1);
+    assert.equal(weaks[0].module_label, '数学岛');
   });
 });
