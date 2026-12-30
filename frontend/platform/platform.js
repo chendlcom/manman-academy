@@ -271,6 +271,9 @@ function learnerRow(lr) {
   const stage = state.stages.find(s => s.id === lr.age_stage);
   const label = stage ? stage.code + ' ' + stage.name : STAGE_LABEL_MAP[lr.age_stage] || lr.age_stage;
   const role = lr.role === 'guardian' ? '监护人' : label;
+  const progress = lr.role !== 'guardian' && lr.level != null && lr.total_stars != null
+    ? `<span class="level-pill">Lv.${formatNumber(lr.level)} · ⭐ ${formatNumber(lr.total_stars)}</span>`
+    : '—';
   const percent = v => v == null ? '—' : v + '%';
   const stats = [
     formatNumber(lr.attempts_count), formatNumber(lr.recent_7d_attempts),
@@ -281,6 +284,7 @@ function learnerRow(lr) {
   return `<details class="role-row">
     <summary>
       <span class="role-name"><b>${esc(lr.name)}${lr.archived ? '（已归档）' : ''}</b>${role && role !== lr.name ? `<span class="tag">${esc(role)}</span>` : ''}</span>
+      <span class="role-progress"><small>等级与星星</small>${progress}</span>
       ${stats.map((value,i) => `<span><small>${learnerColumns[i]}</small>${esc(value)}</span>`).join('')}
     </summary>
     <div class="role-extra">累计活跃 ${lr.active_days} 天 · 答对 ${lr.correct_count} 次 · 独立完成 ${lr.independent_count} 次 · 过程事件 ${lr.events_count} 条
@@ -326,7 +330,7 @@ async function loadFamilyDetail(f, target) {
   const list = $('.role-list', target);
   try {
     const {learners} = await api('/api/platform/families/learners?family_id=' + encodeURIComponent(f.id));
-    const heading = `<div class="role-columns" aria-hidden="true"><span>姓名与阶段</span>
+    const heading = `<div class="role-columns" aria-hidden="true"><span>姓名与阶段</span><span>等级与星星</span>
       ${learnerColumns.map(label => `<span>${label}</span>`).join('')}</div>`;
     list.innerHTML = learners.length ? heading + learners.map(learnerRow).join('') : empty('暂无角色档案');
   } catch (err) {

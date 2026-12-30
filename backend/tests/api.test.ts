@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { verifyPassword } from '../src/lib/crypto';
-import { computeLevelFromStars } from '../src/lib/progression';
+import { buildLearnerProgression, computeLevelFromStars } from '../src/lib/progression';
 import { estimateMinutes } from '../src/services/learning';
 import { daysAgoIso } from '../src/lib/time';
 import { createNodeServerApp } from '../src/node-server';
@@ -428,6 +428,8 @@ describe('Manman Academy TypeScript Backend API', () => {
     const learners = kidsRes.json?.learners as Array<Record<string, unknown>>;
     assert.equal(learners.length, 1);
     assert.equal(learners[0].name, '小风');
+    assert.equal(learners[0].level, 1);
+    assert.equal(learners[0].total_stars, 0); // The second attempt offset the first star.
     assert.equal(learners[0].attempts_count, 2);
     assert.equal(learners[0].correct_count, 1);
     assert.equal(learners[0].accuracy_rate, 50);
@@ -765,6 +767,61 @@ describe('Manman Academy TypeScript Backend API', () => {
     }
   });
 
+  it('protects previous days and other stages even after spending the last eligible star', () => {
+    const yesterday = '2026-01-01T23:59:59+08:00';
+    const today = '2026-01-02T00:00:00+08:00';
+    const attempts = [
+      { module: 'math', item_key: 'prior', is_correct: true, created_at: yesterday },
+      { module: 'custom', item_key: 'life_a', is_correct: true, created_at: today },
+      { module: 'math', item_key: 'first', is_correct: false, created_at: today },
+    ];
+    const replay = () => buildLearnerProgression(attempts, [], [], 'primary_low_6_8', '2026-01-02');
+    assert.equal(replay().last_star_delta, 0);
+    assert.equal(replay().total_stars, 2);
+    attempts.push(
+      { module: 'math', item_key: 'second', is_correct: true, created_at: today },
+      { module: 'math', item_key: 'third', is_correct: false, created_at: today },
+      { module: 'math', item_key: 'fourth', is_correct: false, created_at: today },
+    );
+    const result = replay();
+    assert.equal(result.last_star_delta, 0);
+    assert.equal(result.today_deducted, 1);
+    assert.equal(result.today_net_stars, 1);
+    assert.equal(result.total_stars, 2);
+    assert.equal(result.stage_breakdown.find(st => st.code === 'S2')?.stars, 1);
+    assert.equal(result.stage_breakdown.find(st => st.code === 'S3')?.stars, 1);
+  });
+
+  it('freezes gains and losses at gross daily cap, only for that stage and day', () => {
+    const day = '2026-01-02';
+    const answer = (key: string, correct: boolean, module = 'custom', date = day) =>
+      ({ module, item_key: key, is_correct: correct, created_at: date + 'T09:00:00+08:00' });
+    const rows = Array.from({ length: 14 }, (_, i) => answer('life_' + i, true));
+    rows.push(answer('life_wrong', false), answer('life_last', true));
+    const replay = (date = day) => buildLearnerProgression(rows, [], [], 'preschool_3_6', date);
+    assert.equal(replay().today_stage_earned, 15);
+    assert.equal(replay().total_stars, 14);
+    for (const correct of [false, true]) {
+      rows.push(answer('life_extra', correct));
+      const result = replay();
+      assert.equal(result.last_star_reason, 'daily_cap');
+      assert.equal(result.last_star_delta, 0);
+      assert.equal(result.today_deducted, 1);
+      assert.equal(result.total_stars, 14);
+      assert.equal(result.total_attempts, rows.length);
+    }
+    rows.push(answer('other', true, 'math'));
+    assert.equal(replay().total_stars, 15);
+    rows.push(answer('other_wrong', false, 'math'));
+    assert.equal(replay().total_stars, 14);
+    const next = '2026-01-03';
+    rows.push(answer('life_0', true, 'custom', next));
+    assert.equal(replay(next).total_stars, 15);
+    assert.equal(replay(next).today_stage_earned, 1);
+    rows.push(answer('life_wrong', false, 'custom', next));
+    assert.equal(replay(next).total_stars, 14);
+  });
+
   it('computes anti-farming stars, wrong-answer penalties, smooth level thresholds, and realistic minutes', async () => {
     // 20-level smooth curve thresholds (Lv.1–Lv.20, max = 20)
     assert.equal(computeLevelFromStars(0).level, 1);
@@ -859,7 +916,7 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal(lastS1?.total_stars, 7);
     assert.equal(lastS1?.last_star_reason, 'daily_cap');
 
-    // S2 + S3 earn 1 each
+    // One S2 and two S3 stars. Only the two S3 stars can be spent on math.
     await req('POST', '/api/edu/attempt', {
       learner_id: lid, module: 'custom', item_key: 'life_a1', item_label: '生活认知', is_correct: true,
     }, { Cookie: ck });
@@ -867,41 +924,42 @@ describe('Manman Academy TypeScript Backend API', () => {
       learner_id: lid, module: 'math', item_key: '8+5', item_label: '8+5', is_correct: true,
     }, { Cookie: ck });
 
+    await req('POST', '/api/edu/attempt', {
+      learner_id: lid, module: 'math', item_key: '6+3', item_label: '6+3', is_correct: true,
+    }, { Cookie: ck });
+
     // Wrong answer penalty: 3 wrongs on same item deduct at most 2 stars
     const w1 = await req('POST', '/api/edu/attempt', {
       learner_id: lid, module: 'math', item_key: '7+6', item_label: '7+6', is_correct: false,
     }, { Cookie: ck });
-    assert.equal((w1.json?.progression as Record<string, unknown>).total_stars, 8);
+    assert.equal((w1.json?.progression as Record<string, unknown>).total_stars, 9);
     assert.equal((w1.json?.progression as Record<string, unknown>).last_star_delta, -1);
     assert.equal((w1.json?.progression as Record<string, unknown>).last_star_reason, 'wrong_penalty');
     const w2 = await req('POST', '/api/edu/attempt', {
       learner_id: lid, module: 'math', item_key: '7+6', item_label: '7+6', is_correct: false,
     }, { Cookie: ck });
-    assert.equal((w2.json?.progression as Record<string, unknown>).total_stars, 7);
+    assert.equal((w2.json?.progression as Record<string, unknown>).total_stars, 8);
     const w3 = await req('POST', '/api/edu/attempt', {
       learner_id: lid, module: 'math', item_key: '7+6', item_label: '7+6', is_correct: false,
     }, { Cookie: ck });
-    assert.equal((w3.json?.progression as Record<string, unknown>).total_stars, 7);
+    assert.equal((w3.json?.progression as Record<string, unknown>).total_stars, 8);
     assert.equal((w3.json?.progression as Record<string, unknown>).last_star_reason, 'wrong_item_cap');
 
     // Answering right after 2 wrongs gives +1 (net -1 for guessing!)
     const wRight = await req('POST', '/api/edu/attempt', {
       learner_id: lid, module: 'math', item_key: '7+6', item_label: '7+6', is_correct: true,
     }, { Cookie: ck });
-    assert.equal((wRight.json?.progression as Record<string, unknown>).total_stars, 8);
+    assert.equal((wRight.json?.progression as Record<string, unknown>).total_stars, 9);
 
     // Stage switch to empty S5 preserves effective stars & stage breakdown
     await req('POST', '/api/family/learners', { id: lid, name: '小星', role: 'child', age_stage: 'teen_12_15' }, { Cookie: ck });
     const bootS5 = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: ck });
     assert.equal(((bootS5.json?.world_map as Record<string, unknown>)?.islands as unknown[]).length, 0);
     const progS5 = bootS5.json?.progression as Record<string, unknown>;
-    assert.equal(progS5.total_stars, 8);
+    assert.equal(progS5.total_stars, 9);
     assert.equal(progS5.today_deducted, 2);
 
-    // Reach Lv.2 (10 stars) via 2 new distinct english items
-    await req('POST', '/api/edu/attempt', {
-      learner_id: lid, module: 'english', item_key: 'en_cat', item_label: 'cat', is_correct: true,
-    }, { Cookie: ck });
+    // Reach Lv.2 (10 stars) with a new English item.
     const lv2Res = await req('POST', '/api/edu/attempt', {
       learner_id: lid, module: 'english', item_key: 'en_dog', item_label: 'dog', is_correct: true,
     }, { Cookie: ck });
@@ -931,10 +989,31 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal(anSib?.total_stars, 10);
     assert.equal(anSib?.level, 2);
 
+    // Platform rows use the same effective stars, including caps, penalties and cross-day reviews.
+    const setup = await req('POST', '/api/platform/auth/setup', { username: 'admin', password: 'adminPassword1' });
+    const adminCookie = (setup.headers.get('set-cookie') || '').split(';')[0];
+    const fid = String((reg.json?.family as Record<string, unknown>).id);
+    const platformRows = async () => {
+      const res = await req('GET', '/api/platform/families/learners?family_id=' + encodeURIComponent(fid), undefined, { Cookie: adminCookie });
+      assert.equal(res.status, 200);
+      return res.json?.learners as Array<Record<string, unknown>>;
+    };
+    await req('POST', '/api/family/guardian-mode', { enabled: true }, { Cookie: ck });
+    const rows = await platformRows();
+    const child = rows.find(l => l.id === lid);
+    assert.equal(child?.level, ovLearner?.level);
+    assert.equal(child?.total_stars, ovLearner?.total_stars);
+    const guardian = rows.find(l => l.role === 'guardian');
+    assert.equal(guardian?.level, null);
+    assert.equal(guardian?.total_stars, null);
+
     // Reset clears stars to 0, and wrong click at 0 never goes negative
     const resetRes = await req('POST', '/api/edu/learner/reset', { learner_id: lid, include_notes: false }, { Cookie: ck });
     assert.equal((resetRes.json?.progression as Record<string, unknown>).total_stars, 0);
     assert.equal((resetRes.json?.progression as Record<string, unknown>).level, 1);
+    const fresh = (await platformRows()).find(l => l.id === lid);
+    assert.equal(fresh?.level, 1);
+    assert.equal(fresh?.total_stars, 0);
     const wZero = await req('POST', '/api/edu/attempt', {
       learner_id: lid, module: 'math', item_key: '9+9', item_label: '9+9', is_correct: false,
     }, { Cookie: ck });

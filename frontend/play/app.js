@@ -813,7 +813,7 @@ function updateProgressionUI(prog, opts = {}) {
       const todayKey = `${new Date().toISOString().slice(0, 10)}|${stageId}`;
       if (state.capNoticeShownStageDay !== todayKey) {
         state.capNoticeShownStageDay = todayKey;
-        showToast('今天这个阶段的探索星星拿满啦，继续自由玩吧！');
+        showToast('这个阶段今天拿满啦！接着玩，星星不加也不扣。');
       }
     }
   }
@@ -922,7 +922,7 @@ function renderLevelModal() {
         </div>
       </div>
     </div>
-    <div class="level-rule-box">获星规则：选对 +1 ⭐ · 选错 -1 ⭐（最低 0）· 同题当天不重复加星 · 每日上限 S1:6 / S2:15 / S3+:30</div>
+    <div class="level-rule-box">同一题每天答对一次得 1 ⭐。选错只会扣今天在这个阶段攒的星星。<br>这个阶段今天拿满后，继续玩不加星也不扣星。</div>
     <div class="level-section">
       <h3>各阶段累计星星</h3>
       ${stagesHtml}

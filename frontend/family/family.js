@@ -2479,16 +2479,16 @@ function openLevelRulesModal() {
             <p>同一张卡片或同一道题，当天最多计 1 颗星（隔天温故可再 +1 ⭐）。重复点击依旧正常发声互动。</p>
           </div>
           <div class="rules-card">
-            <strong>选错 -1 ⭐（防穷举）</strong>
-            <p>非 S1 答题/互动选错扣 1 ⭐，总星最低为 0 不会变负。同一题当天最多扣 ${maxWrong} ⭐，避免误触影响心态。</p>
+            <strong>选错只扣当天、本阶段的星星</strong>
+            <p>选错一次扣 1 ⭐，同一题每天最多扣 ${maxWrong} ⭐。当天在这道题所属阶段的星星扣完就停，以前攒的星星和其他阶段的星星都保留。</p>
           </div>
           <div class="rules-card">
-            <strong>分阶段单日上限</strong>
-            <p>S1 声音玩具箱 ${Number(caps.sprout_1_3 ?? 6)} ⭐/天（不扣星）、S2 ${Number(caps.preschool_3_6 ?? 15)} ⭐/天、S3–S5 各 ${Number(caps.primary_low_6_8 ?? 30)} ⭐/天。</p>
+            <strong>达到每日上限后，加星和扣星一起停止</strong>
+            <p>S1 每天 ${Number(caps.sprout_1_3 ?? 6)} ⭐（不扣星），S2 每天 ${Number(caps.preschool_3_6 ?? 15)} ⭐，S3–S5 每阶段每天 ${Number(caps.primary_low_6_8 ?? 30)} ⭐。按当天获得的总数计算，扣星不会增加额度。</p>
           </div>
           <div class="rules-card">
-            <strong>跨阶段永续累计</strong>
-            <p>星星与等级跨天不清零、切换阶段不丢失；汉字描红过程不扣星，小游戏总结行不重复记星。</p>
+            <strong>切换阶段保留累计星星</strong>
+            <p>各阶段剩余的星星合起来决定当前等级。汉字描红过程不扣星，小游戏总结不重复计星。</p>
           </div>
         </div>
       </div>

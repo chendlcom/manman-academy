@@ -317,7 +317,8 @@ export function buildLearnerProgression(
 
   const orderedAttempts = sortAttemptsChrono(attempts);
   const earnedItemDay = new Set<string>();
-  const stageDayEarned = new Map<string, number>();
+  // Gross awards determine the cap. Only the remaining stars for this day and stage can be lost.
+  const stageDays = new Map<string, { earned: number; remaining: number }>();
   const wrongItemDayCount = new Map<string, number>();
 
   let totalStars = 0;
@@ -344,7 +345,12 @@ export function buildLearnerProgression(
 
     const dedupKey = `${day}|${mod}|${key}`;
     const stageDayKey = `${day}|${bucket.id}`;
-    const cap = STAGE_DAILY_STAR_CAP[bucket.id] ?? 30;
+    const stageDay = stageDays.get(stageDayKey) ?? { earned: 0, remaining: 0 };
+    if (stageDay.earned >= bucket.daily_cap) {
+      lastDelta = 0;
+      lastReason = 'daily_cap';
+      continue;
+    }
 
     if (isCorrect) {
       if (earnedItemDay.has(dedupKey)) {
@@ -352,14 +358,10 @@ export function buildLearnerProgression(
         lastReason = 'duplicate_today';
         continue;
       }
-      const curStageEarned = stageDayEarned.get(stageDayKey) || 0;
-      if (curStageEarned >= cap) {
-        lastDelta = 0;
-        lastReason = 'daily_cap';
-        continue;
-      }
       earnedItemDay.add(dedupKey);
-      stageDayEarned.set(stageDayKey, curStageEarned + 1);
+      stageDay.earned += 1;
+      stageDay.remaining += 1;
+      stageDays.set(stageDayKey, stageDay);
       totalStars += 1;
       bucket.stars += 1;
       if (day === today) {
@@ -376,21 +378,14 @@ export function buildLearnerProgression(
         continue;
       }
       wrongItemDayCount.set(dedupKey, prevWrong + 1);
-      if (totalStars <= 0) {
+      if (stageDay.remaining === 0) {
         lastDelta = 0;
         lastReason = 'wrong_at_zero';
         continue;
       }
+      stageDay.remaining -= 1;
+      bucket.stars -= 1;
       totalStars -= 1;
-      if (bucket.stars > 0) {
-        bucket.stars -= 1;
-      } else {
-        let donor: StageBreakdownItem | null = null;
-        for (const cand of stageMap.values()) {
-          if (cand.stars > 0 && (!donor || cand.stars > donor.stars)) donor = cand;
-        }
-        if (donor) donor.stars -= 1;
-      }
       if (day === today) {
         todayDeducted += 1;
       }
@@ -421,7 +416,7 @@ export function buildLearnerProgression(
     today_deducted: todayDeducted,
     today_net_stars: todayEarned - todayDeducted,
     daily_cap: STAGE_DAILY_STAR_CAP[activeStageId] ?? 30,
-    today_stage_earned: stageDayEarned.get(`${today}|${activeStageId}`) || 0,
+    today_stage_earned: stageDays.get(`${today}|${activeStageId}`)?.earned ?? 0,
     last_star_delta: lastDelta,
     last_star_reason: lastReason,
     total_attempts: attempts.length,

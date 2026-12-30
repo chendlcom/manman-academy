@@ -1,5 +1,6 @@
 import type { DbAdapter } from '../db/types';
-import { getAgeStage } from '../lib/content';
+import { getAgeStage, recommendAgeStage } from '../lib/content';
+import { computeEffectiveTotalStars } from '../lib/progression';
 import { constantTimeEqualStr, hashToken, randomHex } from '../lib/crypto';
 import { BadRequestError } from '../lib/errors';
 import { nowIso, recentDateStrs } from '../lib/time';
@@ -354,27 +355,24 @@ export async function listFamilyLearnersWithStats(db: DbAdapter, familyId: strin
   // Match the seven Shanghai calendar dates on the family dashboard.
   const cutoff7d = recentDateStrs(7)[0];
 
+  // Load the opened family once. Count practice and replay stars from the same rows.
   const attRows = await db.all<{
     learner_id: string;
-    attempts_count: number;
-    correct_count: number;
-    independent_count: number;
-    recent_7d_attempts: number;
-    active_days: number;
-    last_attempt_at: string | null;
+    id: number;
+    module: string;
+    item_key: string;
+    is_correct: number;
+    independence: string;
+    created_at: string;
   }>(
-    `SELECT learner_id,
-            COUNT(*) AS attempts_count,
-            SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS correct_count,
-            SUM(CASE WHEN independence = 'independent' THEN 1 ELSE 0 END) AS independent_count,
-            SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS recent_7d_attempts,
-            COUNT(DISTINCT substr(created_at, 1, 10)) AS active_days,
-            MAX(created_at) AS last_attempt_at
-     FROM attempts
-     WHERE learner_id IN (${ph})
-     GROUP BY learner_id`,
-    [cutoff7d, ...lids],
+    `SELECT learner_id, id, module, item_key, is_correct, independence, created_at
+     FROM attempts WHERE learner_id IN (${ph}) ORDER BY learner_id, created_at, id`,
+    lids,
   );
+  const attemptsByLearner = new Map(lids.map(id => [id, [] as typeof attRows]));
+  for (const row of attRows) attemptsByLearner.get(row.learner_id)?.push(row);
+  const islands = await getCmsIslands(db, true);
+  const stages = await listCmsStages(db, false);
 
   const evtRows = await db.all<{
     learner_id: string;
@@ -390,24 +388,34 @@ export async function listFamilyLearnersWithStats(db: DbAdapter, familyId: strin
     lids,
   );
 
-  const attMap = new Map(attRows.map((r) => [String(r.learner_id), r]));
   const evtMap = new Map(evtRows.map((r) => [String(r.learner_id), r]));
 
   return learners.map((lr) => {
     const lid = String(lr.id);
-    const att = attMap.get(lid);
+    const attempts = attemptsByLearner.get(lid) || [];
     const evt = evtMap.get(lid);
-    const attemptsCount = Number(att?.attempts_count ?? 0);
-    const correctCount = Number(att?.correct_count ?? 0);
-    const independentCount = Number(att?.independent_count ?? 0);
-    const lastAtt = String(att?.last_attempt_at || '');
+    const attemptsCount = attempts.length;
+    let correctCount = 0, independentCount = 0, recentCount = 0;
+    const activeDays = new Set<string>();
+    for (const row of attempts) {
+      if (row.is_correct === 1) correctCount++;
+      if (row.independence === 'independent') independentCount++;
+      if (row.created_at >= cutoff7d) recentCount++;
+      activeDays.add(row.created_at.slice(0, 10));
+    }
+    const ageStage = String(lr.age_stage || '').trim() ||
+      recommendAgeStage(String(lr.birth_ym || ''), String(lr.experience_mode || 'islands'), String(lr.grade || ''));
+    const progress = lr.role === 'guardian' ? null : computeEffectiveTotalStars(attempts, islands, stages, ageStage);
+    const lastAtt = attempts.at(-1)?.created_at || '';
     const lastEvt = String(evt?.last_event_at || '');
     const lastActive = lastAtt && lastEvt ? (lastAtt >= lastEvt ? lastAtt : lastEvt) : (lastAtt || lastEvt);
     return {
       id: lid,
       name: String(lr.name || ''),
       role: String(lr.role || 'child'),
-      age_stage: String(lr.age_stage || ''),
+      age_stage: ageStage,
+      level: progress?.level ?? null,
+      total_stars: progress?.total_stars ?? null,
       experience_mode: String(lr.experience_mode || 'islands'),
       birth_ym: String(lr.birth_ym || ''),
       grade: String(lr.grade || ''),
@@ -420,8 +428,8 @@ export async function listFamilyLearnersWithStats(db: DbAdapter, familyId: strin
       accuracy_rate: attemptsCount > 0 ? Math.round((correctCount / attemptsCount) * 100) : null,
       independent_count: independentCount,
       independence_rate: attemptsCount > 0 ? Math.round((independentCount / attemptsCount) * 100) : null,
-      recent_7d_attempts: Number(att?.recent_7d_attempts ?? 0),
-      active_days: Number(att?.active_days ?? 0),
+      recent_7d_attempts: recentCount,
+      active_days: activeDays.size,
       events_count: Number(evt?.events_count ?? 0),
       last_active_at: lastActive,
     };
