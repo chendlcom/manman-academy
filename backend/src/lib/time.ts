@@ -26,6 +26,27 @@ export function daysAgoIso(days: number): string {
   return nowIso(d);
 }
 
+export function recentDateStrs(days: number, endOffsetDays = 0): string[] {
+  const count = Math.max(1, Math.min(180, Math.floor(days || 1)));
+  const offset = Math.max(0, Math.floor(endOffsetDays || 0));
+  const nowMs = Date.now();
+  const out: string[] = [];
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(nowMs - (offset + i) * 86400 * 1000);
+    out.push(todayStr(d));
+  }
+  return out;
+}
+
+const WEEKDAY_ZH = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] as const;
+
+export function weekdayLabel(dateStr: string): string {
+  const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return WEEKDAY_ZH[dt.getUTCDay()] || '';
+}
+
 export function expiresInSecIso(ttlSec: number): string {
   return nowIso(new Date(Date.now() + ttlSec * 1000));
 }

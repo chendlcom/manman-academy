@@ -663,6 +663,21 @@ export function createApp(rt: AppRuntime) {
     });
   });
 
+  app.post('/api/family/guardian-mode', async (c) => {
+    const fam = await requireFamily(c);
+    const payload = await readJsonBody(c);
+    const enabled = Boolean(payload.enabled);
+    const res = await familySvc.setGuardianMode(rt.db, fam.id, enabled, {
+      actor: fam.guardian_name,
+      ip: auth.getClientIp(c.req.raw.headers),
+    });
+    return jsonWithCookies({
+      ok: true,
+      ...res,
+      learners: await familySvc.listLearnersFull(rt.db, { includeArchived: true, familyId: fam.id }),
+    });
+  });
+
   app.get('/api/family/islands', async (c) => {
     const fam = await requireFamily(c);
     return jsonWithCookies({ islands: await familySvc.getFamilyIslandPrefs(rt.db, fam.id) });
@@ -743,6 +758,36 @@ export function createApp(rt: AppRuntime) {
         limit: Number(c.req.query('limit') || '120') || 120,
       }),
     });
+  });
+
+  app.get('/api/family/learner-analytics', async (c) => {
+    const fam = await requireFamily(c);
+    let lid = (c.req.query('learner') || '').trim();
+    if (!lid) {
+      const ls = await learning.listLearners(rt.db, { includeArchived: false, familyId: fam.id });
+      const firstChild = ls.find((l) => String(l.role || 'child') !== 'guardian') ?? ls[0];
+      lid = firstChild ? String(firstChild.id) : '';
+    }
+    if (!lid) throw new BadRequestError('当前家庭暂无可用角色');
+    const days = Number(c.req.query('days') || '14') || 14;
+    return jsonWithCookies(await familySvc.getLearnerAnalytics(rt.db, {
+      familyId: fam.id,
+      learnerId: lid,
+      days,
+    }));
+  });
+
+  app.post('/api/family/notes', async (c) => {
+    const fam = await requireFamily(c);
+    const payload = await readJsonBody(c);
+    const note = await learning.recordNote(
+      rt.db,
+      String(payload.learner_id || '').trim(),
+      String(payload.note || ''),
+      String(payload.module || '').trim(),
+      fam.id,
+    );
+    return jsonWithCookies({ ok: true, note }, 201);
   });
 
   app.get('/api/family/ai-export', async (c) => {

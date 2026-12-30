@@ -421,7 +421,8 @@ const STAGE_META_MAP: Record<string, { mode: string; note: string; goal: number 
   sprout_1_3: { mode: 'toybox', note: 'S1 萌芽感官', goal: 10 },
   preschool_3_6: { mode: 'islands', note: 'S2 启蒙乐园', goal: 15 },
   primary_low_6_8: { mode: 'islands', note: 'S3 筑基冒险', goal: 15 },
-  primary_high_9_12: { mode: 'islands', note: 'S4 进阶探险', goal: 20 },
+  primary_high_9_12: { mode: 'islands', note: 'S4 进阶探险', goal: 25 },
+  teen_12_15: { mode: 'islands', note: 'S5 少年拓展', goal: 30 },
 };
 
 export async function registerFamily(

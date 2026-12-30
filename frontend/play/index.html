@@ -45,6 +45,11 @@
   </button>
 
   <div class="corner-tr">
+    <button class="corner-circle corner-fs-btn" id="enterFullscreenBtn" type="button" aria-label="放大全屏" title="放大全屏">
+      <svg class="fs-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+      </svg>
+    </button>
     <button class="corner-circle" id="mapModalBtn" type="button" aria-label="选游戏">
       <span>🗺️</span>
     </button>
@@ -83,7 +88,7 @@
           <button class="btn-primary" type="submit">解锁</button>
         </form>
         <div class="gate-alt">
-          <button class="hold-unlock-btn" id="learnerHoldUnlockBtn" type="button">或者长按这里 1.5 秒解锁</button>
+          <button class="hold-unlock-btn" id="learnerHoldUnlockBtn" type="button">或者连续快点这里 3 下解锁</button>
         </div>
         <div class="gate-error hidden" id="learnerGateError">答案不太对，再算一次哦</div>
       </div>
@@ -127,11 +132,8 @@
             <button class="seg-tab active" data-settings-tab="prefs" type="button">🎨 画风与伙伴</button>
             <button class="seg-tab" data-settings-tab="parent" type="button">🔒 家长小抄</button>
           </div>
-          <button class="modal-head-fs" id="fullscreenBtn" type="button" aria-label="全屏显示" title="全屏显示">
-            <svg class="fs-icon fs-enter" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
-            </svg>
-            <svg class="fs-icon fs-exit hidden" viewBox="0 0 24 24" aria-hidden="true">
+          <button class="modal-head-fs is-fs hidden" id="fullscreenBtn" type="button" aria-label="缩小恢复" title="缩小恢复（退出全屏）">
+            <svg class="fs-icon fs-exit" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
             </svg>
           </button>
@@ -158,7 +160,7 @@
             <button class="btn-primary" type="submit">解锁</button>
           </form>
           <div class="gate-alt">
-            <button class="hold-unlock-btn" id="holdUnlockBtn" type="button">或者长按这里 1.2 秒解锁</button>
+            <button class="hold-unlock-btn" id="holdUnlockBtn" type="button">或者连续快点这里 3 下解锁</button>
           </div>
           <div class="gate-error hidden" id="gateError">答案不太对，再算一次哦</div>
         </div>
@@ -184,17 +186,12 @@
             <h3>🔄 重置角色进度与得分（防误触两步确认）</h3>
             <div class="reset-list" id="parentResetList"></div>
           </div>
-          <div class="parent-block">
-            <a class="btn-print" id="printSheetLink" href="/api/edu/print-sheet" target="_blank" rel="noopener">
-              🖨️ 打开 A4 田字格打印纸（2 页）
-            </a>
-          </div>
           <div class="parent-block parent-links-block">
-            <h3>🛠️ 后台管理 · 留言与免费支持</h3>
+            <h3>🛠️ 后台管理 · 留言与关于</h3>
             <div class="parent-action-row">
               <a class="btn-admin-link" href="/family" target="_blank" rel="noopener">🏠 家庭管理后台</a>
               <button class="btn-soft-action" id="openFeedbackModalBtn" type="button">💬 留言反馈</button>
-              <button class="btn-soft-action" id="openDonateModalBtn" type="button">ℹ️ 关于与支持</button>
+              <button class="btn-soft-action" id="openDonateModalBtn" type="button">ℹ️ 关于慢慢学院</button>
             </div>
           </div>
         </div>
@@ -238,7 +235,7 @@
 
   <!-- 关于慢慢学院、发起人与免责声明弹窗 -->
   <div class="modal-scrim hidden" id="donateModalScrim">
-    <div class="modal-card modal-compact modal-scroll-inner" role="dialog" aria-label="关于慢慢学院">
+    <div class="modal-card modal-settings modal-scroll-inner" role="dialog" aria-label="关于慢慢学院">
       <div class="modal-head">
         <h2 id="donateHeadline">关于慢慢学院</h2>
         <button class="modal-close" data-close-modal="donateModalScrim" type="button">✕</button>

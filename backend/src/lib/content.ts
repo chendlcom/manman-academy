@@ -81,11 +81,12 @@ export function recommendAgeStage(birthYm = '', experienceMode = 'islands', grad
     if (months < 36) return 'sprout_1_3';
     if (months < 72) return 'preschool_3_6';
     if (months < 108) return 'primary_low_6_8';
-    return 'primary_high_9_12';
+    if (months < 144) return 'primary_high_9_12';
+    return 'teen_12_15';
   }
   const g = String(grade || '').trim();
   if (/四|五|六|[456]年级/.test(g)) return 'primary_high_9_12';
-  if (/初中|七|八|九|[789]年级/.test(g)) return 'teen_12_plus';
+  if (/初中|七|八|九|[789]年级/.test(g)) return 'teen_12_15';
   if (/一|二|三|[123]年级/.test(g)) return 'primary_low_6_8';
   if (/幼|小班|中班|大班|启蒙|学前/.test(g)) return 'preschool_3_6';
   if (experienceMode === 'toybox') return 'sprout_1_3';

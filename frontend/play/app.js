@@ -502,8 +502,6 @@ function applyAppearance() {
   }
   const siteTitle = state.data?.site_settings?.site_profile?.site_title;
   if (siteTitle) document.title = siteTitle;
-  const printLink = $('#printSheetLink');
-  if (printLink) printLink.href = `/api/edu/print-sheet?learner=${encodeURIComponent(eff.id || state.learnerId)}`;
 }
 
 function updateEnergyUI(today) {
@@ -776,7 +774,12 @@ function openWorldMap() {
   state.hanziRenderToken += 1;
   state.view = 'world';
   state.nodeId = '';
-  setMascot('idle', '选一座小岛开始探险吧！', 'world_welcome');
+  const wmIslands = state.data?.world_map?.islands || [];
+  if (wmIslands.length === 0) {
+    setMascot('idle', '这个阶段的专属小岛正在建设中哦！', '');
+  } else {
+    setMascot('idle', '选一座小岛开始探险吧！', 'world_welcome');
+  }
   renderWorldMap();
   resetIdleTimer();
 }
@@ -1097,6 +1100,22 @@ function renderIslandIcon(isl) {
 function renderWorldMap() {
   const wm = state.data?.world_map || { islands: [] };
   const rawIslands = wm.islands || [];
+  if (rawIslands.length === 0) {
+    const st = state.data?.active_stage || {};
+    const stageLabel = [st.code, st.name].filter(Boolean).join(' ') || '当前阶段';
+    const stageIcon = st.icon || '🚀';
+    $('#stage').innerHTML = `
+      <div class="empty-stage-wrap">
+        <div class="empty-stage-card">
+          <div class="empty-stage-icon" aria-hidden="true">${esc(stageIcon)}</div>
+          <h2>${esc(stageLabel)}专属内容筹备中</h2>
+          <p>慢慢学院坚持严格分阶段独立内容，不会把低龄启蒙题重复放进高阶段。</p>
+          <p class="empty-stage-tip">如需先从低阶段考察孩子或体验，请在右上角「⚙️ 设置 → 家长小抄 → 家庭管理后台」将阶段切为 S1–S3。</p>
+        </div>
+      </div>
+    `;
+    return;
+  }
   const islands = rawIslands.map((isl, idx) => {
     if (rawIslands.length === 5) return isl;
     const x = rawIslands.length === 1 ? 50 : (14 + (72 * idx) / (rawIslands.length - 1));
@@ -3685,6 +3704,7 @@ function openLearnerModal() {
     state.learnerUnlocked = false;
     $('#learnerGate').classList.remove('hidden');
     $('#learnerPickerGrid').classList.add('hidden');
+    if (typeof state._resetLearnerTap === 'function') state._resetLearnerTap();
     newLearnerGate();
   }
   $('#learnerModalScrim').classList.remove('hidden');
@@ -3896,6 +3916,10 @@ function switchSettingsTab(tab) {
   $('#panePrefs').classList.toggle('hidden', tab !== 'prefs');
   $('#paneParent').classList.toggle('hidden', tab !== 'parent');
   if (tab === 'prefs') {
+    state.parentUnlocked = false;
+    $('#parentGate').classList.remove('hidden');
+    $('#parentContent').classList.add('hidden');
+    if (typeof state._resetParentTap === 'function') state._resetParentTap();
     renderPrefsPane();
   } else if (state.parentUnlocked || isGuardianLearner()) {
     $('#parentGate').classList.add('hidden');
@@ -3904,12 +3928,26 @@ function switchSettingsTab(tab) {
   } else {
     $('#parentGate').classList.remove('hidden');
     $('#parentContent').classList.add('hidden');
+    if (typeof state._resetParentTap === 'function') state._resetParentTap();
     newParentGate();
   }
 }
 
+function closeSettingsModal() {
+  state.parentUnlocked = false;
+  $('#settingsModalScrim').classList.add('hidden');
+  $('#parentGate').classList.remove('hidden');
+  $('#parentContent').classList.add('hidden');
+  if (typeof state._resetParentTap === 'function') state._resetParentTap();
+}
+
 function openSettingsModal() {
+  state.parentUnlocked = false;
+  $('#parentGate').classList.remove('hidden');
+  $('#parentContent').classList.add('hidden');
+  if (typeof state._resetParentTap === 'function') state._resetParentTap();
   switchSettingsTab('prefs');
+  syncFullscreenBtn();
   $('#settingsModalScrim').classList.remove('hidden');
 }
 
@@ -3934,45 +3972,51 @@ function getFullscreenElement() {
 }
 
 function syncFullscreenBtn() {
-  const btn = $('#fullscreenBtn');
-  if (!btn) return;
-  if (isStandalonePwa()) {
-    btn.classList.add('hidden');
-    return;
-  }
-  btn.classList.remove('hidden');
+  const enterBtn = $('#enterFullscreenBtn');
+  const exitBtn = $('#fullscreenBtn');
   const active = Boolean(getFullscreenElement());
-  btn.classList.toggle('is-fs', active);
-  btn.setAttribute('aria-label', active ? '退出全屏' : '全屏显示');
-  btn.setAttribute('title', active ? '退出全屏' : '全屏显示');
-  const enterIcon = btn.querySelector('.fs-enter');
-  const exitIcon = btn.querySelector('.fs-exit');
-  if (enterIcon) enterIcon.classList.toggle('hidden', active);
-  if (exitIcon) exitIcon.classList.toggle('hidden', !active);
+  const standalone = !active && isStandalonePwa();
+
+  if (enterBtn) {
+    enterBtn.classList.toggle('hidden', standalone || active);
+  }
+  if (exitBtn) {
+    exitBtn.classList.toggle('hidden', standalone || !active);
+    exitBtn.classList.toggle('is-fs', active);
+    exitBtn.setAttribute('aria-label', '缩小恢复');
+    exitBtn.setAttribute('title', '缩小恢复（退出全屏）');
+  }
 }
 
 function openFullscreenGuide() {
   $('#fullscreenGuideScrim')?.classList.remove('hidden');
 }
 
-async function toggleFullscreen() {
+async function exitFullscreen() {
   unlockAudio();
-  const fsEl = getFullscreenElement();
-  if (fsEl) {
-    const exitFn = document.exitFullscreen
-      || document.webkitExitFullscreen
-      || document.mozCancelFullScreen
-      || document.msExitFullscreen;
-    if (exitFn) {
-      try {
-        await exitFn.call(document);
-      } catch (_) {}
-    }
+  if (!getFullscreenElement()) {
     syncFullscreenBtn();
-    setTimeout(resizeFxCanvas, 120);
     return;
   }
+  const exitFn = document.exitFullscreen
+    || document.webkitExitFullscreen
+    || document.mozCancelFullScreen
+    || document.msExitFullscreen;
+  if (exitFn) {
+    try {
+      await exitFn.call(document);
+    } catch (_) {}
+  }
+  syncFullscreenBtn();
+  setTimeout(resizeFxCanvas, 120);
+}
 
+async function enterFullscreen() {
+  unlockAudio();
+  if (getFullscreenElement()) {
+    syncFullscreenBtn();
+    return;
+  }
   const root = document.documentElement;
   const reqFn = root.requestFullscreen
     || root.webkitRequestFullscreen
@@ -3999,9 +4043,11 @@ function bindModals() {
   $('#learnerModalBtn').onclick = () => { unlockAudio(); openLearnerModal(); };
   const simBannerBtn = $('#simBanner');
   if (simBannerBtn) simBannerBtn.onclick = () => { unlockAudio(); openLearnerModal(); };
-  const fsBtn = $('#fullscreenBtn');
-  if (fsBtn) {
-    fsBtn.onclick = () => { toggleFullscreen(); };
+  const enterFsBtn = $('#enterFullscreenBtn');
+  const exitFsBtn = $('#fullscreenBtn');
+  if (enterFsBtn) enterFsBtn.onclick = () => { enterFullscreen(); };
+  if (exitFsBtn) exitFsBtn.onclick = () => { exitFullscreen(); };
+  if (enterFsBtn || exitFsBtn) {
     ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach((evt) => {
       document.addEventListener(evt, () => {
         syncFullscreenBtn();
@@ -4017,6 +4063,7 @@ function bindModals() {
     btn.onclick = () => {
       const id = btn.dataset.closeModal;
       if (id === 'learnerModalScrim') closeLearnerModal();
+      else if (id === 'settingsModalScrim') closeSettingsModal();
       else $(`#${id}`).classList.add('hidden');
     };
   });
@@ -4024,6 +4071,7 @@ function bindModals() {
     scrim.addEventListener('click', (e) => {
       if (e.target === scrim) {
         if (scrim.id === 'learnerModalScrim') closeLearnerModal();
+        else if (scrim.id === 'settingsModalScrim') closeSettingsModal();
         else scrim.classList.add('hidden');
       }
     });
@@ -4041,23 +4089,39 @@ function bindModals() {
       $('#learnerGateError').classList.remove('hidden');
     }
   };
-  const lHoldBtn = $('#learnerHoldUnlockBtn');
-  let lHoldTimer = null;
-  const startLHold = () => {
-    lHoldBtn.classList.add('holding');
-    lHoldTimer = setTimeout(() => {
-      lHoldBtn.classList.remove('holding');
-      state.learnerUnlocked = true;
-      $('#learnerGate').classList.add('hidden');
-      renderLearnerPicker();
-      $('#learnerPickerGrid').classList.remove('hidden');
-    }, 1500);
+function bindTripleTapUnlock(btn, baseLabel, onUnlock, windowMs = 1200) {
+  if (!btn) return () => {};
+  let tapCount = 0;
+  let resetTimer = null;
+  const reset = () => {
+    tapCount = 0;
+    clearTimeout(resetTimer);
+    resetTimer = null;
+    btn.classList.remove('holding');
+    btn.textContent = baseLabel;
   };
-  const cancelLHold = () => { lHoldBtn.classList.remove('holding'); clearTimeout(lHoldTimer); };
-  lHoldBtn.addEventListener('pointerdown', startLHold);
-  lHoldBtn.addEventListener('pointerup', cancelLHold);
-  lHoldBtn.addEventListener('pointerleave', cancelLHold);
-  lHoldBtn.addEventListener('pointercancel', cancelLHold);
+  btn.textContent = baseLabel;
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    tapCount += 1;
+    clearTimeout(resetTimer);
+    if (tapCount >= 3) {
+      reset();
+      onUnlock();
+      return;
+    }
+    resetTimer = setTimeout(reset, windowMs);
+  });
+  return reset;
+}
+
+  const lHoldBtn = $('#learnerHoldUnlockBtn');
+  state._resetLearnerTap = bindTripleTapUnlock(lHoldBtn, '或者连续快点这里 3 下解锁', () => {
+    state.learnerUnlocked = true;
+    $('#learnerGate').classList.add('hidden');
+    renderLearnerPicker();
+    $('#learnerPickerGrid').classList.remove('hidden');
+  });
 
   document.querySelectorAll('[data-settings-tab]').forEach((btn) => {
     btn.onclick = () => switchSettingsTab(btn.dataset.settingsTab);
@@ -4074,20 +4138,10 @@ function bindModals() {
   };
 
   const holdBtn = $('#holdUnlockBtn');
-  let holdTimer = null;
-  const startHold = () => {
-    holdBtn.classList.add('holding');
-    holdTimer = setTimeout(() => {
-      holdBtn.classList.remove('holding');
-      state.parentUnlocked = true;
-      switchSettingsTab('parent');
-    }, 1200);
-  };
-  const cancelHold = () => { holdBtn.classList.remove('holding'); clearTimeout(holdTimer); };
-  holdBtn.addEventListener('pointerdown', startHold);
-  holdBtn.addEventListener('pointerup', cancelHold);
-  holdBtn.addEventListener('pointerleave', cancelHold);
-  holdBtn.addEventListener('pointercancel', cancelHold);
+  state._resetParentTap = bindTripleTapUnlock(holdBtn, '或者连续快点这里 3 下解锁', () => {
+    state.parentUnlocked = true;
+    switchSettingsTab('parent');
+  });
 
   $('#parentNoteForm').onsubmit = async (e) => {
     e.preventDefault();
@@ -4246,38 +4300,51 @@ function openDonateModal() {
   const s = state.data?.site_settings || {};
   const sp = s.site_profile || {};
   const dn = s.donation || {};
+  const repoUrl = String(sp.repo_url || '').trim() || 'https://github.com/chendlcom/manman-academy';
   const donateUrl = String(dn.donate_url || '').trim();
   const qrData = String(dn.qr_image_data || '').trim();
   const showDonate = dn.enabled !== false && Boolean(donateUrl || qrData);
-  $('#donateHeadline').textContent = `关于慢慢学院`;
-  const qrHtml = qrData
-    ? `<div class="donate-qr"><img src="${esc(qrData)}" alt="${esc(dn.qr_label || '赞赏码')}"><small>${esc(dn.qr_label || '')}</small></div>`
-    : '';
-  const linkHtml = donateUrl
-    ? `<a class="btn-print" href="${esc(donateUrl)}" target="_blank" rel="noopener">前往支持链接 ↗</a>`
-    : '';
-  const repoUrl = String(sp.repo_url || '').trim() || 'https://github.com/chendlcom/manman-academy';
-  const repoHtml = `<a class="btn-soft-action" href="${esc(repoUrl)}" target="_blank" rel="noopener">慢慢学院开源仓库（GitHub）↗</a>`;
-  const donateBlockHtml = showDonate ? `
-    <p class="donate-desc" style="font-weight:700;margin-bottom:4px;">${esc(dn.headline || '自愿支持')}</p>
-    ${dn.description ? `<p class="donate-desc">${esc(dn.description)}</p>` : ''}
-    ${qrHtml}
-    ${linkHtml ? `<div class="parent-action-row">${linkHtml}</div>` : ''}
-    ${dn.thank_you_note ? `<p class="donate-thanks">${esc(dn.thank_you_note)}</p>` : ''}` : '';
+  $('#donateHeadline').textContent = '关于慢慢学院';
+  const qr = qrData ? `<img class="donate-qr-img" src="${esc(qrData)}" alt="赞赏二维码">` : '';
+  const link = donateUrl ? `<a class="about-btn-primary" href="${esc(donateUrl)}" target="_blank" rel="noopener">前往支持链接 ↗</a>` : '';
+  const repo = `<a class="about-btn-ghost" href="${esc(repoUrl)}" target="_blank" rel="noopener">慢慢学院开源仓库（GitHub）↗</a>`;
+  const donateSectionHtml = showDonate ? `
+    <div class="about-section donate-section">
+      <h3>${esc(dn.headline || '自愿支持')}</h3>
+      ${dn.description ? `<p class="donate-section-desc">${esc(dn.description)}</p>` : ''}
+      ${qr}
+      ${link ? `<div class="parent-action-row" style="margin-top:10px;">${link}</div>` : ''}
+      ${dn.thank_you_note ? `<p class="donate-section-note">${esc(dn.thank_you_note)}</p>` : ''}
+    </div>` : '';
   $('#donateBody').innerHTML = `
-    <div style="text-align:left;padding:12px 14px;border:1px solid #fde68a;border-radius:12px;background:#fffdf7;margin-bottom:12px;">
-      <strong style="display:block;font-size:14.5px;margin-bottom:4px;">发起人：德文陈（Devin Chen）</strong>
-      <p style="margin:0 0 8px;font-size:13px;line-height:1.65;color:#4b5563;">曾任阿里巴巴资深开发、华为技术专家；2025 年离开大厂投入创业、内容创作与 AI 研究，发起「汤姆店」，并结合家庭陪学实践持续打磨免费的「慢慢学院」。</p>
-      <div class="parent-action-row">
-        <a class="btn-soft-action" href="https://devinchen.cc/" target="_blank" rel="noopener" style="display:inline-flex;">访问德文陈主页（devinchen.cc）↗</a>
-        ${repoHtml}
+    <div class="about-section">
+      <h2>关于慢慢学院与发起人</h2>
+      <div class="creator-box">
+        <div class="creator-mark" aria-hidden="true">DC</div>
+        <div class="creator-body">
+          <strong>德文陈（Devin Chen）</strong>
+          <p class="creator-role">两个孩子的爸爸 · 创业者 · 内容创作者 · AI 研究者 · 慢慢学院发起人</p>
+          <p class="creator-bio">2007 年进入软件行业，先后在阿里巴巴（资深开发）、华为（技术专家）从事软件架构与工程效率实践。2025 年离开大厂投入真实创业、内容创作与 AI 研究，发起健康商品严选平台「汤姆店」，并结合家庭陪学实践持续打磨免费的「慢慢学院」。</p>
+          <div class="creator-origin">
+            <p><strong>为什么做慢慢学院：</strong>作为两个孩子的爸爸（大娃刚上小学一年级、小娃还在学龄前），这套系统最初源于老师反馈大娃分不清方位、找不到参照物，加上写字爱倒笔、前后鼻音和凑十法几个卡点。低龄孩子字认不全，买册子干刷往往两头烦躁，便和 AI 一起磨出了这套适合平板横屏、边玩边学的小工具。</p>
+            <p><strong>想做的事：</strong>「不着急，慢慢来，把世界真的弄懂。」这里不放红叉和错题排名，只把每天 15 分钟家庭陪学的阻力降下来，帮孩子在互动里真理解，守住独立思考和追问到底的钻研劲。系统永久免费并开源，也欢迎更多父母一起慢慢打磨共建。</p>
+          </div>
+          <div class="parent-action-row" style="margin-top:10px;">
+            <a class="about-btn-primary" href="https://devinchen.cc/" target="_blank" rel="noopener">访问德文陈主页（devinchen.cc）↗</a>
+            ${repo}
+          </div>
+        </div>
       </div>
     </div>
-    ${sp.open_source_note ? `<p class="donate-os">${esc(sp.open_source_note)}</p>` : ''}
-    ${donateBlockHtml}
-    <div style="text-align:left;margin-top:12px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;line-height:1.65;color:#475569;">
-      <strong style="display:block;color:#1f2937;margin-bottom:3px;">免责声明</strong>
-      本平台仅为家庭日常陪学辅助工具，不替代学校教育、专业评估或医疗诊断；请家长陪同并注意护眼时长。站内内容与 AI 建议仅供参考；受网络与云服务限制不承诺永不中断，重要记录建议定期导出留存。
+    ${donateSectionHtml}
+    <div class="about-section disclaimer-box">
+      <h3>免责声明</h3>
+      <ol>
+        <li><strong>辅助陪学定位：</strong>慢慢学院仅作为家庭日常启蒙与陪学辅助工具，不替代学校系统教学、专业教育评估、心理咨询或医疗诊断。</li>
+        <li><strong>家长监护与护眼提醒：</strong>未成年人请在家长知情与陪同下使用。请结合孩子实际年龄与用眼情况合理控制单次时长，并注意配合纸笔练习与户外活动。</li>
+        <li><strong>内容与 AI 建议参考边界：</strong>站内课程、语音素材、练习统计及 AI 辅导建议仅供家长参考，不构成任何学习效果或考试成绩承诺；如发现错漏，欢迎在「留言反馈」中告知修正。</li>
+        <li><strong>免费服务与数据留存说明：</strong>平台按家庭严格隔离存储数据，但受网络环境、浏览器及第三方云服务运行条件限制，不承诺服务永不中断。重要观察记录与分析内容建议家长定期导出留存。</li>
+      </ol>
     </div>
   `;
   $('#donateModalScrim').classList.remove('hidden');

@@ -614,7 +614,7 @@ export function filterIslandsForStage(
     const islCfg = (isl.config && typeof isl.config === 'object' ? isl.config : {}) as Record<string, unknown>;
     const hasIslStages = 'age_stages' in islCfg;
     const islStages = (hasIslStages ? islCfg.age_stages : isl.age_stages) as string[] | undefined;
-    if ((hasIslStages || (Array.isArray(islStages) && islStages.length > 0)) && !islStages?.includes(stage)) {
+    if (!Array.isArray(islStages) || !islStages.includes(stage)) {
       continue;
     }
     const rawNodes = (Array.isArray(isl.nodes) ? isl.nodes : []) as Array<Record<string, unknown>>;
@@ -623,7 +623,7 @@ export function filterIslandsForStage(
       const ndCfg = (nd.config && typeof nd.config === 'object' ? nd.config : {}) as Record<string, unknown>;
       const hasNdStages = 'age_stages' in ndCfg;
       const ndStages = (hasNdStages ? ndCfg.age_stages : nd.age_stages) as string[] | undefined;
-      if ((hasNdStages || (Array.isArray(ndStages) && ndStages.length > 0)) && !ndStages?.includes(stage)) {
+      if (!Array.isArray(ndStages) || !ndStages.includes(stage)) {
         continue;
       }
       keptNodes.push({ ...nd });

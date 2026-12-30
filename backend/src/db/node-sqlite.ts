@@ -47,6 +47,29 @@ export function openNodeSqlite(dbPath: string, migrationsDir?: string): NodeSqli
     }
   }
 
+  // Apply any incremental migrations (0003_*.sql and newer) idempotently via schema_meta
+  if (migrationsDir && fs.existsSync(migrationsDir)) {
+    const hasSchemaMeta = raw
+      .prepare("SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='schema_meta'")
+      .get();
+    if (hasSchemaMeta) {
+      const files = fs
+        .readdirSync(migrationsDir)
+        .filter((f) => /^\d{4}_.+\.sql$/.test(f) && Number(f.slice(0, 4)) > 2)
+        .sort();
+      for (const file of files) {
+        const metaKey = `migration:${file}`;
+        const applied = raw.prepare('SELECT 1 AS ok FROM schema_meta WHERE key = ?').get(metaKey);
+        if (!applied) {
+          raw.exec(fs.readFileSync(path.join(migrationsDir, file), 'utf-8'));
+          raw
+            .prepare('INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)')
+            .run(metaKey, new Date().toISOString());
+        }
+      }
+    }
+  }
+
   const db: DbAdapter = {
     driver: 'node-sqlite',
     async first<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T | null> {

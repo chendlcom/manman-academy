@@ -2,7 +2,7 @@ import type { DbAdapter } from '../db/types';
 import { getAgeStage, recommendAgeStage, type IslandDef } from '../lib/content';
 import { hashPassword, hashPin, hashToken, randomHex, verifyPassword } from '../lib/crypto';
 import { BadRequestError, ConflictError, ForbiddenError } from '../lib/errors';
-import { daysAgoIso, nowIso, todayStr } from '../lib/time';
+import { daysAgoIso, nowIso, recentDateStrs, todayStr, weekdayLabel } from '../lib/time';
 import {
   DEFAULT_FAMILY_ID,
   formatFamily,
@@ -162,11 +162,32 @@ export async function listLearnersFull(
   if (clauses.length > 0) sql += ` WHERE ${clauses.join(' AND ')}`;
   sql += ' ORDER BY COALESCE(sort_order, 10) ASC, is_primary DESC, id ASC';
   const rows = await db.all<Record<string, unknown>>(sql, params);
+  const sevenDayStart = recentDateStrs(7, 0)[0];
   const out: Array<Record<string, unknown>> = [];
   for (const r of rows) {
     const lid = String(r.id);
-    const att = await db.first<{ cnt: number }>('SELECT COUNT(*) AS cnt FROM attempts WHERE learner_id = ?', [lid]);
-    const evt = await db.first<{ cnt: number }>('SELECT COUNT(*) AS cnt FROM activity_events WHERE learner_id = ?', [lid]);
+    const att = await db.first<{ cnt: number; last_at: string | null }>(
+      'SELECT COUNT(*) AS cnt, MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?',
+      [lid],
+    );
+    const evt = await db.first<{ cnt: number; last_at: string | null }>(
+      'SELECT COUNT(*) AS cnt, MAX(created_at) AS last_at FROM activity_events WHERE learner_id = ?',
+      [lid],
+    );
+    const recentRows = await db.all<Record<string, unknown>>(
+      'SELECT independence, response_ms, module, created_at FROM attempts WHERE learner_id = ? AND substr(created_at,1,10) >= ?',
+      [lid, sevenDayStart],
+    );
+    const recentDates = new Set<string>();
+    let recentInd = 0;
+    for (const rr of recentRows) {
+      const d = String(rr.created_at || '').slice(0, 10);
+      if (d) recentDates.add(d);
+      if (String(rr.independence || '') === 'independent') recentInd += 1;
+    }
+    const lastAtt = String(att?.last_at || '');
+    const lastEvt = String(evt?.last_at || '');
+    const lastActiveAt = lastAtt >= lastEvt ? lastAtt : lastEvt;
     const role = String(r.role || 'child');
     const expMode = String(r.experience_mode || 'islands');
     const ageStage = String(r.age_stage || '').trim() || recommendAgeStage(String(r.birth_ym || ''), expMode, String(r.grade || ''));
@@ -180,6 +201,13 @@ export async function listLearnersFull(
       avatar_text: String(r.avatar_text || String(r.name || '').slice(0, 1)).slice(0, 2),
       attempts_count: Number(att?.cnt ?? 0),
       events_count: Number(evt?.cnt ?? 0),
+      recent_7d_attempts: recentRows.length,
+      recent_7d_minutes: estimateMinutes(recentRows),
+      recent_7d_active_days: recentDates.size,
+      recent_7d_independence_rate: recentRows.length > 0
+        ? Math.round((recentInd / recentRows.length) * 1000) / 10
+        : null,
+      last_active_at: lastActiveAt,
     });
   }
   return out;
@@ -550,6 +578,478 @@ export async function getEffectiveThemesForLearner(
     return lrMap.has(iid) ? lrMap.get(iid)! : (famMap.has(iid) ? famMap.get(iid)! : true);
   });
   return filterIslandsForStage(enabledIslands, ageStage) as unknown as IslandDef[];
+}
+
+export async function getLearnerAnalytics(
+  db: DbAdapter,
+  opts: { familyId: string; learnerId: string; days?: number },
+) {
+  const cleanDays = Math.max(1, Math.min(90, Math.floor(opts.days ?? 14)));
+  const learner = await ensureLearner(db, opts.learnerId, opts.familyId);
+  const learnerId = String(learner.id);
+  const curDates = recentDateStrs(cleanDays, 0);
+  const prevDates = recentDateStrs(cleanDays, cleanDays);
+  const curStart = curDates[0];
+  const curEnd = curDates[curDates.length - 1];
+  const prevStart = prevDates[0];
+  const prevEnd = prevDates[prevDates.length - 1];
+  const today = todayStr();
+  const yesterday = recentDateStrs(2, 0)[0];
+  const goalMin = Number(learner.daily_goal_min || 15) || 15;
+
+  const allWindowAttempts = await db.all<Record<string, unknown>>(
+    'SELECT * FROM attempts WHERE learner_id = ? AND substr(created_at,1,10) >= ? ORDER BY created_at DESC LIMIT 4000',
+    [learnerId, prevStart],
+  );
+  const curAttempts: Array<Record<string, unknown>> = [];
+  const prevAttempts: Array<Record<string, unknown>> = [];
+  for (const r of allWindowAttempts) {
+    const day = String(r.created_at || '').slice(0, 10);
+    if (day >= curStart && day <= curEnd) curAttempts.push(r);
+    else if (day >= prevStart && day <= prevEnd) prevAttempts.push(r);
+  }
+
+  const evtRows = await db.all<Record<string, unknown>>(
+    'SELECT * FROM activity_events WHERE learner_id = ? AND substr(created_at,1,10) >= ? ORDER BY id DESC LIMIT 300',
+    [learnerId, curStart],
+  );
+  const intRows = await db.all<Record<string, unknown>>(
+    'SELECT theme, source, COUNT(*) AS cnt FROM interest_events WHERE learner_id = ? AND substr(created_at,1,10) >= ? GROUP BY theme, source ORDER BY cnt DESC',
+    [learnerId, curStart],
+  );
+  const noteRows = await db.all<Record<string, unknown>>(
+    'SELECT id, module, note, created_at FROM parent_notes WHERE learner_id = ? ORDER BY created_at DESC LIMIT 20',
+    [learnerId],
+  );
+  const lastAttRow = await db.first<{ last_at: string | null }>(
+    'SELECT MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?',
+    [learnerId],
+  );
+  const lastEvtRow = await db.first<{ last_at: string | null }>(
+    'SELECT MAX(created_at) AS last_at FROM activity_events WHERE learner_id = ?',
+    [learnerId],
+  );
+  const lastAtt = String(lastAttRow?.last_at || '');
+  const lastEvt = String(lastEvtRow?.last_at || '');
+  const lastActiveAt = lastAtt >= lastEvt ? lastAtt : lastEvt;
+
+  // Compute streak across recent 60 days
+  const streakWindow = recentDateStrs(60, 0);
+  const streakRows = await db.all<{ d: string }>(
+    'SELECT DISTINCT substr(created_at,1,10) AS d FROM attempts WHERE learner_id = ? AND substr(created_at,1,10) >= ? ORDER BY d DESC',
+    [learnerId, streakWindow[0]],
+  );
+  const streakSet = new Set(streakRows.map((r) => String(r.d || '')));
+  let streakDays = 0;
+  if (streakSet.has(today) || streakSet.has(yesterday)) {
+    const startOffset = streakSet.has(today) ? 0 : 1;
+    for (let i = 0; i < 60; i++) {
+      const checkDate = recentDateStrs(1, startOffset + i)[0];
+      if (streakSet.has(checkDate)) streakDays += 1;
+      else break;
+    }
+  }
+
+  const round1 = (v: number) => Math.round(v * 10) / 10;
+  const pct = (num: number, den: number): number | null => (den > 0 ? round1((num / den) * 100) : null);
+
+  // Aggregate current period
+  const indCounts = { independent: 0, hinted: 0, guided: 0 };
+  let curCorrect = 0;
+  let challengeCount = 0;
+  const todayRows: Array<Record<string, unknown>> = [];
+  const dailyBuckets = new Map<string, Array<Record<string, unknown>>>();
+  for (const d of curDates) dailyBuckets.set(d, []);
+
+  interface ModAgg {
+    module: string;
+    label: string;
+    attempts: number;
+    correct: number;
+    mistakes: number;
+    independent: number;
+    hinted: number;
+    guided: number;
+    rows: Array<Record<string, unknown>>;
+  }
+  const modMap = new Map<string, ModAgg>();
+  const weakMap = new Map<string, {
+    module: string;
+    module_label: string;
+    item_key: string;
+    item_label: string;
+    attempts: number;
+    mistakes: number;
+    non_independent: number;
+    last_at: string;
+  }>();
+
+  for (const r of curAttempts) {
+    const createdAt = String(r.created_at || '');
+    const day = createdAt.slice(0, 10);
+    if (dailyBuckets.has(day)) dailyBuckets.get(day)!.push(r);
+    if (day === today) todayRows.push(r);
+    if (Boolean(r.is_correct)) curCorrect += 1;
+    if (Boolean(r.is_challenge)) challengeCount += 1;
+
+    const indRaw = String(r.independence || 'independent');
+    const ind: keyof typeof indCounts = indRaw === 'hinted' || indRaw === 'guided' ? indRaw : 'independent';
+    indCounts[ind] += 1;
+
+    const mod = String(r.module || '');
+    let mAgg = modMap.get(mod);
+    if (!mAgg) {
+      mAgg = {
+        module: mod,
+        label: MODULE_LABELS[mod] ?? mod,
+        attempts: 0,
+        correct: 0,
+        mistakes: 0,
+        independent: 0,
+        hinted: 0,
+        guided: 0,
+        rows: [],
+      };
+      modMap.set(mod, mAgg);
+    }
+    mAgg.attempts += 1;
+    if (Boolean(r.is_correct)) mAgg.correct += 1;
+    mAgg.mistakes += Number(r.mistakes_count || 0);
+    mAgg[ind] += 1;
+    mAgg.rows.push(r);
+
+    const mistakes = Number(r.mistakes_count || 0);
+    if (!r.is_correct || ind !== 'independent' || mistakes > 0) {
+      const itemKey = String(r.item_key || '');
+      const wk = `${mod}:${itemKey}`;
+      let w = weakMap.get(wk);
+      if (!w) {
+        w = {
+          module: mod,
+          module_label: MODULE_LABELS[mod] ?? mod,
+          item_key: itemKey,
+          item_label: String(r.item_label || itemKey),
+          attempts: 0,
+          mistakes: 0,
+          non_independent: 0,
+          last_at: createdAt,
+        };
+        weakMap.set(wk, w);
+      }
+      w.attempts += 1;
+      w.mistakes += mistakes;
+      if (ind !== 'independent') w.non_independent += 1;
+      if (createdAt > w.last_at) w.last_at = createdAt;
+    }
+  }
+
+  // Aggregate previous period for comparison
+  let prevCorrect = 0;
+  let prevInd = 0;
+  const prevActiveSet = new Set<string>();
+  const prevModStats = new Map<string, { attempts: number; ind: number }>();
+  for (const r of prevAttempts) {
+    const day = String(r.created_at || '').slice(0, 10);
+    if (day) prevActiveSet.add(day);
+    if (Boolean(r.is_correct)) prevCorrect += 1;
+    const isInd = String(r.independence || 'independent') === 'independent';
+    if (isInd) prevInd += 1;
+    const mod = String(r.module || '');
+    const pm = prevModStats.get(mod) ?? { attempts: 0, ind: 0 };
+    pm.attempts += 1;
+    if (isInd) pm.ind += 1;
+    prevModStats.set(mod, pm);
+  }
+
+  const totalAtt = curAttempts.length;
+  const curMin = estimateMinutes(curAttempts);
+  const prevAtt = prevAttempts.length;
+  const prevMin = estimateMinutes(prevAttempts);
+  const curIndRate = pct(indCounts.independent, totalAtt);
+  const prevIndRate = pct(prevInd, prevAtt);
+  const curAccRate = pct(curCorrect, totalAtt);
+  const prevAccRate = pct(prevCorrect, prevAtt);
+
+  let activeDays = 0;
+  let goalMetDays = 0;
+  const dailyTrend = curDates.map((date) => {
+    const rows = dailyBuckets.get(date) || [];
+    const mins = estimateMinutes(rows);
+    if (rows.length > 0) activeDays += 1;
+    if (mins >= goalMin) goalMetDays += 1;
+    let dInd = 0;
+    let dHint = 0;
+    let dGuide = 0;
+    let dCor = 0;
+    const dModMap = new Map<string, number>();
+    for (const rr of rows) {
+      if (Boolean(rr.is_correct)) dCor += 1;
+      const ir = String(rr.independence || 'independent');
+      if (ir === 'hinted') dHint += 1;
+      else if (ir === 'guided') dGuide += 1;
+      else dInd += 1;
+      const mod = String(rr.module || '');
+      dModMap.set(mod, (dModMap.get(mod) ?? 0) + 1);
+    }
+    return {
+      date,
+      label: date.slice(5),
+      weekday: weekdayLabel(date),
+      attempts: rows.length,
+      correct: dCor,
+      minutes: mins,
+      independent: dInd,
+      hinted: dHint,
+      guided: dGuide,
+      independence_rate: pct(dInd, rows.length),
+      accuracy_rate: pct(dCor, rows.length),
+      modules: [...dModMap.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([module, count]) => ({ module, label: MODULE_LABELS[module] ?? module, count })),
+    };
+  });
+
+  const modules = [...modMap.values()]
+    .map((m) => {
+      const rate = pct(m.independent, m.attempts);
+      const pm = prevModStats.get(m.module);
+      const pmRate = pm ? pct(pm.ind, pm.attempts) : null;
+      return {
+        module: m.module,
+        label: m.label,
+        attempts: m.attempts,
+        correct: m.correct,
+        accuracy_rate: pct(m.correct, m.attempts),
+        independent: m.independent,
+        hinted: m.hinted,
+        guided: m.guided,
+        independence_rate: rate,
+        minutes: estimateMinutes(m.rows),
+        mistakes: m.mistakes,
+        trend_delta: rate !== null && pmRate !== null ? round1(rate - pmRate) : null,
+      };
+    })
+    .sort((a, b) => b.attempts - a.attempts);
+
+  const weakItems = [...weakMap.values()]
+    .sort((a, b) => b.mistakes - a.mistakes || b.non_independent - a.non_independent || b.attempts - a.attempts)
+    .slice(0, 10);
+
+  const eyeRestCompleted = evtRows.filter((e) => String(e.event_type || '') === 'eye_rest_complete').length;
+
+  // Build gentle data-driven insights
+  const insights: Array<{ type: 'positive' | 'trend' | 'focus' | 'rhythm'; title: string; text: string }> = [];
+  if (totalAtt === 0) {
+    insights.push({
+      type: 'rhythm',
+      title: '等待开启新旅程',
+      text: `近 ${cleanDays} 天还没有练习记录。陪孩子在学习主页玩 1 小关，这里就会自动长出成长曲线与独立度统计。`,
+    });
+  } else {
+    insights.push({
+      type: 'rhythm',
+      title: '陪学节奏',
+      text: `近 ${cleanDays} 天共活跃 ${activeDays} 天（累计约 ${curMin} 分钟，达标 ${goalMetDays} 天）${streakDays >= 2 ? `，已连续陪学 ${streakDays} 天` : ''}。`,
+    });
+
+    if (curIndRate !== null && prevIndRate !== null) {
+      const delta = round1(curIndRate - prevIndRate);
+      if (delta >= 2) {
+        insights.push({
+          type: 'trend',
+          title: '独立性稳步上升',
+          text: `独立完成率从上一周期的 ${prevIndRate}% 升到 ${curIndRate}%（+${delta} 个百分点），孩子越来越敢自己试了。`,
+        });
+      } else if (delta <= -2) {
+        insights.push({
+          type: 'trend',
+          title: '挑战变难时的正常波动',
+          text: `独立完成率较上一周期变化 ${delta} 个百分点（当前 ${curIndRate}%），可能接触了新内容，陪学时多留一点等待思考的时间即可。`,
+        });
+      } else {
+        insights.push({
+          type: 'trend',
+          title: '独立性表现平稳',
+          text: `近两个周期独立完成率稳定在 ${curIndRate}% 左右（上一周期 ${prevIndRate}%），节奏稳健。`,
+        });
+      }
+    } else if (prevAtt === 0 && activeDays >= 2) {
+      const activeDaysList = dailyTrend.filter((d) => d.attempts > 0);
+      if (activeDaysList.length >= 2) {
+        const mid = Math.floor(activeDaysList.length / 2);
+        const h1 = activeDaysList.slice(0, mid);
+        const h2 = activeDaysList.slice(mid);
+        const h1Rate = pct(h1.reduce((s, d) => s + d.independent, 0), h1.reduce((s, d) => s + d.attempts, 0));
+        const h2Rate = pct(h2.reduce((s, d) => s + d.independent, 0), h2.reduce((s, d) => s + d.attempts, 0));
+        if (h1Rate !== null && h2Rate !== null) {
+          const diff = round1(h2Rate - h1Rate);
+          insights.push({
+            type: 'trend',
+            title: diff >= 2 ? '本周期后半段更熟练' : '本周期起步记录',
+            text: `本周期前半段独立率 ${h1Rate}%，后半段 ${h2Rate}%（${diff >= 0 ? '+' : ''}${diff} 个百分点）；满两个周期后将自动展示跨周期对比。`,
+          });
+        }
+      }
+    }
+
+    const bestMod = [...modules]
+      .filter((m) => m.attempts >= 2 && m.independence_rate !== null)
+      .sort((a, b) => Number(b.independence_rate) - Number(a.independence_rate) || b.attempts - a.attempts)[0];
+    if (bestMod) {
+      insights.push({
+        type: 'positive',
+        title: '最顺手的探索模块',
+        text: `「${bestMod.label}」完成 ${bestMod.attempts} 次，独立完成率达 ${bestMod.independence_rate}%，可以顺着孩子的兴趣继续延伸。`,
+      });
+    }
+
+    if (weakItems.length > 0) {
+      const topWeak = weakItems.slice(0, 2).map((w) => `「${w.module_label} · ${w.item_label}」`).join('、');
+      insights.push({
+        type: 'focus',
+        title: '建议温柔巩固',
+        text: `近期在 ${topWeak} 停顿或提示较多，不急着纠错，每天挑 1 个换种玩法一起复看即可。`,
+      });
+    }
+  }
+
+  const labelMap = { ...THEME_LABELS, ...VISUAL_STYLE_LABELS, ...COMPANION_LABELS };
+  const interests = intRows.map((r) => {
+    const theme = String(r.theme || '');
+    return {
+      theme,
+      source: String(r.source || ''),
+      count: Number(r.cnt || 0),
+      label: labelMap[theme] ?? theme,
+    };
+  });
+
+  const parentNotes = noteRows.map((n) => {
+    const mod = String(n.module || '');
+    return {
+      id: Number(n.id),
+      module: mod,
+      module_label: mod ? (MODULE_LABELS[mod] ?? mod) : '通用观察',
+      note: String(n.note || ''),
+      created_at: String(n.created_at || ''),
+    };
+  });
+
+  const recentAttempts = curAttempts.slice(0, 60).map((r) => {
+    const mod = String(r.module || '');
+    return {
+      id: Number(r.id),
+      module: mod,
+      module_label: MODULE_LABELS[mod] ?? mod,
+      item_key: String(r.item_key || ''),
+      item_label: String(r.item_label || r.item_key || ''),
+      is_correct: Boolean(r.is_correct),
+      independence: String(r.independence || 'independent'),
+      mistakes_count: Number(r.mistakes_count || 0),
+      is_challenge: Boolean(r.is_challenge),
+      response_ms: Number(r.response_ms || 0),
+      created_at: String(r.created_at || ''),
+    };
+  });
+
+  // Siblings overview in the same family for the same period (exclude guardian test profile)
+  const sibRows = await db.all<Record<string, unknown>>(
+    "SELECT id, name, role, age_stage, experience_mode, birth_ym, grade FROM learners WHERE COALESCE(family_id, 'default_family') = ? AND COALESCE(archived, 0) = 0 AND COALESCE(role, 'child') != 'guardian' AND id != 'guardian' ORDER BY COALESCE(sort_order, 10) ASC, is_primary DESC, id ASC",
+    [opts.familyId],
+  );
+  const siblingsOverview: Array<Record<string, unknown>> = [];
+  for (const sr of sibRows) {
+    const sid = String(sr.id);
+    const sAttRows = sid === learnerId
+      ? curAttempts
+      : await db.all<Record<string, unknown>>(
+          'SELECT independence, response_ms, module, created_at FROM attempts WHERE learner_id = ? AND substr(created_at,1,10) >= ? AND substr(created_at,1,10) <= ?',
+          [sid, curStart, curEnd],
+        );
+    const sDates = new Set<string>();
+    let sInd = 0;
+    for (const rr of sAttRows) {
+      const d = String(rr.created_at || '').slice(0, 10);
+      if (d) sDates.add(d);
+      if (String(rr.independence || 'independent') === 'independent') sInd += 1;
+    }
+    const sLast = sid === learnerId
+      ? lastActiveAt
+      : String((await db.first<{ last_at: string | null }>('SELECT MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?', [sid]))?.last_at || '');
+    const sExp = String(sr.experience_mode || 'islands');
+    siblingsOverview.push({
+      id: sid,
+      name: String(sr.name || sid),
+      role: String(sr.role || 'child'),
+      age_stage: String(sr.age_stage || '').trim() || recommendAgeStage(String(sr.birth_ym || ''), sExp, String(sr.grade || '')),
+      attempts: sAttRows.length,
+      minutes: estimateMinutes(sAttRows),
+      active_days: sDates.size,
+      independence_rate: pct(sInd, sAttRows.length),
+      last_active_at: sLast,
+    });
+  }
+
+  const stageId = String(learner.age_stage || '').trim()
+    || recommendAgeStage(String(learner.birth_ym || ''), String(learner.experience_mode || 'islands'), String(learner.grade || ''));
+
+  return {
+    learner: {
+      id: learnerId,
+      name: String(learner.name || ''),
+      role: String(learner.role || 'child'),
+      age_stage: stageId,
+      grade: String(learner.grade || learner.stage_note || ''),
+      birth_ym: String(learner.birth_ym || ''),
+      daily_goal_min: goalMin,
+      eye_rest_work_min: Number(learner.eye_rest_work_min || 0),
+      visual_style: String(learner.visual_style || 'storybook'),
+      companion: String(learner.companion || 'truck'),
+      interests: String(learner.interests || ''),
+      focus_notes: String(learner.focus_notes || ''),
+    },
+    period_days: cleanDays,
+    date_range: { start: curStart, end: curEnd },
+    summary: {
+      total_attempts: totalAtt,
+      correct_count: curCorrect,
+      accuracy_rate: curAccRate,
+      estimated_minutes: curMin,
+      today_minutes: estimateMinutes(todayRows),
+      today_attempts: todayRows.length,
+      today_goal_minutes: goalMin,
+      active_days: activeDays,
+      goal_met_days: goalMetDays,
+      streak_days: streakDays,
+      independence_rate: curIndRate,
+      independence_counts: indCounts,
+      challenge_count: challengeCount,
+      total_events: evtRows.length,
+      eye_rest_completed: eyeRestCompleted,
+      last_active_at: lastActiveAt,
+    },
+    comparison: {
+      prev_attempts: prevAtt,
+      prev_minutes: prevMin,
+      prev_active_days: prevActiveSet.size,
+      prev_independence_rate: prevIndRate,
+      prev_accuracy_rate: prevAccRate,
+      attempts_delta: totalAtt - prevAtt,
+      attempts_change_pct: prevAtt > 0 ? round1(((totalAtt - prevAtt) / prevAtt) * 100) : null,
+      minutes_delta: round1(curMin - prevMin),
+      active_days_delta: activeDays - prevActiveSet.size,
+      independence_rate_delta: curIndRate !== null && prevIndRate !== null ? round1(curIndRate - prevIndRate) : null,
+      accuracy_rate_delta: curAccRate !== null && prevAccRate !== null ? round1(curAccRate - prevAccRate) : null,
+    },
+    daily_trend: dailyTrend,
+    modules,
+    weak_items: weakItems,
+    insights,
+    interests,
+    parent_notes: parentNotes,
+    recent_attempts: recentAttempts,
+    siblings_overview: siblingsOverview,
+  };
 }
 
 // ==================== AI Analysis & Coaching ====================
@@ -1018,8 +1518,66 @@ export async function replyFeedbackThread(
   return list.find((t) => Number(t.id) === threadId) ?? null;
 }
 
+export async function setGuardianMode(
+  db: DbAdapter,
+  familyId: string,
+  enabled: boolean,
+  opts: { actor?: string; ip?: string } = {},
+) {
+  const stamp = nowIso();
+  const rows = await db.all<Record<string, unknown>>(
+    "SELECT * FROM learners WHERE COALESCE(family_id, 'default_family') = ? AND (role = 'guardian' OR id = 'guardian') ORDER BY id ASC",
+    [familyId],
+  );
+
+  if (enabled) {
+    if (rows.length > 0) {
+      const firstId = String(rows[0].id);
+      await db.run(
+        "UPDATE learners SET archived = 0, role = 'guardian', updated_at = ? WHERE id = ?",
+        [stamp, firstId],
+      );
+      for (const extra of rows.slice(1)) {
+        await db.run('UPDATE learners SET archived = 1, updated_at = ? WHERE id = ?', [stamp, String(extra.id)]);
+      }
+    } else {
+      let gid = `guard_${Date.now() % 1_000_000}_${randomHex(2)}`;
+      while (await db.first('SELECT 1 FROM learners WHERE id = ?', [gid])) {
+        gid = `guard_${Date.now() % 1_000_000}_${randomHex(2)}`;
+      }
+      await db.run(
+        `INSERT INTO learners (
+           id, family_id, name, is_primary, theme, stage_note, visual_style, companion,
+           role, experience_mode, age_stage, eye_rest_work_min,
+           birth_ym, grade, avatar_text, interests, focus_notes,
+           daily_goal_min, sort_order, archived, created_at, updated_at
+         ) VALUES (?, ?, '监护人', 0, 'dino', '', 'storybook', 'truck',
+                   'guardian', 'islands', 'primary_low_6_8', 0,
+                   '', '', '监', '', '',
+                   15, 99, 0, ?, ?)`,
+        [gid, familyId, stamp, stamp],
+      );
+    }
+  } else {
+    const childRow = await db.first<{ cnt: number }>(
+      "SELECT COUNT(*) AS cnt FROM learners WHERE COALESCE(family_id, 'default_family') = ? AND COALESCE(archived, 0) = 0 AND COALESCE(role, 'child') != 'guardian' AND id != 'guardian'",
+      [familyId],
+    );
+    if (Number(childRow?.cnt ?? 0) < 1) {
+      throw new BadRequestError('请先至少保留 1 个孩子档案，再关闭监护人模式');
+    }
+    for (const r of rows) {
+      await db.run('UPDATE learners SET archived = 1, updated_at = ? WHERE id = ?', [stamp, String(r.id)]);
+    }
+  }
+
+  await logOp(db, 'family.guardian_mode.update', 'family', familyId, { enabled }, opts.actor || 'guardian', 'family', familyId, opts.ip || '');
+  return { guardian_mode_enabled: enabled };
+}
+
 export async function getFamilyOverview(db: DbAdapter, familyId: string, lanUrls?: LanUrls) {
   const learners = await listLearnersFull(db, { includeArchived: true, familyId });
+  const guardianModeEnabled = learners.some((l) => !l.archived && (l.role === 'guardian' || l.id === 'guardian'));
   const lids = learners.map((l) => String(l.id));
   let totalAttempts = 0;
   if (lids.length > 0) {
@@ -1035,6 +1593,7 @@ export async function getFamilyOverview(db: DbAdapter, familyId: string, lanUrls
   return {
     family: await getFamily(db, familyId),
     learners,
+    guardian_mode_enabled: guardianModeEnabled,
     islands,
     public_settings: await getPublicSiteSettings(db),
     counts: {

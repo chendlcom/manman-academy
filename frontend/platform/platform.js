@@ -81,7 +81,7 @@ function fmtTime(raw) {
 
 function fmtStageBadges(stages) {
   const arr = Array.isArray(stages) ? stages : [];
-  if (!arr.length) return '全阶段';
+  if (!arr.length) return '未分配';
   const codeMap = Object.fromEntries(state.stages.map((s) => [s.id, s.code]));
   return arr.map((s) => codeMap[s] || s).join('/');
 }
@@ -355,7 +355,7 @@ async function loadCms() {
 function renderCmsView() {
   const bar = $('#cmsStageBar');
   if (bar) {
-    const countFor = (sid) => state.islands.filter((i) => !i.age_stages?.length || i.age_stages.includes(sid)).length;
+    const countFor = (sid) => state.islands.filter((i) => Array.isArray(i.age_stages) && i.age_stages.includes(sid)).length;
     bar.innerHTML = [
       `<button class="btn sm ${state.stageFilter === '' ? 'primary' : 'ghost'}" data-filter-stage="" type="button">全部阶段 (${state.islands.length})</button>`,
       ...state.stages.map((s) => `
@@ -380,12 +380,12 @@ function renderCmsView() {
   }
 
   const visibleIslands = filterStage
-    ? state.islands.filter((isl) => !isl.age_stages?.length || isl.age_stages.includes(filterStage))
+    ? state.islands.filter((isl) => Array.isArray(isl.age_stages) && isl.age_stages.includes(filterStage))
     : state.islands;
 
   $('#cmsIslandsList').innerHTML = visibleIslands.length ? visibleIslands.map((isl) => {
     const visNodes = filterStage
-      ? (isl.nodes || []).filter((nd) => !nd.age_stages?.length || nd.age_stages.includes(filterStage))
+      ? (isl.nodes || []).filter((nd) => Array.isArray(nd.age_stages) && nd.age_stages.includes(filterStage))
       : (isl.nodes || []);
     return `
     <div class="cms-island-card">

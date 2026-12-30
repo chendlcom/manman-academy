@@ -442,4 +442,270 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal(weaks.length, 1);
     assert.equal(weaks[0].module_label, '数学岛');
   });
+
+  it('provides per-learner analytics, period comparisons, notes, and recent 7d overview metrics with strict isolation', async () => {
+    // Register family A with 2 children
+    const regA = await req('POST', '/api/family/auth/register', {
+      name: '晨曦之家',
+      email: 'chenxi@example.com',
+      password: 'password123',
+      child_name: '乐乐',
+      age_stage: 'primary_low_6_8',
+    });
+    assert.equal(regA.status, 201);
+    const ckA = (regA.headers.get('set-cookie') || '').split(';')[0];
+
+    const bootA = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: ckA });
+    const kid1Id = String((bootA.json?.learner as Record<string, unknown>).id);
+
+    const kid2Res = await req(
+      'POST',
+      '/api/family/learners',
+      { name: '安安', role: 'child', age_stage: 'preschool_3_6' },
+      { Cookie: ckA },
+    );
+    const kid2Id = String((kid2Res.json?.learner as Record<string, unknown>).id);
+
+    // Register family B for isolation checks
+    const regB = await req('POST', '/api/family/auth/register', {
+      name: '星月之家',
+      email: 'xingyue@example.com',
+      password: 'password456',
+      child_name: '圆圆',
+      age_stage: 'primary_low_6_8',
+    });
+    assert.equal(regB.status, 201);
+    const ckB = (regB.headers.get('set-cookie') || '').split(';')[0];
+
+    // Seed attempts across today, 2 days ago, and 10 days ago (prev 7d window)
+    const shanghaiDayIso = (daysAgo: number, hh = '10:00:00') => {
+      const shifted = new Date(Date.now() + 8 * 3600 * 1000 - daysAgo * 86400 * 1000);
+      const y = shifted.getUTCFullYear();
+      const m = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(shifted.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}T${hh}+08:00`;
+    };
+
+    const insertAttempt = async (
+      learnerId: string,
+      module: string,
+      itemKey: string,
+      itemLabel: string,
+      isCorrect: number,
+      independence: string,
+      mistakes: number,
+      responseMs: number,
+      createdAt: string,
+    ) => {
+      await ctx.db.run(
+        `INSERT INTO attempts (learner_id, module, item_key, item_label, is_correct, independence, mistakes_count, is_challenge, response_ms, detail_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, '{}', ?)`,
+        [learnerId, module, itemKey, itemLabel, isCorrect, independence, mistakes, responseMs, createdAt],
+      );
+    };
+
+    // Current 7d for kid1: 4 attempts (3 independent, 1 guided with mistakes)
+    await insertAttempt(kid1Id, 'math', '8+5', '8+5', 1, 'independent', 0, 30000, shanghaiDayIso(0, '09:10:00'));
+    await insertAttempt(kid1Id, 'math', '9+4', '9+4', 1, 'independent', 0, 40000, shanghaiDayIso(0, '09:12:00'));
+    await insertAttempt(kid1Id, 'hanzi', '火', '火', 1, 'independent', 0, 50000, shanghaiDayIso(1, '19:00:00'));
+    await insertAttempt(kid1Id, 'hanzi', '方', '方', 0, 'guided', 2, 60000, shanghaiDayIso(2, '19:05:00'));
+    // Previous 7d for kid1: 2 attempts (1 independent, 1 hinted) => 50% independence rate
+    await insertAttempt(kid1Id, 'math', '7+6', '7+6', 1, 'independent', 0, 30000, shanghaiDayIso(9, '18:00:00'));
+    await insertAttempt(kid1Id, 'hanzi', '方', '方', 1, 'hinted', 1, 45000, shanghaiDayIso(10, '18:10:00'));
+    // Current 7d for kid2: 1 attempt
+    await insertAttempt(kid2Id, 'english', 'apple', 'apple', 1, 'independent', 0, 20000, shanghaiDayIso(0, '11:00:00'));
+
+    // Event for eye rest completion
+    await req(
+      'POST',
+      '/api/edu/event',
+      { learner_id: kid1Id, event_type: 'eye_rest_complete', payload: { break_sec: 300 } },
+      { Cookie: ckA },
+    );
+
+    // Parent note via new family endpoint
+    const noteRes = await req(
+      'POST',
+      '/api/family/notes',
+      { learner_id: kid1Id, module: 'hanzi', note: '写“方”字时提醒先点再横，孩子很快记住了。' },
+      { Cookie: ckA },
+    );
+    assert.equal(noteRes.status, 201);
+    assert.equal(noteRes.json?.ok, true);
+
+    // Family overview exposes new recent_7d_* fields while retaining legacy fields
+    const ov = await req('GET', '/api/family/overview', undefined, { Cookie: ckA });
+    assert.equal(ov.status, 200);
+    const learners = ov.json?.learners as Array<Record<string, unknown>>;
+    const k1Ov = learners.find((l) => l.id === kid1Id)!;
+    assert.equal(k1Ov.attempts_count, 6);
+    assert.equal(k1Ov.recent_7d_attempts, 4);
+    assert.equal(k1Ov.recent_7d_active_days, 3);
+    assert.equal(k1Ov.recent_7d_independence_rate, 75);
+    assert.ok(Number(k1Ov.recent_7d_minutes) > 0);
+    assert.ok(String(k1Ov.last_active_at || '').length > 0);
+
+    // Analytics endpoint (7d window)
+    const an = await req(
+      'GET',
+      `/api/family/learner-analytics?learner=${encodeURIComponent(kid1Id)}&days=7`,
+      undefined,
+      { Cookie: ckA },
+    );
+    assert.equal(an.status, 200);
+    const summary = an.json?.summary as Record<string, unknown>;
+    const comp = an.json?.comparison as Record<string, unknown>;
+    const trend = an.json?.daily_trend as Array<Record<string, unknown>>;
+    const mods = an.json?.modules as Array<Record<string, unknown>>;
+    const weaks = an.json?.weak_items as Array<Record<string, unknown>>;
+    const notes = an.json?.parent_notes as Array<Record<string, unknown>>;
+    const sibs = an.json?.siblings_overview as Array<Record<string, unknown>>;
+
+    assert.equal(summary.total_attempts, 4);
+    assert.equal(summary.today_attempts, 2);
+    assert.equal(summary.active_days, 3);
+    assert.equal(summary.streak_days, 3);
+    assert.equal(summary.independence_rate, 75);
+    assert.equal(summary.accuracy_rate, 75);
+    assert.equal(summary.eye_rest_completed, 1);
+
+    assert.equal(comp.prev_attempts, 2);
+    assert.equal(comp.attempts_delta, 2);
+    assert.equal(comp.attempts_change_pct, 100);
+    assert.equal(comp.prev_independence_rate, 50);
+    assert.equal(comp.independence_rate_delta, 25);
+
+    assert.equal(trend.length, 7);
+    assert.equal(trend[6].attempts, 2);
+    assert.equal(trend[5].attempts, 1);
+    assert.equal(trend[4].attempts, 1);
+    assert.equal(trend[0].attempts, 0);
+    assert.equal(trend[0].independence_rate, null);
+
+    assert.equal(mods.length, 2);
+    assert.equal(weaks.length, 1);
+    assert.equal(weaks[0].item_key, '方');
+    assert.equal(notes.length, 1);
+    assert.equal(notes[0].module_label, '语文 · 写字');
+    assert.equal(sibs.length, 2);
+
+    // Strict auth & cross-family isolation
+    assert.equal((await req('GET', `/api/family/learner-analytics?learner=${encodeURIComponent(kid1Id)}`)).status, 401);
+    assert.equal((await req('GET', `/api/family/learner-analytics?learner=${encodeURIComponent(kid1Id)}`, undefined, { Cookie: ckB })).status, 403);
+    assert.equal((await req('POST', '/api/family/notes', { learner_id: kid1Id, note: '越权测试' }, { Cookie: ckB })).status, 403);
+  });
+
+  it('toggles guardian mode cleanly and excludes guardian from siblings_overview', async () => {
+    const reg = await req('POST', '/api/family/auth/register', {
+      name: '清露之家',
+      email: 'qinglu@example.com',
+      password: 'password123',
+      child_name: '朵朵',
+      age_stage: 'primary_low_6_8',
+    });
+    assert.equal(reg.status, 201);
+    const ck = (reg.headers.get('set-cookie') || '').split(';')[0];
+
+    // Unauthenticated toggle rejected
+    assert.equal((await req('POST', '/api/family/guardian-mode', { enabled: true })).status, 401);
+
+    // Default off for newly registered family
+    const ov0 = await req('GET', '/api/family/overview', undefined, { Cookie: ck });
+    assert.equal(ov0.status, 200);
+    assert.equal(ov0.json?.guardian_mode_enabled, false);
+
+    // Enable guardian mode
+    const onRes = await req('POST', '/api/family/guardian-mode', { enabled: true }, { Cookie: ck });
+    assert.equal(onRes.status, 200);
+    assert.equal(onRes.json?.guardian_mode_enabled, true);
+
+    const ov1 = await req('GET', '/api/family/overview', undefined, { Cookie: ck });
+    assert.equal(ov1.json?.guardian_mode_enabled, true);
+
+    const bootOn = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: ck });
+    const bootOnLearners = bootOn.json?.learners as Array<Record<string, unknown>>;
+    assert.equal(bootOnLearners.some((l) => l.role === 'guardian'), true);
+
+    // Analytics siblings_overview must exclude guardian
+    const an = await req('GET', '/api/family/learner-analytics?days=7', undefined, { Cookie: ck });
+    assert.equal(an.status, 200);
+    const sibs = an.json?.siblings_overview as Array<Record<string, unknown>>;
+    assert.equal(sibs.length, 1);
+    assert.equal(sibs.some((s) => s.role === 'guardian'), false);
+
+    // Disable guardian mode
+    const offRes = await req('POST', '/api/family/guardian-mode', { enabled: false }, { Cookie: ck });
+    assert.equal(offRes.status, 200);
+    assert.equal(offRes.json?.guardian_mode_enabled, false);
+
+    const ov2 = await req('GET', '/api/family/overview', undefined, { Cookie: ck });
+    assert.equal(ov2.json?.guardian_mode_enabled, false);
+
+    const bootOff = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: ck });
+    const bootOffLearners = bootOff.json?.learners as Array<Record<string, unknown>>;
+    assert.equal(bootOffLearners.some((l) => l.role === 'guardian'), false);
+  });
+
+  it('strictly isolates curriculum islands and nodes by stage with zero overlap', async () => {
+    const setup = await req('POST', '/api/platform/auth/setup', { username: 'admin', password: 'adminPassword1' });
+    assert.equal(setup.status, 201);
+    const pCk = (setup.headers.get('set-cookie') || '').split(';')[0];
+
+    const reg = await req('POST', '/api/family/auth/register', {
+      name: '分龄之家',
+      email: 'stages@example.com',
+      password: 'password123',
+      child_name: '小探',
+      age_stage: 'sprout_1_3',
+    });
+    assert.equal(reg.status, 201);
+    const fCk = (reg.headers.get('set-cookie') || '').split(';')[0];
+    const boot0 = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: fCk });
+    const lid = String((boot0.json?.learner as Record<string, unknown>).id);
+
+    const expected: Record<string, { islands: number; nodes: number }> = {
+      sprout_1_3: { islands: 4, nodes: 4 },
+      preschool_3_6: { islands: 3, nodes: 11 },
+      primary_low_6_8: { islands: 5, nodes: 56 },
+      primary_high_9_12: { islands: 0, nodes: 0 },
+      teen_12_15: { islands: 0, nodes: 0 },
+    };
+
+    const seenNodeIds = new Set<string>();
+    for (const [stageId, exp] of Object.entries(expected)) {
+      await req(
+        'POST',
+        '/api/family/learners',
+        { id: lid, name: '小探', role: 'child', age_stage: stageId },
+        { Cookie: fCk },
+      );
+      const boot = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: fCk });
+      assert.equal(boot.status, 200, `bootstrap failed for ${stageId}`);
+      const islands = ((boot.json?.world_map as Record<string, unknown>)?.islands as Array<Record<string, unknown>>) || [];
+      assert.equal(islands.length, exp.islands, `${stageId} islands count mismatch`);
+
+      const stageNodes: string[] = [];
+      for (const isl of islands) {
+        const nodes = (isl.nodes as Array<Record<string, unknown>>) || [];
+        for (const nd of nodes) {
+          const nid = String(nd.id);
+          assert.equal(seenNodeIds.has(nid), false, `node ${nid} overlaps across stages (${stageId})`);
+          seenNodeIds.add(nid);
+          stageNodes.push(nid);
+        }
+      }
+      assert.equal(stageNodes.length, exp.nodes, `${stageId} nodes count mismatch`);
+    }
+    assert.equal(seenNodeIds.size, 71);
+
+    // Also verify platform CMS strict counts match
+    const cms = await req('GET', '/api/platform/cms', undefined, { Cookie: pCk });
+    assert.equal(cms.status, 200);
+    const cmsIslands = cms.json?.islands as Array<Record<string, unknown>>;
+    assert.equal(cmsIslands.length, 10);
+    for (const [stageId, exp] of Object.entries(expected)) {
+      const cnt = cmsIslands.filter((i) => Array.isArray(i.age_stages) && (i.age_stages as string[]).includes(stageId)).length;
+      assert.equal(cnt, exp.islands, `CMS ${stageId} island count mismatch`);
+    }
+  });
 });
