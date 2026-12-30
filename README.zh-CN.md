@@ -63,7 +63,7 @@
 
 </details>
 
-更多操作见[平台管理后台使用说明](docs/PLATFORM_ADMIN.md)。
+更多操作见[平台管理后台使用说明](docs/PLATFORM_ADMIN.zh-CN.md)。
 
 ## 目录结构
 
@@ -81,12 +81,12 @@ manman-academy/
 │   ├── migrations/    # D1 / SQLite 建表与课程种子 SQL
 │   └── tests/         # 单元测试（api.test.ts）
 ├── ops/
-│   ├── DEPLOY.md      # 第一期零费用 Cloudflare 部署方案
+│   ├── DEPLOY.md      # 第一期零费用 Cloudflare 部署方案（英文 / DEPLOY.zh-CN.md 中文）
 │   ├── scripts/       # cf_init_d1.sh, run_local.sh, backup_db.sh, restore_db.sh, build_assets.py
 │   └── deploy/        # Wrangler、Docker、Nginx、systemd 与 launchd 模板
 └── docs/
-    ├── PLATFORM_ADMIN.md
-    └── LEVEL_SYSTEM.md
+    ├── PLATFORM_ADMIN.md / PLATFORM_ADMIN.zh-CN.md
+    └── LEVEL_SYSTEM.md / LEVEL_SYSTEM.zh-CN.md
 ```
 
 ## 核心路由
@@ -102,8 +102,8 @@ manman-academy/
 
 ## 产品与机制文档
 
-- [平台管理后台使用说明](docs/PLATFORM_ADMIN.md)：家庭详情、公共课程、留言、系统设置与审计。
-- [等级与获星机制说明（Lv.1–Lv.20）](docs/LEVEL_SYSTEM.md)：累计星星、防重复刷分、分阶段日上限、历史星星与跨阶段保护、陪学时长估算口径。
+- [平台管理后台使用说明](docs/PLATFORM_ADMIN.zh-CN.md)：家庭详情、公共课程、留言、系统设置与审计。
+- [等级与获星机制说明（Lv.1–Lv.20）](docs/LEVEL_SYSTEM.zh-CN.md)：累计星星、防重复刷分、分阶段日上限、历史星星与跨阶段保护、陪学时长估算口径。
 
 ## 本地启动与测试
 
@@ -124,7 +124,7 @@ npm test
 
 ## 运维与部署
 
-见 [ops/DEPLOY.md](ops/DEPLOY.md)。`npm run cf:deploy` 按顺序部署内部 API Worker（`manman-academy-api`）与入口 Worker（`manman-academy`）。
+见 [ops/DEPLOY.zh-CN.md](ops/DEPLOY.zh-CN.md)。`npm run cf:deploy` 按顺序部署内部 API Worker（`manman-academy-api`）与入口 Worker（`manman-academy`）。
 
 ## 关于作者
 

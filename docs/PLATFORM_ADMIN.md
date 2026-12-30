@@ -1,57 +1,59 @@
-# 平台管理后台使用说明
+**English** | [简体中文](PLATFORM_ADMIN.zh-CN.md)
 
-在 `/platform` 使用独立的平台管理员账号登录。首次启动且尚未配置管理员时，页面会显示初始化表单。家长使用 `/family` 管理自己的家庭。
+# Platform Admin Guide
 
-## 查找家庭与孩子
+Sign in at `/platform` with a dedicated platform admin account. On first launch (when no admin exists yet), the page displays an initial setup form. Parents use `/family` to manage their own household.
 
-在「家庭概览」输入家庭名、家庭 ID、邮箱或手机号，按回车搜索。也可以只选启用状态。顶部数字始终是全站总数，列表标题旁的数字随筛选变化，每页最多 20 户。窗口较矮时，点击「全站数据」查看概览。
+## Finding Families & Children
 
-列表直接显示每户的 **Agent API** 和 **LLM** 状态，窄屏时两项排在家庭名下方。家庭账号是否停用单独看「家庭状态」。停用家庭仍保留原有配置。
+In **Families**, search by family name, family ID, email, or phone number, or filter by status. Top summary cards always show platform-wide totals; the count next to the table title reflects the active filter (up to 20 families per page). On short windows, tap **Overview** to open the summary cards.
 
-- **Agent API** 勾选启用且已经生成家庭令牌时显示「已开启」。开关打开但还没有令牌时显示「待生成令牌」，关闭开关显示「已关闭」，没有接入记录时显示「未配置」。
-- **LLM** 没有独立开关。服务地址和模型名都填好显示「已配置」，只填了一项显示「待补全」，两项都为空显示「未配置」。列表不测试连接，也不显示服务地址、模型名、令牌或密钥。
+The registry displays each family's **Agent API** and **LLM** readiness directly in the first layer (stacked beneath the family name on narrow screens). Account status is shown separately under **Status**; disabling a family preserves its settings.
 
-点击行首的 ▶ 或家庭所在行，在下方展开「孩子与角色」，直接查看各孩子的等级、星星和练习情况。再次点击即可收起，也可以同时展开多户对照。点击某个角色所在行，可查看活跃天数、答对次数、独立完成次数、过程事件与画风伙伴。展开和收起不会改变筛选条件或页码。
+- **Agent API**: **Enabled** when toggled on with an active token; **Needs token** when toggled on without a token yet; **Disabled** when switched off; **Not set** when no integration record exists.
+- **LLM**: No separate toggle. **Configured** when both base URL and model name are filled; **Incomplete** when only one is filled; **Not set** when both are empty. The table never calls external endpoints and never exposes URLs, model names, tokens, or API keys.
 
-![家庭详情中的等级、星星与练习统计](../.github/screenshots/platform-detail.png)
+Click the leading ▶ triangle or anywhere on a family row to expand **Children & Roles** inline and inspect every child's level, stars, and practice stats. Click again to collapse; multiple families can be expanded simultaneously for side-by-side comparison. Click any role row to inspect active days, correct answers, independent completions, activity events, and look/buddy preferences. Expanding or collapsing never resets filters or pagination.
 
-| 序号 | 页面指标 | 统计范围 |
+![Inline expanded family row showing child levels, stars, and learning stats](../.github/screenshots/en/platform-detail.png)
+
+| # | Metric | Definition & Scope |
 | --- | --- | --- |
-| 1 | 在用角色 | 未归档的孩子和监护人，不要求近期登录。详情中还可看到已归档角色。 |
-| 2 | 累计练习 | 全部练习记录，包含重复练习和答错记录。获星另按[等级规则](LEVEL_SYSTEM.md)计算。 |
-| 3 | 近 7 天练习 | 北京时间今天及之前六个自然日，与家庭后台孩子卡片一致。 |
-| 4 | 正确率、独立完成率 | 分别用累计答对次数、独立完成次数除以累计练习次数。尚无练习时显示「—」。家庭后台孩子卡片上的独立完成率只看近 7 天。 |
-| 5 | 最近活跃 | 取最后练习、最后过程事件中较晚的时间。家庭列表的最近登录单独计算。 |
-| 6 | 等级与星星 | 与孩子端左上角和家庭后台一致。等级取决于跨天、跨阶段累计获星扣除错题扣星后的余额。零星显示「Lv.1 · ⭐ 0」，监护人显示「—」。 |
+| 1 | Active Roles | Non-archived children and guardian profiles (recent login not required). Archived profiles remain visible inside details. |
+| 2 | Total Practice | All practice attempts submitted, including repeats and wrong taps. Stars follow the [Level & Star Rules](LEVEL_SYSTEM.md). |
+| 3 | 7d | Last 7 Asia/Shanghai calendar days (including today), matching the Family Admin child cards. |
+| 4 | Accuracy, Indep. | Cumulative correct attempts and independent completions divided by total attempts. Displays `—` when no attempts exist. Note: Family Admin child cards measure independence over the last 7 days. |
+| 5 | Last Active | Later timestamp of last attempt or last activity event. Registry **Last Login** is tracked separately. |
+| 6 | Level & Stars | Matches the child Play Home top-left pill and Family Admin. Computed from cross-day, cross-stage earned stars minus eligible deductions. Zero stars displays `Lv.1 · ⭐ 0`; guardians display `—`. |
 
-页面各项指标旁设有圆形 `!` 说明图标，悬停或点击即可查看该指标的含义、算法与口径限制（同样适用于家庭后台与孩子学习主页的家长弹窗）。
+Every key metric includes a circled `!` icon (hover or tap) explaining its meaning, formula, and caveats — matching Family Admin and the Play Home Parent Guide.
 
-按[获星规则](LEVEL_SYSTEM.md)，同一天重复答对同一题只加一次星。选错只扣当天在该题所属阶段获得且尚未扣掉的星星。该阶段达到当日获星上限后，当天继续练习仍计入练习次数和正确率，星星余额保持不变。
+Per the [Level & Star Rules](LEVEL_SYSTEM.md), repeating the same correct item on the same day earns at most 1 star. Wrong taps only deduct stars earned on that same day in that item's stage. Once a stage hits its daily cap, further practice still counts toward attempts and accuracy while leaving the star balance unchanged.
 
-「家庭资料与联系方式」默认折叠，展开后可以启用或停用家庭。平台管理员接口会返回完整邮箱和手机号，截图与演示应使用虚构数据。确认停用家庭后，该家庭已有登录会话立即失效，历史记录保留。重新启用后需再次登录。
+**Family Profile & Contact** stays collapsed by default; expand it to enable or disable a family. Platform Admin APIs return full email and phone values, so screenshots and demos should always use fictional data. Disabling a family immediately revokes its active sessions while keeping history intact; re-enabling requires signing in again.
 
-## 维护公共课程
+## Managing Shared Curriculum
 
-1. 在「主题与关卡」选择阶段，点击主题展开关卡。主题可跨阶段复用。筛选某个阶段时，主题和关卡都要归属该阶段才会列出。选「全部阶段」可找到未分配内容。
-2. 点「编辑主题」设置归属。展开主题后可新增或编辑关卡，核对所属主题、适用阶段、模块和条目 key。删除主题会连同其下全部关卡一起删除，包括当前筛选隐藏的关卡。
-3. 在「成长阶段」维护编号、名称、界面模式和护眼时间。在「条目库」按模块、标题或 key 查找内容。已有记录的标识锁定，新增请使用独立标识。
-4. 「课程包」允许导出 JSON、选择文件或粘贴 JSON 导入。课程包包含主题、关卡和条目，阶段定义单独维护。同标识内容会被更新，导入前建议导出备份。
+1. In **Islands & Lessons**, choose an age stage and click any island to expand its lessons. Islands can span multiple stages; filtering by a stage lists only islands and lessons assigned to that stage. Select **All stages** to locate unassigned items.
+2. Click **Edit** on an island to manage assignments. Expand an island to add or edit lessons (verify parent island, stages, module, and item key). Deleting an island removes all lessons under it, including lessons hidden by the current stage filter.
+3. Use **Age Stages** to manage codes, names, UI mode (`toybox` / `islands`), and eye-break timers. Use **Items** to search content by module, title, or key. Existing identifiers are locked; create a new ID when adding content.
+4. **Pack** supports exporting JSON or importing via file upload / pasted JSON. Packs include islands, lessons, and items (age stages are maintained separately). Matching IDs are updated in place — export a backup before importing.
 
-![公共课程按阶段筛选并展开主题](../.github/screenshots/platform-cms.png)
+![Platform Admin Curriculum view filtered to S3](../.github/screenshots/en/platform-cms.png)
 
-## 处理留言与系统设置
+## Feedback & System Settings
 
-- 点「待回复留言」直达待回复列表。打开对话后可回复或标记解决。站内回复成功后，到「邮件发件箱」查看最近 60 条通知的发送、跳过或失败状态。
-- 「站点与接入」按家庭注册、站点信息、自愿捐赠、邮件通知和平台 Agent API 分组。每次保存当前组，SMTP 密码留空会保留原值。
-- 新 Token 的完整值只在本次抽屉中显示，关闭后清除。重置或清空会立即使旧 Token 失效。切到「审计日志」可查最近 50 条操作。
+- Click **View inbox →** to jump straight to open messages. Open a thread to reply or mark it resolved. After replying, check **Outbox** to review delivery, skipped, or failed statuses for the latest 60 email notifications.
+- **Site & Integrations** groups registration, site profile, voluntary support, email alerts, and platform Agent API settings. Each group saves independently; leaving the SMTP password blank preserves the stored value.
+- Newly generated token values are displayed once inside the drawer and cleared on close. Rotating or clearing a token immediately invalidates the old one. Switch to **Audit Log** to inspect the latest 50 admin actions.
 
-## 界面变更后核对
+## Post-Change UI Checklist
 
-在本地隔离库使用虚构家庭，实际操作受影响页面。检查桌面和窄屏的筛选、行内展开、抽屉、保存、取消与确认。用浏览器重新截取变化的界面，更新 [README](../README.md) 和相关说明，核对图片路径、界面名称、数字与隐私信息。截图放在 [截图目录](../.github/screenshots/)，不放真实联系方式、会话或密钥。
+Use fictional households inside an isolated local database and click through every affected screen. Check desktop and narrow viewports for filtering, inline expansion, drawers, save, cancel, and confirmation dialogs. Recapture affected screenshots, update [README](../README.md) and related docs, and double-check image paths, labels, numbers, and privacy. Store screenshots in [`.github/screenshots/en/`](../.github/screenshots/en/) with zero real emails, sessions, or secrets.
 
-## 变更记录
+## Changelog
 
-| 序号 | 日期 | 变更说明 |
+| # | Date | Summary |
 | --- | --- | --- |
-| 1 | 2026-12-30 | 完成家庭概览（行内展开、等级星星、Agent API/LLM 状态）、公共课程、留言中心与系统设置说明。 |
-| 2 | 2026-12-30 | 补充扣星保护范围说明、指标旁 `!` 含义与算法弹层及中英文切换支持。 |
+| 1 | 2026-12-30 | Documented Families (inline expansion, level/stars, Agent API/LLM status), Curriculum CMS, Feedback, Settings, and Audit Log. |
+| 2 | 2026-12-30 | Added star-protection rules note, `!` metric help popovers, bilingual UI support, and paired English/Chinese docs. |

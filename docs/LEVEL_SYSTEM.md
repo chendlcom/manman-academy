@@ -1,138 +1,141 @@
-# 等级与获星机制说明（Lv.1–Lv.20）
+**English** | [简体中文](LEVEL_SYSTEM.zh-CN.md)
 
-本文档说明慢慢学院（Manman Academy）孩子端、家庭管理后台与平台管理后台共用的**累计星星、防刷分、选错扣星、陪学时长口径与 Lv.1–Lv.20 成长阶梯**，以后端单一实现源 [progression.ts](../backend/src/lib/progression.ts) 和 [learning.ts](../backend/src/services/learning.ts) 为准。
+# Level & Star System (Lv.1–Lv.20)
 
----
-
-## 一、设计理念
-
-1. **长期成长、跨阶段永续累计**：星星与等级跨天不清零、切换年龄阶段不丢失，让孩子在 S1 → S5 的整个陪伴周期内都能看到自己的积累。
-2. **防无意义灌水与刷级**：重复狂点同一张卡片或同一道题不会无限加星，并设置温和的单日健康上限，防止低龄阶段把声音玩具箱当“刷级器”。
-3. **鼓励认真思考、减少乱点穷举**：选错只扣当天在题目所属阶段攒下的星星。以前的星星、其他阶段的星星和当天达到上限后的余额都受保护。
-4. **不制造焦虑与排名**：不设跨家庭排行榜、不设红叉惩罚弹窗，达到 Lv.20 满级殿堂后仍继续累计总星数。
+This document defines the shared **cumulative stars, anti-spam caps, wrong-tap deductions, estimated study time formula, and Lv.1–Lv.20 progression ladder** used across Play Home (`/play`), Family Admin (`/family`), and Platform Admin (`/platform`). The single sources of truth are [progression.ts](../backend/src/lib/progression.ts) and [learning.ts](../backend/src/services/learning.ts).
 
 ---
 
-## 二、获星、扣星与防刷分规则
+## 1. Design Principles
 
-所有规则由后端实时回放 `attempts` 练习流水计算（**零额外积分表**），任何时间调整规则或重置孩子记录都能保持前后台完全一致。
+1. **Long-term, cross-stage accumulation**: Stars and levels carry across days and age stages so children see continuous progress from `S1` through `S5`.
+2. **Prevent empty grinding**: Rapidly tapping the same card or item never farms infinite stars, and gentle daily caps stop low-age sound cards from turning into a level-grinding loop.
+3. **Encourage thoughtful answers without punishing past effort**: Wrong taps only deduct stars earned on that same day within that item's stage. Prior days, other stages, and capped balances stay protected.
+4. **No anxiety or leaderboards**: No cross-family rankings, no harsh red-cross popups, and stars keep accumulating indefinitely past `Lv.20`.
 
-### 1. 基础结算规则
+---
 
-| 序号 | 场景 | 星星变化 | 说明与边界条件 |
+## 2. Earning, Deductions & Anti-Spam Rules
+
+All star balances are replayed live from the `attempts` ledger (**zero separate balance tables**), guaranteeing complete consistency across all three ends whenever rules change or a child's history is reset.
+
+### Base Settlement Rules
+
+| # | Scenario | Star Change | Details & Boundary |
 | --- | --- | --- | --- |
-| 1 | 首次答对某项（当日本日未得分） | `+1 ⭐` | 计入该题所属年龄阶段的当日额度；同项隔天温故可再次 `+1 ⭐` |
-| 2 | 同一天重复答对同一项 | `0 ⭐` | 仍保留发声、动画与练习记录（标记 `duplicate_today`） |
-| 3 | 题目所属阶段达到单日获星上限后继续练习 | `0 ⭐` | 当天在这个阶段答对不加星，答错不扣星，仍记录练习结果（`daily_cap`） |
-| 4 | 答题选错且该阶段尚未达到当天上限 | `-1 ⭐` 或 `0 ⭐` | 仅从当天该阶段剩余星星里扣（`wrong_penalty`），没有可扣星星时跳过（`wrong_at_zero`） |
-| 5 | 同一题当日已扣满上限 | `0 ⭐` | 单题当日最多扣 `2 ⭐`（`MAX_WRONG_PENALTY_PER_ITEM_DAY = 2`，标记 `wrong_item_cap`） |
-| 6 | 小游戏整局总结行（`game:<nodeId>`） | `0 ⭐` | 仅用于记录整局结果与关卡星级，不重复计星（各小题 `game:<nodeId>:<key>` 已单独结算） |
+| 1 | First correct try on an item today | `+1 ⭐` | Counts toward that item's stage daily cap; reviewing the same item tomorrow earns `+1 ⭐` again |
+| 2 | Repeating the same correct item today | `0 ⭐` | Keeps audio, animation, and practice log (`duplicate_today`) |
+| 3 | Continuing after the stage hits its daily cap | `0 ⭐` | Gains and deductions both freeze for that stage today; attempts still count (`daily_cap`) |
+| 4 | Wrong tap before the stage hits its daily cap | `-1 ⭐` or `0 ⭐` | Deducts only from today's remaining stars in that stage (`wrong_penalty`); skips if 0 (`wrong_at_zero`) |
+| 5 | Item hits daily wrong-tap cap | `0 ⭐` | At most `2 ⭐` deducted per item per day (`MAX_WRONG_PENALTY_PER_ITEM_DAY = 2`, `wrong_item_cap`) |
+| 6 | Mini-game summary row (`game:<nodeId>`) | `0 ⭐` | Records round outcome and node stars without double-counting (`game:<nodeId>:<key>` rounds settle individually) |
 
-**星星如何保护？** 按北京时间的自然日和题目所属阶段分别结算。系统记录当天累计获得的星星和扣星后剩余的星星。前者决定是否达到上限，后者决定还能扣多少。扣星不会腾出新的获星额度。切换阶段不重置额度，第二天各阶段重新开始计分。
+**How stars are protected:** Settlement runs independently per `Asia/Shanghai` calendar day and item stage. The engine tracks both *gross stars earned today* (which controls the daily cap) and *remaining stars today* (which controls allowable deductions). Deductions never reopen daily cap room, and switching stages never resets daily limits.
 
-例如，孩子昨天在 S3 攒下 8 颗，今天在 S2 获得 5 颗。今天第一次做 S3 题就答错，总星仍为 13 颗。随后，今天在 S3 累计获得 30 颗，达到上限前扣了 4 颗，S3 今天就保留 26 颗。当天再练 S3，总星稳定在 39 颗，其他阶段仍可独立计分。
+Example: A child earned `8 ⭐` in `S3` yesterday and `5 ⭐` in `S2` today. Missing the very first `S3` question today keeps the total at `13 ⭐`. Later today, the child earns `30 ⭐` in `S3` (gross cap reached) with `4 ⭐` deducted along the way — `26 ⭐` remains from `S3` today. Further `S3` practice today keeps the total steady at `39 ⭐`, while other stages settle independently.
 
-### 2. 分阶段单日获星上限
+### Daily Gain Caps by Stage
 
-| 序号 | 阶段代码 | 阶段名称 | 单日获星上限 | 选错扣星 | 设计依据 |
+| # | Code | Stage | Daily Cap | Wrong-Tap Deduction | Rationale |
 | --- | --- | --- | ---: | --- | --- |
-| 1 | `S1` | 萌芽感官（声音玩具箱） | `6 ⭐` | 不扣星 | 纯探索发声卡片无对错概念，玩满 1 组主题即达今日上限 |
-| 2 | `S2` | 启蒙乐园 | `15 ⭐` | 互动题适用 | 覆盖约 15 分钟温和探索量，避免低龄疲劳 |
-| 3 | `S3` | 筑基冒险 | `30 ⭐` | 答题/游戏适用 | 满足多学科练习与复习节奏，同时遏制刷题灌水 |
-| 4 | `S4` | 进阶探险 | `30 ⭐` | 答题/游戏适用 | 预留与 S3 一致的日健康上限 |
-| 5 | `S5` | 少年拓展 | `30 ⭐` | 答题/游戏适用 | 预留与 S3 一致的日健康上限 |
+| 1 | `S1` | Sprout Sensory (Sound Toybox) | `6 ⭐` | Never | Free sensory exploration has no right/wrong concept |
+| 2 | `S2` | Wonder Preschool | `15 ⭐` | Interactive items | Covers ~15 min of gentle play without fatigue |
+| 3 | `S3` | Foundation Quest | `30 ⭐` | Quiz / game items | Supports multi-subject learning while curbing spam |
+| 4 | `S4` | Explorer Camp | `30 ⭐` | Quiz / game items | Matches S3 daily health cap |
+| 5 | `S5` | Teen Discovery | `30 ⭐` | Quiz / game items | Matches S3 daily health cap |
 
-### 3. 各模块适用情况
+### Rules by Learning Module
 
-下表的加减星都受当日去重、单题扣星次数和以上三条保护规则约束。
+All rows below respect same-day deduplication, per-item deduction caps, and the three protection rules above.
 
-| 序号 | 模块 | 获星 / 扣星行为 | 备注 |
+| # | Module | Behavior | Notes |
 | --- | --- | --- | --- |
-| 1 | `rongbao`（S1 声音玩具箱） | 仅加星（受同项当日去重 + S1 日上限 `6 ⭐` 限制），永不扣星 | 重复点卡片依旧正常发声弹跳 |
-| 2 | `hanzi`（汉字描红） | 独立完成 `+1 ⭐`，笔顺练习过程不扣星 | 低龄控笔以正向鼓励为主 |
-| 3 | `english`（英语听音辨词） | 选对 `+1 ⭐`，选错 `-1 ⭐` | 已变灰的错误选项再次点击不重复扣星 |
-| 4 | `pinyin`（拼音辨音） | 选对 `+1 ⭐`，选错 `-1 ⭐` | 当日单题最多扣 `2 ⭐` |
-| 5 | `math` / `break10`（凑十/破十） | 选对 `+1 ⭐`，选错 `-1 ⭐` | 当日单题最多扣 `2 ⭐` |
-| 6 | `direction`（方向与位置） | 完成 `+1 ⭐`；步骤 1 中心点、步骤 2 落格或方向按钮选错 `-1 ⭐` | 当日单题最多扣 `2 ⭐` |
-| 7 | `custom` / `ai`（生活认知/听辨/AI 互动） | 选对 `+1 ⭐`，选错 `-1 ⭐` | 同一错误选项重复点击不重复扣星 |
-| 8 | `game`（游戏岛各回合） | 回合首次选对 `+1 ⭐`，回合答错 `-1 ⭐` | 整局总结行（无冒号后缀）不重复计星 |
+| 1 | `rongbao` (S1 Sound Toybox) | Gain only (`S1` cap `6 ⭐`), never deducts | Repeated taps still play full sound & bounce |
+| 2 | `hanzi` (Hanzi Stroke-Order) | `+1 ⭐` on independent finish; never deducts | Positive encouragement for early writing |
+| 3 | `english` (English Listening) | `+1 ⭐` right, `-1 ⭐` wrong | Re-tapping a disabled wrong choice does not deduct again |
+| 4 | `pinyin` (Pinyin Ear Training) | `+1 ⭐` right, `-1 ⭐` wrong | Max `-2 ⭐` per item per day |
+| 5 | `math` / `break10` (Make-10 / Break-10) | `+1 ⭐` right, `-1 ⭐` wrong | Max `-2 ⭐` per item per day |
+| 6 | `direction` (Direction & Position) | `+1 ⭐` finish; wrong anchor, target, or button `-1 ⭐` | Max `-2 ⭐` per item per day |
+| 7 | `custom` / `ai` (Life / Listening / AI) | `+1 ⭐` right, `-1 ⭐` wrong | Re-tapping a disabled wrong choice does not deduct again |
+| 8 | `game` (Games Island rounds) | `+1 ⭐` first right round, `-1 ⭐` wrong round | Summary row (no colon suffix) never double-counts |
 
 ---
 
-## 三、陪学时长统计口径
+## 3. Estimated Study Time Formula
 
-为避免高频连点把几分钟虚算成几十分钟，[learning.ts](../backend/src/services/learning.ts) 的 `estimateMinutes()` 采用**真实相邻时间戳差值算法**：
+To keep rapid tapping from inflating a few minutes into half an hour, `estimateMinutes()` in [learning.ts](../backend/src/services/learning.ts) uses **adjacent real timestamp gaps**:
 
-- 按 `created_at` 升序排列当日或周期内记录。
-- 首条或距离上一条超过 `90 秒` 的记录，按新会话起算（S1 计 `5 秒`，其余模块取 `min(45, max(4, response_ms/1000 || 12))` 秒）。
-- 同秒连点（间隔 `≤ 0 秒`）每条仅计 `0.5 秒`。
-- 正常连续操作（`0 < 间隔 ≤ 90 秒`）累加真实挂钟秒数。
-- 缺少时间戳的合成数据走回退上限（S1 计 `4 秒`，其余模块 `2–60 秒`）。
+- Sort records ascending by `created_at` inside the day or window.
+- First record or any gap `> 90 s` starts a new segment (`5 s` for `S1`; `min(45, max(4, response_ms/1000 || 12))` s for others).
+- Same-second taps (`gap ≤ 0 s`) count `0.5 s` each.
+- Normal continuous play (`0 < gap ≤ 90 s`) adds actual elapsed wall-clock seconds.
+- Synthetic rows missing timestamps fall back to bounded defaults (`4 s` for `S1`; `2–60 s` otherwise).
 
 ---
 
-## 四、Lv.1–Lv.20 完整等级阶梯
+## 4. Lv.1–Lv.20 Progression Ladder
 
-全体系分为 **4 个成长阶段 × 5 级 = 20 级**。前期升级快（Lv.1 → Lv.2 仅需 10 ⭐，第 1–2 天即可体验升级喜悦），中后期分差平滑拉长（+10 → +500），**Lv.20（2970 ⭐）为最高满级殿堂**，满级后星星继续永久累计不封顶。
+The ladder spans **4 phases × 5 levels = 20 levels**. Early levels arrive quickly (`Lv.1 → Lv.2` takes `10 ⭐`, typically day 1–2), then spacing widens smoothly (`+10` → `+500`). `Lv.20` (`2,970 ⭐`) marks the top tier; stars continue accumulating permanently afterward.
 
-| 序号 | 等级 | 成长阶段 | 称号 | 累计门槛（⭐） | 本级所需（⭐） | 参考节奏（按日均 ~10–15 ⭐） |
+| # | Level | Phase | Title | Total ⭐ | Step ⭐ | Typical Pace (~10–15 ⭐/day) |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| 1 | Lv.1 | 萌芽启程 | 🌱 小芽芽 | 0 | — | 初次开启 |
-| 2 | Lv.2 | 萌芽启程 | ✨ 亮晶晶 | 10 | +10 | 第 1–2 天 |
-| 3 | Lv.3 | 萌芽启程 | 🐣 小探险家 | 25 | +15 | 第 2–3 天 |
-| 4 | Lv.4 | 萌芽启程 | 🎈 星星捕手 | 45 | +20 | 第 4–5 天 |
-| 5 | Lv.5 | 萌芽启程 | 🧭 小岛向导 | 75 | +30 | 约第 1 周末 |
-| 6 | Lv.6 | 群岛航行 | ⛵ 乘风船长 | 115 | +40 | 约第 1.5 周 |
-| 7 | Lv.7 | 群岛航行 | 🗺️ 寻宝小将 | 165 | +50 | 约第 2–2.5 周 |
-| 8 | Lv.8 | 群岛航行 | 🦉 思考猫头鹰 | 225 | +60 | 约第 3 周 |
-| 9 | Lv.9 | 群岛航行 | 🔭 观察星探 | 300 | +75 | 约满 1 个月 |
-| 10 | Lv.10 | 群岛航行 | 🌟 群岛之星 | 390 | +90 | 约 1.2 个月 |
-| 11 | Lv.11 | 智慧远航 | 🚀 智慧领航员 | 500 | +110 | 约 1.5–2 个月 |
-| 12 | Lv.12 | 智慧远航 | 🧩 逻辑小达人 | 630 | +130 | 约 2 个月 |
-| 13 | Lv.13 | 智慧远航 | 📚 小小博学家 | 780 | +150 | 约 2.5 个月 |
-| 14 | Lv.14 | 智慧远航 | 🏆 钻研先锋 | 960 | +180 | 约 3 个月 |
-| 15 | Lv.15 | 智慧远航 | 👑 智汇大冒险家 | 1170 | +210 | 约 3.5–4 个月 |
-| 16 | Lv.16 | 星海筑梦 | 🌙 月光航海家 | 1420 | +250 | 约 4.5 个月 |
-| 17 | Lv.17 | 星海筑梦 | ☄️ 追星梦想家 | 1720 | +300 | 约 5.5 个月 |
-| 18 | Lv.18 | 星海筑梦 | 🪐 星海探索王 | 2070 | +350 | 约半年 |
-| 19 | Lv.19 | 星海筑梦 | 🌌 宇宙发现者 | 2470 | +400 | 约 7–8 个月 |
-| 20 | Lv.20 | 星海筑梦 | 🌈 银河筑梦师 | 2970 | +500 | 约 9–12 个月（满级殿堂） |
+| 1 | Lv.1 | Sprout Launch | 🌱 Little Sprout | 0 | — | Starting out |
+| 2 | Lv.2 | Sprout Launch | ✨ Bright Spark | 10 | +10 | Day 1–2 |
+| 3 | Lv.3 | Sprout Launch | 🐣 Tiny Explorer | 25 | +15 | Day 2–3 |
+| 4 | Lv.4 | Sprout Launch | 🎈 Star Catcher | 45 | +20 | Day 4–5 |
+| 5 | Lv.5 | Sprout Launch | 🧭 Island Guide | 75 | +30 | ~Week 1 |
+| 6 | Lv.6 | Island Voyage | ⛵ Wind Captain | 115 | +40 | ~Week 1.5 |
+| 7 | Lv.7 | Island Voyage | 🗺️ Treasure Scout | 165 | +50 | ~Week 2–2.5 |
+| 8 | Lv.8 | Island Voyage | 🦉 Wise Owl | 225 | +60 | ~Week 3 |
+| 9 | Lv.9 | Island Voyage | 🔭 Star Observer | 300 | +75 | ~1 month |
+| 10 | Lv.10 | Island Voyage | 🌟 Archipelago Star | 390 | +90 | ~1.2 months |
+| 11 | Lv.11 | Wisdom Odyssey | 🚀 Wisdom Pilot | 500 | +110 | ~1.5–2 months |
+| 12 | Lv.12 | Wisdom Odyssey | 🧩 Logic Maker | 630 | +130 | ~2 months |
+| 13 | Lv.13 | Wisdom Odyssey | 📚 Young Scholar | 780 | +150 | ~2.5 months |
+| 14 | Lv.14 | Wisdom Odyssey | 🏆 Curious Pioneer | 960 | +180 | ~3 months |
+| 15 | Lv.15 | Wisdom Odyssey | 👑 Grand Adventurer | 1,170 | +210 | ~3.5–4 months |
+| 16 | Lv.16 | Starfield Dreams | 🌙 Moonlight Sailor | 1,420 | +250 | ~4.5 months |
+| 17 | Lv.17 | Starfield Dreams | ☄️ Star Dreamer | 1,720 | +300 | ~5.5 months |
+| 18 | Lv.18 | Starfield Dreams | 🪐 Astral Voyager | 2,070 | +350 | ~6 months |
+| 19 | Lv.19 | Starfield Dreams | 🌌 Cosmos Finder | 2,470 | +400 | ~7–8 months |
+| 20 | Lv.20 | Starfield Dreams | 🌈 Galaxy Builder | 2,970 | +500 | ~9–12 months (Top tier) |
 
 ---
 
-## 五、端侧展示口径与交互说明
+## 5. UI Presentation Across All Ends
 
-1. **孩子端（`/play`）左上角统一精简**：
-   - **`[ (L1) ⭐ N ]`**：左侧圆环与 `L1–L20` 合为一体，表示**当前升级进度环**（转满一圈即升级）；右侧 `⭐ N` 为跨阶段有效累计总星；加星金色上浮 `+1`，扣星珊瑚红下浮 `-1` 并轻抖提醒。
-   - **`[ 👀 剩 X 分 ]`**：按真实挂钟计算的**护眼倒计时**，与学习时长估算互相独立。
-   - 点击等级胶囊弹出 **「我的成长勋章」**：集中展示累计总星、今日 `+E ⭐`、今日扣 `D ⭐`、今日陪学 `M / G 分`、核心获星规则、`S1–S5` 分阶段累计星数（当前阶段同步标注 `今日 X/上限`），以及按 4 个阶段分组的 20 级勋章路线。
-2. **家庭管理后台（`/family`）**：
-   - 孩子卡片与「过程与 AI 辅导」双行成长条与孩子端**完全同源**（后端均调用 `buildLearnerProgression`）。
-   - 在「过程与 AI 辅导」成长条右下角及「关于」页提供低调入口 **`规则说明` / `查看等级与获星机制`**，点击弹窗直接读取 `/api/family/overview` 下发的 `level_rules`（与代码单一来源保持一致）。
-3. **平台管理后台（`/platform`）** 在「家庭概览 → 注册家庭」展开家庭后，「等级与星星」显示孩子的当前等级和累计余额。监护人显示「—」。
-4. **地图岛屿星数与重置**：
-   - 地图上的 `★ X/Y` 仍表示**本岛当前阶段各关卡的掌握星（每关 0–3 ⭐）**，与左上角成长等级互不冲突。
-   - 在「家长小抄」中执行某孩子「重置得分」后，该孩子 `attempts` 清空，有效星星与等级随之归零回 `Lv.1 小芽芽`。
+1. **Child Play Home (`/play`) top-left pill**:
+   - **`[ (L1) ⭐ N ]`**: Progress ring and level badge combined; right side shows cross-stage effective total stars. Gold `+1` floats up on gain; coral `-1` floats down on deduction.
+   - **`[ 👀 Xm left ]`**: Real wall-clock eye-break countdown, independent from estimated study time.
+   - Tapping the level pill opens **My Badges** with total stars, today's `+E / -D`, study minutes, core rules, `S1–S5` stage totals, and the 4-phase 20-level roadmap.
+2. **Family Admin (`/family`)**:
+   - Child cards and the **Progress & AI** growth banner share the exact backend calculation (`buildLearnerProgression`).
+   - **Star Rules** inside **Progress & AI** and **About** reads `level_rules` directly from `/api/family/overview`.
+3. **Platform Admin (`/platform`)**:
+   - Expanding a family row displays **Level & Stars** for each child (`—` for guardians).
+4. **Island mastery stars & resets**:
+   - Map badges (`★ X/Y`) track lesson mastery (`0–3 ⭐` per lesson), independent from personal level.
+   - Resetting a child's score inside the Parent Guide clears `attempts` and returns the child to `Lv.1 Little Sprout`.
 
 ---
 
-## 六、单一实现源与关键代码位置
+## 6. Single Source of Truth & Code Map
 
-| 序号 | 文件 | 职责 |
+| # | File | Responsibility |
 | --- | --- | --- |
-| 1 | `backend/src/lib/progression.ts` | 等级阶梯（`LEVEL_TIERS`）、日上限（`STAGE_DAILY_STAR_CAP`）、扣星上限与 `buildLearnerProgression()` / `getLevelSystemRules()` |
-| 2 | `backend/src/services/learning.ts` | `estimateMinutes()` 真实时间差时长估算、`getAllAttemptsSummary()` 按时间升序回放 |
-| 3 | `backend/src/app.ts` | `/api/edu/bootstrap`、`/api/edu/attempt`、`/api/edu/learner/reset` 透出 `progression` |
-| 4 | `backend/src/services/family.ts` | 家庭后台总览/分析同源计算等级与下发 `level_rules` |
-| 5 | `frontend/play/index.html` / `app.js` / `app.css` | 统一升级进度环、勋章弹窗（20 级分 4 阶段）、升级庆祝与全模块错题实时扣星反馈 |
-| 6 | `frontend/family/family.js` / `family.css` | 孩子卡片徽章、双行成长条及「等级与获星机制说明」弹窗 |
-| 7 | `backend/src/services/platform.ts`、`frontend/platform/platform.js` | 家庭展开时通过 `computeEffectiveTotalStars()` 复用成长规则，显示每个孩子的等级与总星 |
+| 1 | `backend/src/lib/progression.ts` | `LEVEL_TIERS`, `STAGE_DAILY_STAR_CAP`, deduction limits, `buildLearnerProgression()`, `getLevelSystemRules()` |
+| 2 | `backend/src/services/learning.ts` | `estimateMinutes()` timestamp-gap estimator and ascending `getAllAttemptsSummary()` replay |
+| 3 | `backend/src/app.ts` | Exposes `progression` on `/api/edu/bootstrap`, `/api/edu/attempt`, and `/api/edu/learner/reset` |
+| 4 | `backend/src/services/family.ts` | Shared progression math and `level_rules` payload for Family Admin |
+| 5 | `frontend/play/index.html` / `app.js` / `app.css` | Progress ring, 20-level badge modal, level-up celebration, and real-time floating deltas |
+| 6 | `frontend/family/family.js` / `family.css` | Child badges, growth banner, and **Level & Star Rules** modal |
+| 7 | `backend/src/services/platform.ts`, `frontend/platform/platform.js` | Computes per-child level & stars inline via `computeEffectiveTotalStars()` |
 
 ---
 
-## 变更记录
+## Changelog
 
-| 序号 | 日期 | 变更说明 |
+| # | Date | Summary |
 | --- | --- | --- |
-| 1 | 2026-12-30 | 定稿 Lv.1–Lv.20 等级阶梯、分阶段日上限（S1:6 / S2:15 / S3+:30）与真实时间戳陪学时长估算口径。 |
-| 2 | 2026-12-30 | 扣星限定为当天同阶段剩余星星，达当日获星上限后停止该阶段加减星，历史记录按新规则回算。 |
+| 1 | 2026-12-30 | Finalized Lv.1–Lv.20 ladder, stage daily caps (`S1:6 / S2:15 / S3+:30`), and timestamp-gap study-time formula. |
+| 2 | 2026-12-30 | Scoped wrong-tap deductions to today's same-stage stars, froze gains/losses at daily cap, and added paired English/Chinese docs. |

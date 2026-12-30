@@ -8,7 +8,7 @@
 
 Manman Academy is a permanently free, ad-free, strictly family-isolated interactive co-learning web app designed for iPad, Android/HarmonyOS tablets, and desktop browsers.
 
-**Live App: [https://mma.devinchen.cc/](https://mma.devinchen.cc/)** (sign up to jump straight into your child's play home; add to Home Screen for full-screen use).
+**Live App: [https://mma.devinchen.cc/](https://mma.devinchen.cc/?lang=en)** (sign up to jump straight into your child's play home; add to Home Screen for full-screen use).
 
 ## Highlights
 
@@ -84,12 +84,12 @@ manman-academy/
 │   ├── migrations/    # D1 / SQLite schema and curriculum seed SQL
 │   └── tests/         # Unit & API tests (api.test.ts)
 ├── ops/
-│   ├── DEPLOY.md      # Zero-cost Cloudflare Workers + D1 + Static Assets deployment guide
+│   ├── DEPLOY.md      # Zero-cost Cloudflare deployment guide (DEPLOY.zh-CN.md in Chinese)
 │   ├── scripts/       # cf_init_d1.sh, run_local.sh, backup_db.sh, restore_db.sh, build_assets.py
 │   └── deploy/        # Wrangler, Docker, Nginx, systemd & launchd templates
 └── docs/
-    ├── PLATFORM_ADMIN.md
-    └── LEVEL_SYSTEM.md
+    ├── PLATFORM_ADMIN.md / PLATFORM_ADMIN.zh-CN.md
+    └── LEVEL_SYSTEM.md / LEVEL_SYSTEM.zh-CN.md
 ```
 
 ## Core Routes
@@ -136,7 +136,7 @@ See [ops/DEPLOY.md](ops/DEPLOY.md) for the dual-Worker Cloudflare deployment (`m
 In the software industry since 2007, previously at **Alibaba (Senior Engineer)** and **Huawei (Technical Expert)** working on software architecture and engineering efficiency. Since 2025, building real-world ventures (including **TomMall**) and refining the free, open-source Manman Academy alongside his own two kids.
 
 - Website: [https://devinchen.cc/](https://devinchen.cc/)
-- Live App: [https://mma.devinchen.cc/](https://mma.devinchen.cc/)
+- Live App: [https://mma.devinchen.cc/](https://mma.devinchen.cc/?lang=en)
 
 ## Changelog
 
