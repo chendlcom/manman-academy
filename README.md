@@ -28,24 +28,24 @@ All screenshots below come from an isolated local demo environment with fictiona
 
 Unlocking the top-left switcher remembers the selected child per browser tab across refreshes without modifying the family default. Guardian preview mode and unlock state never persist after refresh.
 
-![S3 Play Home showing level ring, cumulative stars, eye-break timer, and five islands](.github/screenshots/play-student.png)
+![S3 Play Home showing level ring, cumulative stars, eye-break timer, and five islands](.github/screenshots/en/play-student.png)
 
 ### Family Admin
 
 **Family & Kids** puts each child's stage, level, and 7-day rhythm on one card. Every key metric includes a circled `!` button (hover or tap) explaining its meaning, formula, and caveats.
 
-![Family & Kids dashboard with S3 and S2 child cards](.github/screenshots/family-admin.png)
+![Family & Kids dashboard with S3 and S2 child cards](.github/screenshots/en/family-admin.png)
 
 <details>
 <summary>View Progress & AI Coaching trends and star-protection rules</summary>
 
 Switch between 7, 14, or 30 days per child to compare attempts, estimated study time, and independence rate. Tap any date bar or point to inspect daily details.
 
-![14-day growth analytics and daily trend chart](.github/screenshots/family-analytics.png)
+![14-day growth analytics and daily trend chart](.github/screenshots/en/family-analytics.png)
 
 Open **Star Rules** inside **Progress & AI** or **About** to review daily caps, same-day deduction limits, and the 20-level progression ladder.
 
-![Parent view of star earning rules, protection caps, and level ladder](.github/screenshots/family-level-rules.png)
+![Parent view of star earning rules, protection caps, and level ladder](.github/screenshots/en/family-level-rules.png)
 
 </details>
 
@@ -53,16 +53,16 @@ Open **Star Rules** inside **Progress & AI** or **About** to review daily caps, 
 
 **Families** displays platform totals, registry filters, and first-level **Agent API** and **LLM** status indicators. Click the row triangle to expand inline and compare each child's level, stars, and practice stats across multiple families.
 
-![Platform Admin registry showing Agent API, LLM, and family status](.github/screenshots/platform-admin.png)
+![Platform Admin registry showing Agent API, LLM, and family status](.github/screenshots/en/platform-admin.png)
 
 <details>
 <summary>View inline family details and shared curriculum management</summary>
 
-![Inline expanded family row showing child levels, stars, and learning stats](.github/screenshots/platform-detail.png)
+![Inline expanded family row showing child levels, stars, and learning stats](.github/screenshots/en/platform-detail.png)
 
 Filter **Curriculum** by age stage and expand islands to inspect or edit lessons, stages, and items.
 
-![Platform Admin Curriculum view filtered to S3](.github/screenshots/platform-cms.png)
+![Platform Admin Curriculum view filtered to S3](.github/screenshots/en/platform-cms.png)
 
 </details>
 
