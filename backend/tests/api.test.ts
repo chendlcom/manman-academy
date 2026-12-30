@@ -227,6 +227,41 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal(await verifyPassword('wrongPass!', legacyHash), false);
   });
 
+  it('resumes only an active child of the signed-in family without changing the default', async () => {
+    const register = async (name: string, email: string) => {
+      const res = await req('POST', '/api/family/auth/register', {
+        name: name + '之家', email, password: 'password123', child_name: name, age_stage: 'primary_low_6_8',
+      });
+      assert.equal(res.status, 201);
+      return { Cookie: (res.headers.get('set-cookie') || '').split(';')[0] };
+    };
+    const family = await register('小云', 'resume@example.com');
+    const other = await register('小雨', 'resume-other@example.com');
+    const child = { name: '小风', role: 'child', age_stage: 'preschool_3_6', sort_order: 90 };
+    const created = await req('POST', '/api/family/learners', child, family);
+    const id = String((created.json?.learner as Record<string, unknown>).id);
+    const resume = '/api/edu/bootstrap?resume_child=' + encodeURIComponent(id);
+    assert.equal((await req('GET', resume)).status, 401);
+
+    const bootstrap = async (url: string, headers = family) => {
+      const res = await req('GET', url, undefined, headers);
+      assert.equal(res.status, 200);
+      assert.equal(res.json?.simulating, null);
+      return res.json?.learner as Record<string, unknown>;
+    };
+    const restored = await bootstrap(resume);
+    assert.equal(restored.id, id);
+    assert.equal(restored.age_stage, child.age_stage);
+    assert.equal((await bootstrap(resume, other)).name, '小雨');
+    const first = await bootstrap('/api/edu/bootstrap');
+    assert.equal(first.name, '小云');
+    assert.equal((await bootstrap(resume + '&learner=' + first.id)).id, first.id);
+
+    const archived = await req('POST', '/api/family/learners', { ...child, id, archived: true }, family);
+    assert.equal(archived.status, 200);
+    assert.equal((await bootstrap(resume)).id, first.id);
+  });
+
   it('supports per-child default visual_style and companion selection in family admin', async () => {
     const r1 = await req('POST', '/api/family/auth/register', {
       name: '星河之家',
@@ -682,7 +717,12 @@ describe('Manman Academy TypeScript Backend API', () => {
 
     const bootOn = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: ck });
     const bootOnLearners = bootOn.json?.learners as Array<Record<string, unknown>>;
-    assert.equal(bootOnLearners.some((l) => l.role === 'guardian'), true);
+    const guardian = bootOnLearners.find((l) => l.role === 'guardian');
+    assert.ok(guardian);
+    const resume = await req('GET', '/api/edu/bootstrap?resume_child=' + guardian.id, undefined, { Cookie: ck });
+    assert.equal(resume.status, 200);
+    assert.equal((resume.json?.learner as Record<string, unknown>).role, 'child');
+    assert.equal(resume.json?.simulating, null);
 
     // Analytics siblings_overview must exclude guardian
     const an = await req('GET', '/api/family/learner-analytics?days=7', undefined, { Cookie: ck });

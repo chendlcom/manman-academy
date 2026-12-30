@@ -262,6 +262,12 @@ export function createApp(rt: AppRuntime) {
           learner = null;
         }
       }
+    } else {
+      // A tab can outlive a login, an archive or a role change. Only resume active children.
+      const resumeChild = (c.req.query('resume_child') || '').trim();
+      if (resumeChild) {
+        learner = learners.find((l) => l.id === resumeChild && l.role !== 'guardian' && l.id !== 'guardian') ?? null;
+      }
     }
     if (!learner) learner = defaultLearner;
     if (!learner) {

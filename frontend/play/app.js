@@ -4667,17 +4667,40 @@ function setChromeVisible(visible) {
   });
 }
 
+// Keep each tab on its own child. Guardian previews and unlock state never persist.
+const LAST_CHILD_KEY = 'fe_play_child_v1';
+
+function lastChildInTab() {
+  try {
+    return sessionStorage.getItem(LAST_CHILD_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
 async function loadBootstrap(learnerId = '', simulateId = '') {
   clearGameTimers();
   state.hanziRenderToken += 1;
   const params = new URLSearchParams();
-  if (learnerId) params.set('learner', learnerId);
+  if (learnerId) {
+    params.set('learner', learnerId);
+  } else {
+    const savedChild = lastChildInTab();
+    if (savedChild) params.set('resume_child', savedChild);
+  }
   if (simulateId) params.set('simulate', simulateId);
   const qs = params.toString() ? `?${params.toString()}` : '';
   state.data = await apiJson(`/api/edu/bootstrap${qs}`);
   setChromeVisible(true);
   state.learnerId = state.data?.learner?.id || learnerId || '';
   state.simulateLearnerId = state.data?.simulating?.id || '';
+  if (state.learnerId && !isGuardianLearner() && !state.simulateLearnerId) {
+    try {
+      sessionStorage.setItem(LAST_CHILD_KEY, state.learnerId);
+    } catch {
+      // Storage can be disabled. The current session can still play and switch.
+    }
+  }
   const isToy = isToyboxLearner();
   state.view = isToy ? 'rongbao' : 'world';
   state.activeModule = isToy ? 'rongbao' : 'english';
@@ -4722,7 +4745,10 @@ function init() {
     if (document.visibilityState === 'visible') eyeRestTick();
   });
   window.addEventListener('pageshow', (e) => {
-    if (e.persisted) loadBootstrap(state.learnerId, state.simulateLearnerId).catch(() => {});
+    if (!e.persisted) return;
+    closeLearnerModal();
+    closeSettingsModal();
+    loadBootstrap().catch(() => window.location.reload());
   });
   document.body.addEventListener('pointerdown', () => { unlockAudio(); resetIdleTimer(); });
   document.body.addEventListener('keydown', resetIdleTimer);
@@ -4737,7 +4763,7 @@ function init() {
   $('#mascotBubble').onclick = replayMascot;
 
   bindModals();
-  loadBootstrap('').catch((err) => {
+  loadBootstrap().catch((err) => {
     if (err.status === 401 || err.code === 'auth_required') {
       setChromeVisible(false);
       $('#stage').innerHTML = `
