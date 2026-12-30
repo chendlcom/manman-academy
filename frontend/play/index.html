@@ -14,6 +14,7 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/app.css">
   <link rel="stylesheet" href="/assets/metric-help.css">
+  <link rel="stylesheet" href="/assets/i18n.css">
 </head>
 <body data-style="storybook" data-companion="truck" data-theme="dino">
   <!-- 全屏绘本/糖果插画背景层 -->
@@ -45,19 +46,19 @@
 
   <button class="corner-badge corner-tc-sim hidden" id="simBanner" type="button" aria-label="切换模拟孩子">
     <span id="simBannerText">👁️ 模拟：孩子 · 试玩不记分</span>
-    <span class="sim-switch-tag">切换 ⇄</span>
+    <span class="sim-switch-tag" data-i18n="pl.simSwitch">切换 ⇄</span>
   </button>
 
   <div class="corner-tr">
-    <button class="corner-circle corner-fs-btn" id="enterFullscreenBtn" type="button" aria-label="放大全屏" title="放大全屏">
+    <button class="corner-circle corner-fs-btn" id="enterFullscreenBtn" type="button" aria-label="放大全屏" title="放大全屏" data-i18n-aria="pl.fsAria" data-i18n-title="pl.fsAria">
       <svg class="fs-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
       </svg>
     </button>
-    <button class="corner-circle" id="mapModalBtn" type="button" aria-label="选游戏">
+    <button class="corner-circle" id="mapModalBtn" type="button" aria-label="选游戏" data-i18n-aria="pl.mapAria">
       <span>🗺️</span>
     </button>
-    <button class="corner-circle" id="settingsModalBtn" type="button" aria-label="设置与家长小抄">
+    <button class="corner-circle" id="settingsModalBtn" type="button" aria-label="设置与家长小抄" data-i18n-aria="pl.setAria">
       <span>⚙️</span>
     </button>
   </div>
@@ -71,7 +72,7 @@
       <img id="mascotImg" src="/art/mascot-truck.svg" alt="学伴贴纸">
     </button>
     <div class="mascot-bubble" id="mascotBubble">
-      <span id="encourageText">点发光的小圆圈出发吧！</span>
+      <span id="encourageText" data-i18n="pl.mascotIdle">点发光的小圆圈出发吧！</span>
       <span class="bubble-spk">🔊</span>
     </div>
   </div>
@@ -80,21 +81,21 @@
   <div class="modal-scrim hidden" id="learnerModalScrim">
     <div class="modal-card modal-settings modal-scroll-inner" role="dialog" aria-label="切换角色">
       <div class="modal-head">
-        <h2>谁来玩呀？</h2>
+        <h2 data-i18n="pl.whoPlays">谁来玩呀？</h2>
         <button class="modal-close" data-close-modal="learnerModalScrim" type="button">✕</button>
       </div>
       <div class="modal-body">
       <div class="parent-gate" id="learnerGate">
-        <p class="gate-desc">请大人解开小锁后再切换角色：</p>
+        <p class="gate-desc" data-i18n="pl.learnerGateDesc">请大人解开小锁后再切换角色：</p>
         <div class="gate-q" id="learnerGateQuestion">14 + 7 = ?</div>
         <form class="gate-form" id="learnerGateForm">
-          <input id="learnerGateInput" type="number" inputmode="numeric" placeholder="输入答案" autocomplete="off">
-          <button class="btn-primary" type="submit">解锁</button>
+          <input id="learnerGateInput" type="number" inputmode="numeric" placeholder="输入答案" data-i18n-placeholder="pl.answerPh" autocomplete="off">
+          <button class="btn-primary" type="submit" data-i18n="pl.unlock">解锁</button>
         </form>
         <div class="gate-alt">
-          <button class="hold-unlock-btn" id="learnerHoldUnlockBtn" type="button">或者连续快点这里 3 下解锁</button>
+          <button class="hold-unlock-btn" id="learnerHoldUnlockBtn" type="button" data-i18n="pl.tap3Unlock">或者连续快点这里 3 下解锁</button>
         </div>
-        <div class="gate-error hidden" id="learnerGateError">答案不太对，再算一次哦</div>
+        <div class="gate-error hidden" id="learnerGateError" data-i18n="pl.gateErr">答案不太对，再算一次哦</div>
       </div>
       <div class="learner-picker-sections hidden" id="learnerPickerGrid"></div>
       </div>
@@ -105,7 +106,7 @@
   <div class="modal-scrim hidden" id="mapModalScrim">
     <div class="modal-card modal-scroll-inner" role="dialog" aria-label="游乐场地图">
       <div class="modal-head">
-        <h2>🗺️ 游乐场地图</h2>
+        <h2 data-i18n="pl.mapTitle">🗺️ 游乐场地图</h2>
         <button class="modal-close" data-close-modal="mapModalScrim" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -118,7 +119,7 @@
   <div class="modal-scrim hidden" id="charModalScrim">
     <div class="modal-card modal-scroll-inner" role="dialog" aria-label="选择汉字">
       <div class="modal-head">
-        <h2>🔤 选一个字来写</h2>
+        <h2 data-i18n="pl.charTitle">🔤 选一个字来写</h2>
         <button class="modal-close" data-close-modal="charModalScrim" type="button">✕</button>
       </div>
       <div class="modal-body">
@@ -133,8 +134,8 @@
       <div class="modal-head">
         <div class="settings-head-left">
           <div class="seg-tabs">
-            <button class="seg-tab active" data-settings-tab="prefs" type="button">🎨 画风与伙伴</button>
-            <button class="seg-tab" data-settings-tab="parent" type="button">🔒 家长小抄</button>
+            <button class="seg-tab active" data-settings-tab="prefs" type="button" data-i18n="pl.tabPrefs">🎨 画风与伙伴</button>
+            <button class="seg-tab" data-settings-tab="parent" type="button" data-i18n="pl.tabParent">🔒 家长小抄</button>
           </div>
           <button class="modal-head-fs is-fs hidden" id="fullscreenBtn" type="button" aria-label="缩小恢复" title="缩小恢复（退出全屏）">
             <svg class="fs-icon fs-exit" viewBox="0 0 24 24" aria-hidden="true">
@@ -148,54 +149,61 @@
       <div class="modal-body">
       <!-- 标签 1：免锁切换画风与学伴 -->
       <div class="settings-pane" id="panePrefs">
-        <h3 class="pane-label">选一种喜欢的画风</h3>
+        <div class="play-lang-row">
+          <span data-i18n="pl.langLabel">界面语言 / Language</span>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" data-set-lang="zh" class="active" aria-pressed="true">中文</button>
+            <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+          </div>
+        </div>
+        <h3 class="pane-label" data-i18n="pl.pickStyle">选一种喜欢的画风</h3>
         <div class="picker-grid two-col" id="stylePickerGrid"></div>
-        <h3 class="pane-label">选一位陪你玩的伙伴</h3>
+        <h3 class="pane-label" data-i18n="pl.pickComp">选一位陪你玩的伙伴</h3>
         <div class="picker-grid two-col" id="companionPickerGrid"></div>
       </div>
 
       <!-- 标签 2：家长锁 + 小抄内容 -->
       <div class="settings-pane hidden" id="paneParent">
         <div class="parent-gate" id="parentGate">
-          <p class="gate-desc">请大人解开小锁查看引导话术与统计：</p>
+          <p class="gate-desc" data-i18n="pl.parentGateDesc">请大人解开小锁查看引导话术与统计：</p>
           <div class="gate-q" id="gateQuestion">12 + 7 = ?</div>
           <form class="gate-form" id="gateForm">
-            <input id="gateInput" type="number" inputmode="numeric" placeholder="输入答案" autocomplete="off">
-            <button class="btn-primary" type="submit">解锁</button>
+            <input id="gateInput" type="number" inputmode="numeric" placeholder="输入答案" data-i18n-placeholder="pl.answerPh" autocomplete="off">
+            <button class="btn-primary" type="submit" data-i18n="pl.unlock">解锁</button>
           </form>
           <div class="gate-alt">
-            <button class="hold-unlock-btn" id="holdUnlockBtn" type="button">或者连续快点这里 3 下解锁</button>
+            <button class="hold-unlock-btn" id="holdUnlockBtn" type="button" data-i18n="pl.tap3Unlock">或者连续快点这里 3 下解锁</button>
           </div>
-          <div class="gate-error hidden" id="gateError">答案不太对，再算一次哦</div>
+          <div class="gate-error hidden" id="gateError" data-i18n="pl.gateErr">答案不太对，再算一次哦</div>
         </div>
 
         <div class="parent-content hidden" id="parentContent">
           <div class="parent-block">
-            <h3>当前模块 3 句温和引导</h3>
+            <h3 data-i18n="pl.tipsTitle">当前模块 3 句温和引导</h3>
             <ul class="hint-list" id="parentHintList"></ul>
           </div>
           <div class="parent-block">
-            <h3>近 7 天独立度小统计</h3>
+            <h3 data-i18n="pl.statsTitle">近 7 天独立度小统计</h3>
             <div class="stat-grid" id="parentStats"></div>
           </div>
           <div class="parent-block">
-            <h3>快速记一条家长观察</h3>
+            <h3 data-i18n="pl.noteTitle">快速记一条家长观察</h3>
             <form id="parentNoteForm" class="note-form">
-              <textarea id="parentNoteInput" rows="2" maxlength="500" placeholder="例如：今天写“方”字先停下来看起点了"></textarea>
-              <button class="btn-primary" type="submit">保存观察</button>
+              <textarea id="parentNoteInput" rows="2" maxlength="500" placeholder="例如：今天写“方”字先停下来看起点了" data-i18n-placeholder="pl.notePh"></textarea>
+              <button class="btn-primary" type="submit" data-i18n="pl.saveNote">保存观察</button>
             </form>
             <div class="note-list" id="parentRecentNotes"></div>
           </div>
           <div class="parent-block">
-            <h3>🔄 重置角色进度与得分（防误触两步确认）</h3>
+            <h3 data-i18n="pl.resetTitle">🔄 重置角色进度与得分（防误触两步确认）</h3>
             <div class="reset-list" id="parentResetList"></div>
           </div>
           <div class="parent-block parent-links-block">
-            <h3>🛠️ 后台管理 · 留言与关于</h3>
+            <h3 data-i18n="pl.linksTitle">🛠️ 后台管理 · 留言与关于</h3>
             <div class="parent-action-row">
-              <a class="btn-admin-link" href="/family" target="_blank" rel="noopener">🏠 家庭管理后台</a>
-              <button class="btn-soft-action" id="openFeedbackModalBtn" type="button">💬 留言反馈</button>
-              <button class="btn-soft-action" id="openDonateModalBtn" type="button">ℹ️ 关于慢慢学院</button>
+              <a class="btn-admin-link" href="/family" target="_blank" rel="noopener" data-i18n="pl.openFamily">🏠 家庭管理后台</a>
+              <button class="btn-soft-action" id="openFeedbackModalBtn" type="button" data-i18n="pl.openFb">💬 留言反馈</button>
+              <button class="btn-soft-action" id="openDonateModalBtn" type="button" data-i18n="pl.openAbout">ℹ️ 关于慢慢学院</button>
             </div>
           </div>
         </div>
@@ -288,7 +296,7 @@
   <div class="modal-scrim hidden" id="levelModalScrim">
     <div class="modal-card modal-settings modal-scroll-inner" role="dialog" aria-label="我的成长勋章">
       <div class="modal-head">
-        <h2>🌟 我的成长勋章</h2>
+        <h2 data-i18n="pl.levelTitle">🌟 我的成长勋章</h2>
         <button class="modal-close" data-close-modal="levelModalScrim" type="button">✕</button>
       </div>
       <div class="modal-body" id="levelModalBody"></div>
@@ -327,8 +335,8 @@
   <div class="eye-rest-overlay hidden" id="eyeRestOverlay" role="dialog" aria-modal="true" aria-label="护眼休息时间">
     <div class="eye-rest-card">
       <div class="eye-rest-emblem" aria-hidden="true">👀🌿</div>
-      <h2 class="eye-rest-title">护眼休息时间到啦</h2>
-      <p class="eye-rest-desc">已经认真使用 20 分钟啦！放下平板，看看窗外远处、喝口水、伸个懒腰吧～</p>
+      <h2 class="eye-rest-title" data-i18n="pl.eyeTitle">护眼休息时间到啦</h2>
+      <p class="eye-rest-desc" data-i18n="pl.eyeDesc">已经认真使用 20 分钟啦！放下平板，看看窗外远处、喝口水、伸个懒腰吧～</p>
       <div class="eye-rest-timer-wrap">
         <svg class="eye-rest-ring" viewBox="0 0 140 140" aria-hidden="true">
           <circle class="eye-rest-ring-bg" cx="70" cy="70" r="60"/>
@@ -359,6 +367,7 @@
   <div class="toast hidden" id="toast"></div>
 
   <script src="/vendor/hanzi-writer.min.js"></script>
+  <script src="/assets/i18n.js"></script>
   <script src="/assets/metric-help.js"></script>
   <script src="/app.js"></script>
 </body>

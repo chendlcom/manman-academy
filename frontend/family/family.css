@@ -526,7 +526,9 @@ body.no-scroll { overflow: hidden; }
   display: flex;
   gap: 8px;
   align-items: center;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  max-width: 100%;
+  min-width: 0;
   flex-wrap: wrap;
 }
 

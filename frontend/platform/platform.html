@@ -9,41 +9,48 @@
   <link rel="stylesheet" href="/family.css">
   <link rel="stylesheet" href="/platform.css">
   <link rel="stylesheet" href="/assets/metric-help.css">
+  <link rel="stylesheet" href="/assets/i18n.css">
 </head>
 <body class="fam-body platform-body">
   <!-- 未登录 / 首次初始化 -->
   <section class="gate-screen" id="authScreen">
     <div class="gate-card">
-      <div class="gate-badge platform-badge">🛡️ 平台管理后台</div>
+      <div class="gate-lang-bar">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-set-lang="zh" class="active" aria-pressed="true">中文</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <div class="gate-badge platform-badge" data-i18n="pl.badge">🛡️ 平台管理后台</div>
       <h1 id="authTitle">平台管理员登录</h1>
-      <p id="authDesc">查看家庭学习情况，维护公共课程，处理家长留言和站点设置。</p>
+      <p id="authDesc" data-i18n="pl.authDesc">查看家庭学习情况，维护公共课程，处理家长留言和站点设置。</p>
 
       <form class="auth-form hidden" id="setupForm">
-        <label>首个管理员账号（3–32 位字母/数字）
-          <input id="setupUser" type="text" required minlength="3" maxlength="32" placeholder="例如：admin">
+        <label><span data-i18n="pl.setupUser">首个管理员账号（3–32 位字母/数字）</span>
+          <input id="setupUser" type="text" required minlength="3" maxlength="32" placeholder="例如：admin" data-i18n-placeholder="pl.setupUserPh">
         </label>
-        <label>显示昵称（选填）
-          <input id="setupDisplay" type="text" maxlength="40" placeholder="平台管理员">
+        <label><span data-i18n="pl.setupDisplay">显示昵称（选填）</span>
+          <input id="setupDisplay" type="text" maxlength="40" placeholder="平台管理员" data-i18n-placeholder="pl.setupDisplayPh">
         </label>
-        <label>管理员密码（至少 6 位）
+        <label><span data-i18n="pl.setupPw">管理员密码（至少 6 位）</span>
           <input id="setupPw" type="password" required minlength="6" maxlength="128">
         </label>
-        <button class="btn primary" type="submit">初始化并登录平台后台</button>
+        <button class="btn primary" type="submit" data-i18n="pl.setupSubmit">初始化并登录平台后台</button>
       </form>
 
       <form class="auth-form hidden" id="loginForm">
-        <label>管理员账号
+        <label><span data-i18n="pl.loginUser">管理员账号</span>
           <input id="loginUser" type="text" required autocomplete="username">
         </label>
-        <label>密码
+        <label><span data-i18n="pl.loginPw">密码</span>
           <input id="loginPw" type="password" required autocomplete="current-password">
         </label>
-        <button class="btn primary" type="submit">登录平台后台</button>
+        <button class="btn primary" type="submit" data-i18n="pl.loginSubmit">登录平台后台</button>
       </form>
 
       <div class="gate-error hidden" id="authError"></div>
       <div class="gate-links">
-        <a href="/family">家长入口：家庭管理后台 →</a> · <a href="/home">首页</a> · <a href="/">学习主页</a>
+        <a href="/family" data-i18n="pl.toFamily">家长入口：家庭管理后台 →</a> · <a href="/home" data-i18n="pl.home">首页</a> · <a href="/" data-i18n="pl.play">学习主页</a>
       </div>
     </div>
   </section>
@@ -52,89 +59,93 @@
     <header class="topbar fam-topbar">
       <div class="brand fam-brand">
         <span class="brand-mark" aria-hidden="true">🛡️</span>
-        <div class="brand-text"><strong>平台管理后台</strong><small id="adminSub"></small></div>
+        <div class="brand-text"><strong data-i18n="pl.brand">平台管理后台</strong><small id="adminSub"></small></div>
       </div>
-      <nav class="tab-nav fam-nav" aria-label="平台管理">
-        <button class="tab-btn active" data-tab="families">家庭概览</button>
-        <button class="tab-btn" data-tab="cms">公共课程</button>
-        <button class="tab-btn" data-tab="feedback">留言中心 <span class="badge hidden" id="fbBadge"></span></button>
-        <button class="tab-btn" data-tab="settings">系统设置</button>
+      <nav class="tab-nav fam-nav" aria-label="平台管理" data-i18n-aria="pl.navAria">
+        <button class="tab-btn active" data-tab="families" data-i18n="pl.tabFamilies">家庭概览</button>
+        <button class="tab-btn" data-tab="cms" data-i18n="pl.tabCms">公共课程</button>
+        <button class="tab-btn" data-tab="feedback"><span data-i18n="pl.tabFeedback">留言中心</span> <span class="badge hidden" id="fbBadge"></span></button>
+        <button class="tab-btn" data-tab="settings" data-i18n="pl.tabSettings">系统设置</button>
       </nav>
       <div class="top-actions fam-top-actions">
-        <a class="nav-link-subtle" href="/home">首页</a>
-        <a class="btn primary-soft sm" href="/">学习主页</a>
-        <button class="btn ghost sm" id="logoutBtn">退出登录</button>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-set-lang="zh" class="active" aria-pressed="true">中文</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="nav-link-subtle" href="/home" data-i18n="pl.home">首页</a>
+        <a class="btn primary-soft sm" href="/" data-i18n="pl.play">学习主页</a>
+        <button class="btn ghost sm" id="logoutBtn" data-i18n="pl.logout">退出登录</button>
       </div>
     </header>
     <main class="workspace fam-workspace">
       <div class="notice-danger hidden" role="alert" id="loadError"></div>
       <section class="tab-pane" id="tab-families">
         <div class="page-header">
-          <h1>家庭概览</h1>
+          <h1 data-i18n="pl.tabFamilies">家庭概览</h1>
           <div class="row-actions">
-            <button class="btn sm" id="statsBtn">全站数据</button>
-            <button class="btn sm" id="refreshBtn">↻　刷新数据</button>
+            <button class="btn sm" id="statsBtn" data-i18n="pl.statsBtn">全站数据</button>
+            <button class="btn sm" id="refreshBtn" data-i18n="pl.refresh">↻　刷新数据</button>
           </div>
         </div>
         <div class="metrics" id="kpiStrip"></div>
         <div class="fam-card registry">
           <div class="section-head">
-            <h2>注册家庭 <span class="count-chip" id="familyCount"></span></h2>
+            <h2><span data-i18n="pl.registry">注册家庭</span> <span class="count-chip" id="familyCount"></span></h2>
             <form class="row-actions" id="filters">
-              <input id="famSearch" type="search" placeholder="家庭、ID、邮箱、手机" aria-label="搜索家庭">
-              <select id="famStatusFilter" aria-label="家庭状态">
-                <option value="">全部状态</option><option value="active">启用中</option><option value="disabled">已停用</option>
+              <input id="famSearch" type="search" placeholder="家庭、ID、邮箱、手机" data-i18n-placeholder="pl.searchPh" aria-label="搜索家庭" data-i18n-aria="pl.searchAria">
+              <select id="famStatusFilter" aria-label="家庭状态" data-i18n-aria="pl.thStatus">
+                <option value="" data-i18n="pl.statusAll">全部状态</option><option value="active" data-i18n="pl.statusActive">启用中</option><option value="disabled" data-i18n="pl.statusDisabled">已停用</option>
               </select>
-              <button class="btn primary sm">搜索</button>
+              <button class="btn primary sm" data-i18n="pl.searchBtn">搜索</button>
             </form>
           </div>
           <div class="data-scroll">
             <table>
-              <thead><tr><th>序号</th><th>家庭名称</th><th>在用角色<button class="metric-help-btn" type="button" data-metric-help="active_roles" aria-label="在用角色说明" aria-haspopup="dialog" aria-expanded="false">!</button></th><th>累计练习</th><th class="optional">留言</th><th class="optional">最近登录</th>
-                <th class="integration-column">Agent API<button class="metric-help-btn" type="button" data-metric-help="agent_api_status" aria-label="Agent API 状态说明" aria-haspopup="dialog" aria-expanded="false">!</button></th><th class="integration-column">LLM<button class="metric-help-btn" type="button" data-metric-help="llm_status" aria-label="LLM 配置状态说明" aria-haspopup="dialog" aria-expanded="false">!</button></th><th>家庭状态</th></tr></thead>
+              <thead><tr><th data-i18n="pl.thIndex">序号</th><th data-i18n="pl.thFamily">家庭名称</th><th><span data-i18n="pl.thRoles">在用角色</span><button class="metric-help-btn" type="button" data-metric-help="active_roles" aria-label="在用角色说明" aria-haspopup="dialog" aria-expanded="false">!</button></th><th data-i18n="pl.thAttempts">累计练习</th><th class="optional" data-i18n="pl.thFeedback">留言</th><th class="optional" data-i18n="pl.thLastLogin">最近登录</th>
+                <th class="integration-column">Agent API<button class="metric-help-btn" type="button" data-metric-help="agent_api_status" aria-label="Agent API 状态说明" aria-haspopup="dialog" aria-expanded="false">!</button></th><th class="integration-column">LLM<button class="metric-help-btn" type="button" data-metric-help="llm_status" aria-label="LLM 配置状态说明" aria-haspopup="dialog" aria-expanded="false">!</button></th><th data-i18n="pl.thStatus">家庭状态</th></tr></thead>
               <tbody id="familiesBody"></tbody>
             </table>
           </div>
           <div class="pager">
             <span id="range" aria-live="polite"></span>
-            <button class="btn sm" id="prev">上一页</button>
-            <button class="btn sm" id="next">下一页</button>
+            <button class="btn sm" id="prev" data-i18n="pl.prev">上一页</button>
+            <button class="btn sm" id="next" data-i18n="pl.next">下一页</button>
           </div>
         </div>
       </section>
       <section class="tab-pane hidden" id="tab-cms">
         <div class="page-header">
-          <div><h1>公共课程</h1><p class="page-sub" id="courseCounts"></p></div>
+          <div><h1 data-i18n="pl.tabCms">公共课程</h1><p class="page-sub" id="courseCounts"></p></div>
           <div class="row-actions">
-            <button class="btn sm" id="packBtn">课程包</button>
+            <button class="btn sm" id="packBtn" data-i18n="pl.packBtn">课程包</button>
             <button class="btn primary sm" id="newCourse" disabled>＋ 新增主题</button>
           </div>
         </div>
         <div class="fam-card listing">
           <div class="sub-tabs-bar">
-            <button class="sub-tab-btn active" data-course="islands">主题与关卡</button>
-            <button class="sub-tab-btn" data-course="stages">成长阶段</button>
-            <button class="sub-tab-btn" data-course="items">条目库</button>
+            <button class="sub-tab-btn active" data-course="islands" data-i18n="pl.courseIslands">主题与关卡</button>
+            <button class="sub-tab-btn" data-course="stages" data-i18n="pl.courseStages">成长阶段</button>
+            <button class="sub-tab-btn" data-course="items" data-i18n="pl.courseItems">条目库</button>
           </div>
           <div id="cmsStageBar" class="row-actions"></div>
           <div class="row-actions hidden" id="itemTools">
-            <input id="itemSearch" type="search" placeholder="搜索标题或 key" aria-label="搜索条目">
-            <select id="cmsItemFilter" aria-label="筛选模块"></select><span id="itemsCount"></span>
+            <input id="itemSearch" type="search" placeholder="搜索标题或 key" data-i18n-placeholder="pl.itemSearchPh" aria-label="搜索条目" data-i18n-aria="pl.itemSearchAria">
+            <select id="cmsItemFilter" aria-label="筛选模块" data-i18n-aria="pl.itemFilterAria"></select><span id="itemsCount"></span>
           </div>
           <div id="courses" class="rows"></div>
         </div>
       </section>
       <section class="tab-pane hidden" id="tab-feedback">
-        <div class="page-header"><h1>留言中心</h1>
-          <select id="fbFilter" aria-label="留言状态">
-            <option value="">全部状态</option><option value="open">待回复</option>
-            <option value="replied">已回复</option><option value="resolved">已解决</option>
+        <div class="page-header"><h1 data-i18n="pl.tabFeedback">留言中心</h1>
+          <select id="fbFilter" aria-label="留言状态" data-i18n-aria="pl.fbFilterAria">
+            <option value="" data-i18n="pl.statusAll">全部状态</option><option value="open" data-i18n="pl.fbOpen">待回复</option>
+            <option value="replied" data-i18n="pl.fbReplied">已回复</option><option value="resolved" data-i18n="pl.fbResolved">已解决</option>
           </select>
         </div>
         <div class="fam-card listing">
           <div class="sub-tabs-bar">
-            <button class="sub-tab-btn active" data-mail="inbox">家长留言</button>
-            <button class="sub-tab-btn" data-mail="outbox">邮件发件箱</button>
+            <button class="sub-tab-btn active" data-mail="inbox" data-i18n="pl.fbInbox">家长留言</button>
+            <button class="sub-tab-btn" data-mail="outbox" data-i18n="pl.fbOutbox">邮件发件箱</button>
           </div>
           <div id="fbList" class="rows"></div>
           <div id="outbox" class="hidden">
@@ -144,11 +155,11 @@
         </div>
       </section>
       <section class="tab-pane hidden" id="tab-settings">
-        <div class="page-header"><h1>系统设置</h1></div>
+        <div class="page-header"><h1 data-i18n="pl.tabSettings">系统设置</h1></div>
         <div class="fam-card listing">
           <div class="sub-tabs-bar">
-            <button class="sub-tab-btn active" data-config="site">站点与接入</button>
-            <button class="sub-tab-btn" data-config="logs">审计日志</button>
+            <button class="sub-tab-btn active" data-config="site" data-i18n="pl.cfgSite">站点与接入</button>
+            <button class="sub-tab-btn" data-config="logs" data-i18n="pl.cfgLogs">审计日志</button>
           </div>
           <div id="configList" class="rows"></div>
           <div id="opsLogsList" class="rows hidden"></div>
@@ -160,127 +171,127 @@
   <dialog id="panel" class="drawer-panel" aria-labelledby="panelTitle">
     <div class="drawer-head">
       <div><h2 id="panelTitle"></h2><p class="drawer-sub" id="panelSub"></p></div>
-      <button class="icon-close-btn" id="closePanel" aria-label="关闭" autofocus>×</button>
+      <button class="icon-close-btn" id="closePanel" aria-label="关闭" data-i18n-aria="pl.close" autofocus>×</button>
     </div>
     <div class="drawer-body">
       <div id="dynamic"></div>
       <form id="stageForm" class="auth-form hidden">
         <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-          <label>阶段 ID <input id="stId" required placeholder="例如 teen_12_15"></label>
-          <label>编号 <input id="stCode" required placeholder="如：S5"></label>
+          <label><span data-i18n="pl.fStageId">阶段 ID</span> <input id="stId" required placeholder="例如 teen_12_15" data-i18n-placeholder="pl.fStageIdPh"></label>
+          <label><span data-i18n="pl.fStageCode">编号</span> <input id="stCode" required placeholder="如：S5" data-i18n-placeholder="pl.fStageCodePh"></label>
         </div>
         <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-          <label>阶段名 <input id="stName" required placeholder="如：少年拓展"></label>
-          <label>年龄段 <input id="stAgeLabel" placeholder="如：12–15 岁"></label>
+          <label><span data-i18n="pl.fStageName">阶段名</span> <input id="stName" required placeholder="如：少年拓展" data-i18n-placeholder="pl.fStageNamePh"></label>
+          <label><span data-i18n="pl.fAgeLabel">年龄段</span> <input id="stAgeLabel" placeholder="如：12–15 岁" data-i18n-placeholder="pl.fAgeLabelPh"></label>
         </div>
         <div class="grid-two" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
-          <label>界面模式
+          <label><span data-i18n="pl.fUiMode">界面模式</span>
             <select id="stUiMode" style="padding:8px;border:1.5px solid var(--border);border-radius:10px;">
-              <option value="islands">主题岛闯关</option>
-              <option value="toybox">幼儿玩具箱</option>
+              <option value="islands" data-i18n="pl.modeIslands">主题岛闯关</option>
+              <option value="toybox" data-i18n="pl.modeToybox">幼儿玩具箱</option>
             </select>
           </label>
-          <label>默认护眼(分) <input id="stWorkMin" type="number" min="5" max="60" value="20"></label>
-          <label>休息(分) <input id="stBreakMin" type="number" min="1" max="30" value="5"></label>
+          <label><span data-i18n="pl.fWorkMin">默认护眼(分)</span> <input id="stWorkMin" type="number" min="5" max="60" value="20"></label>
+          <label><span data-i18n="pl.fBreakMin">休息(分)</span> <input id="stBreakMin" type="number" min="1" max="30" value="5"></label>
         </div>
         <div class="grid-two" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
-          <label>图标 <input id="stIcon" value="🧭"></label>
-          <label>主色 <input id="stColor" value="#0ea5e9"></label>
-          <label>排序 <input id="stSort" type="number" value="60"></label>
+          <label><span data-i18n="pl.fIcon">图标</span> <input id="stIcon" value="🧭"></label>
+          <label><span data-i18n="pl.fColor">主色</span> <input id="stColor" value="#0ea5e9"></label>
+          <label><span data-i18n="pl.fSort">排序</span> <input id="stSort" type="number" value="60"></label>
         </div>
-        <label>阶段说明 <input id="stSummary" placeholder="简要说明该阶段的定位与目标"></label>
-        <label class="inline-check"><input id="stEnabled" type="checkbox" checked> 启用该阶段</label>
+        <label><span data-i18n="pl.fStageSummary">阶段说明</span> <input id="stSummary" placeholder="简要说明该阶段的定位与目标" data-i18n-placeholder="pl.fStageSummaryPh"></label>
+        <label class="inline-check"><input id="stEnabled" type="checkbox" checked> <span data-i18n="pl.fStageEnabled">启用该阶段</span></label>
       </form>
       <form id="islandForm" class="auth-form hidden">
         <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-          <label>主题/岛屿 ID <input id="islId" placeholder="如：science"></label>
-          <label>标题 <input id="islTitle" required placeholder="科学岛"></label>
+          <label><span data-i18n="pl.fIslandId">主题/岛屿 ID</span> <input id="islId" placeholder="如：science" data-i18n-placeholder="pl.fIslandIdPh"></label>
+          <label><span data-i18n="pl.fTitle">标题</span> <input id="islTitle" required placeholder="科学岛" data-i18n-placeholder="pl.fIslandTitlePh"></label>
         </div>
         <div class="grid-two" style="grid-template-columns:1fr 1fr 1fr;gap:8px;">
-          <label>图标 <input id="islIcon" value="🏝️"></label>
-          <label>主色 <input id="islColor" value="#0ea5e9"></label>
-          <label>排序 <input id="islSort" type="number" value="60"></label>
+          <label><span data-i18n="pl.fIcon">图标</span> <input id="islIcon" value="🏝️"></label>
+          <label><span data-i18n="pl.fColor">主色</span> <input id="islColor" value="#0ea5e9"></label>
+          <label><span data-i18n="pl.fSort">排序</span> <input id="islSort" type="number" value="60"></label>
         </div>
-        <label class="inline-check"><input id="islEnabled" type="checkbox" checked> 启用主题</label>
+        <label class="inline-check"><input id="islEnabled" type="checkbox" checked> <span data-i18n="pl.fIslandEnabled">启用主题</span></label>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;">
-          <span style="color:var(--muted);font-weight:700;">归属阶段：</span>
+          <span style="color:var(--muted);font-weight:700;" data-i18n="pl.fStages">归属阶段：</span>
           <span id="islStagesBox" style="display:inline-flex;flex-wrap:wrap;gap:10px;"></span>
         </div>
       </form>
       <form id="nodeForm" class="auth-form hidden">
         <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-          <label>关卡 ID <input id="ndId" placeholder="留空自动生成"></label>
-          <label>所属主题 <select id="ndIsland" required></select></label>
+          <label><span data-i18n="pl.fNodeId">关卡 ID</span> <input id="ndId" placeholder="留空自动生成" data-i18n-placeholder="pl.fAutoId"></label>
+          <label><span data-i18n="pl.fNodeIsland">所属主题</span> <select id="ndIsland" required></select></label>
         </div>
         <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-          <label>关卡名 <input id="ndTitle" required></label>
-          <label>模块 <input id="ndModule" value="custom" placeholder="ai / custom / hanzi / rongbao"></label>
+          <label><span data-i18n="pl.fNodeTitle">关卡名</span> <input id="ndTitle" required></label>
+          <label><span data-i18n="pl.fModule">模块</span> <input id="ndModule" value="custom" placeholder="ai / custom / hanzi / rongbao"></label>
         </div>
-        <label>内容条目 keys（逗号分隔）<input id="ndKeys" placeholder="ai_s1,ai_s2,ai_s3"></label>
+        <label><span data-i18n="pl.fNodeKeys">内容条目 keys（逗号分隔）</span><input id="ndKeys" placeholder="ai_s1,ai_s2,ai_s3"></label>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;">
-          <span style="color:var(--muted);font-weight:700;">适用阶段：</span>
+          <span style="color:var(--muted);font-weight:700;" data-i18n="pl.fApplyStages">适用阶段：</span>
           <span id="ndStagesBox" style="display:inline-flex;flex-wrap:wrap;gap:10px;"></span>
         </div>
       </form>
       <form id="itemForm" class="auth-form hidden">
         <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-          <label>条目 key <input id="itKey" required placeholder="ai_s1"></label>
-          <label>模块 <input id="itModule" value="custom"></label>
+          <label><span data-i18n="pl.fItemKey">条目 key</span> <input id="itKey" required placeholder="ai_s1"></label>
+          <label><span data-i18n="pl.fModule">模块</span> <input id="itModule" value="custom"></label>
         </div>
-        <label>标题 <input id="itTitle" required></label>
+        <label><span data-i18n="pl.fTitle">标题</span> <input id="itTitle" required></label>
         <label>Payload JSON <textarea id="itPayload" rows="9">{"prompt":"","options":["A","B"],"answer_index":0,"explain":""}</textarea></label>
-        <label>排序 <input id="itSort" type="number" value="10"></label>
-        <label class="inline-check"><input type="checkbox" id="itEnabled" checked> 启用条目</label>
+        <label><span data-i18n="pl.fSort">排序</span> <input id="itSort" type="number" value="10"></label>
+        <label class="inline-check"><input type="checkbox" id="itEnabled" checked> <span data-i18n="pl.fItemEnabled">启用条目</span></label>
       </form>
       <form id="registrationForm" class="auth-form hidden">
-        <label class="inline-check"><input id="regEnabled" type="checkbox"> 开放新家庭自助注册</label>
-        <label>注册提示语 <input id="regNotice" type="text" maxlength="200"></label>
+        <label class="inline-check"><input id="regEnabled" type="checkbox"> <span data-i18n="pl.fRegEnabled">开放新家庭自助注册</span></label>
+        <label><span data-i18n="pl.fRegNotice">注册提示语</span> <input id="regNotice" type="text" maxlength="200"></label>
       </form>
       <form id="site_profileForm" class="auth-form hidden">
-        <label>站点标题 <input id="spTitle" type="text" maxlength="60"></label>
-        <label>副标题 <input id="spTagline" type="text" maxlength="120"></label>
-        <label>开源说明 <textarea id="spOsNote" rows="2"></textarea></label>
-        <label>开源仓库 URL <input id="spRepo" type="url" placeholder="https://github.com/..."></label>
+        <label><span data-i18n="pl.fSpTitle">站点标题</span> <input id="spTitle" type="text" maxlength="60"></label>
+        <label><span data-i18n="pl.fSpTagline">副标题</span> <input id="spTagline" type="text" maxlength="120"></label>
+        <label><span data-i18n="pl.fSpOsNote">开源说明</span> <textarea id="spOsNote" rows="2"></textarea></label>
+        <label><span data-i18n="pl.fSpRepo">开源仓库 URL</span> <input id="spRepo" type="url" placeholder="https://github.com/..."></label>
       </form>
       <form id="donationForm" class="auth-form hidden">
-        <label class="inline-check"><input id="dnEnabled" type="checkbox"> 启用自愿捐赠展示</label>
-        <label>捐赠标题 <input id="dnHeadline" type="text"></label>
-        <label>捐赠链接 URL <input id="dnUrl" type="url"></label>
+        <label class="inline-check"><input id="dnEnabled" type="checkbox"> <span data-i18n="pl.fDnEnabled">启用自愿捐赠展示</span></label>
+        <label><span data-i18n="pl.fDnHeadline">捐赠标题</span> <input id="dnHeadline" type="text"></label>
+        <label><span data-i18n="pl.fDnUrl">捐赠链接 URL</span> <input id="dnUrl" type="url"></label>
       </form>
       <form id="smtpForm" class="auth-form hidden">
-        <label class="inline-check"><input id="smtpEnabled" type="checkbox"> 启用回复邮件通知</label>
+        <label class="inline-check"><input id="smtpEnabled" type="checkbox"> <span data-i18n="pl.fSmtpEnabled">启用回复邮件通知</span></label>
         <div class="grid-two" style="grid-template-columns:2fr 1fr;gap:8px;">
-          <label>SMTP 主机 <input id="smtpHost" placeholder="smtp.example.com"></label>
-          <label>端口 <input id="smtpPort" type="number" value="587"></label>
+          <label><span data-i18n="pl.fSmtpHost">SMTP 主机</span> <input id="smtpHost" placeholder="smtp.example.com"></label>
+          <label><span data-i18n="pl.fSmtpPort">端口</span> <input id="smtpPort" type="number" value="587"></label>
         </div>
-        <label class="inline-check"><input id="smtpTls" type="checkbox" checked> 使用 STARTTLS</label>
+        <label class="inline-check"><input id="smtpTls" type="checkbox" checked> <span data-i18n="pl.fSmtpTls">使用 STARTTLS</span></label>
         <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-          <label>用户名 <input id="smtpUser"></label>
-          <label>密码（留空不改）<input id="smtpPw" type="password"></label>
+          <label><span data-i18n="pl.fSmtpUser">用户名</span> <input id="smtpUser"></label>
+          <label><span data-i18n="pl.fSmtpPw">密码（留空不改）</span><input id="smtpPw" type="password"></label>
         </div>
         <div class="grid-two" style="grid-template-columns:1fr 1fr;gap:8px;">
-          <label>发件邮箱 <input id="smtpFromEmail" type="email"></label>
-          <label>发件人名称 <input id="smtpFromName" value="慢慢学院"></label>
+          <label><span data-i18n="pl.fSmtpFromEmail">发件邮箱</span> <input id="smtpFromEmail" type="email"></label>
+          <label><span data-i18n="pl.fSmtpFromName">发件人名称</span> <input id="smtpFromName" value="慢慢学院"></label>
         </div>
       </form>
       <section id="agent" class="hidden">
-        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);">可读写公共课程 CMS 与回复全站留言，仅提供给受信任的工具。</p>
+        <p style="margin:0 0 8px;font-size:12.5px;color:var(--muted);" data-i18n="pl.agentDesc">可读写公共课程 CMS 与回复全站留言，仅提供给受信任的工具。</p>
             <div id="platNewTokenBox" class="token-reveal-box hidden">
-              <strong>新生成的平台 Token（仅本次显示明文）：</strong>
+              <strong data-i18n="pl.agentNewTok">新生成的平台 Token（仅本次显示明文）：</strong>
               <code id="platNewTokenVal"></code>
             </div>
-            <div style="font-size:13px;margin-bottom:8px;">当前 Token：<b id="platTokenPreview">未生成</b></div>
+            <div style="font-size:13px;margin-bottom:8px;"><span data-i18n="pl.agentCurTok">当前 Token：</span><b id="platTokenPreview">未生成</b></div>
             <div class="row-actions" style="margin-bottom:10px;">
-              <button class="btn primary sm" id="platRegenTokBtn" type="button">生成 / 重置平台 Token</button>
-              <button class="btn ghost sm" id="platClearTokBtn" type="button">清空 Token</button>
+              <button class="btn primary sm" id="platRegenTokBtn" type="button" data-i18n="pl.agentRegen">生成 / 重置平台 Token</button>
+              <button class="btn ghost sm" id="platClearTokBtn" type="button" data-i18n="pl.agentClear">清空 Token</button>
             </div>
             <pre class="code-pre" id="platAgentGuide"></pre>
       </section>
       <form id="packForm" class="auth-form hidden">
-        <button class="btn" id="exportPackBtn" type="button">导出课程包 JSON</button>
-        <p class="page-sub">包含主题、关卡和条目。阶段定义需单独维护。导入会更新相同 ID 或 key 的内容，建议先导出备份。</p>
-        <label>选择课程包 <input type="file" id="packFile" accept=".json,application/json"></label>
-        <label>或粘贴 JSON <textarea required rows="9" id="packText"></textarea></label>
+        <button class="btn" id="exportPackBtn" type="button" data-i18n="pl.packExport">导出课程包 JSON</button>
+        <p class="page-sub" data-i18n="pl.packNote">包含主题、关卡和条目。阶段定义需单独维护。导入会更新相同 ID 或 key 的内容，建议先导出备份。</p>
+        <label><span data-i18n="pl.packFile">选择课程包</span> <input type="file" id="packFile" accept=".json,application/json"></label>
+        <label><span data-i18n="pl.packPaste">或粘贴 JSON</span> <textarea required rows="9" id="packText"></textarea></label>
       </form>
     </div>
     <div class="hidden notice-danger" role="alert" id="panelError"></div>
@@ -289,11 +300,12 @@
   <dialog id="confirmation" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle"></h2><p id="confirmText"></p>
     <form method="dialog" class="row-actions">
-      <button class="btn" value="cancel" autofocus>取消</button>
+      <button class="btn" value="cancel" autofocus data-i18n="pl.cancel">取消</button>
       <button class="btn danger" value="ok" id="accept"></button>
     </form>
   </dialog>
   <div class="toast hidden" role="status" id="toast"></div>
+  <script src="/assets/i18n.js"></script>
   <script src="/assets/metric-help.js"></script>
   <script src="/platform.js"></script>
 </body>

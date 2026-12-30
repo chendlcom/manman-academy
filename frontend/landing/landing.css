@@ -113,6 +113,13 @@ a {
   color: var(--teal);
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -890,6 +897,44 @@ a {
   .header-nav {
     display: none;
   }
+  .header-inner {
+    gap: 8px;
+  }
+  .brand {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .brand-text {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .header-right {
+    gap: 6px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+  .header-actions .btn-text {
+    padding: 5px 5px;
+    font-size: 12px;
+  }
+  .header-actions .btn-sm {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .brand-text strong {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-text small {
+    display: none;
+  }
+  .brand-mark svg {
+    width: 30px;
+    height: 30px;
+  }
   .section {
     padding: 46px 0;
   }
@@ -902,5 +947,19 @@ a {
   .manifesto-box,
   .auth-card {
     padding: 22px 18px;
+  }
+}
+@media (max-width: 380px) {
+  .header-inner {
+    gap: 6px;
+  }
+  .header-right {
+    gap: 4px;
+  }
+  .brand-text small {
+    display: none;
+  }
+  .header-actions .btn-text {
+    display: none;
   }
 }

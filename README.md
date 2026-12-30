@@ -1,174 +1,148 @@
-# 慢慢学院（Manman Academy）
+**English** | [简体中文](README.zh-CN.md)
 
-> **不着急，慢慢来，把世界真的弄懂。**
+# Manman Academy
+
+> **Slow down, take your time, and truly understand the world.**
 >
-> 我们不在乎孩子考多少分，而在乎孩子真的学习并理解了什么。在 AI 时代，真正稀缺的是独立思想、愿意追问到底的钻研精神，以及具备活力的生活态度。
+> We care less about test scores and more about what children truly learn and understand. In the AI era, what lasts is independent thinking, curiosity to keep asking why, and an energetic love for life.
 
-慢慢学院是一个永久免费、无广告、家庭数据严格隔离的互动陪学 Web 应用，专为 iPad、安卓/鸿蒙平板与桌面浏览器优化。
+Manman Academy is a permanently free, ad-free, strictly family-isolated interactive co-learning web app designed for iPad, Android/HarmonyOS tablets, and desktop browsers.
 
-**在线访问地址：[https://mma.devinchen.cc/](https://mma.devinchen.cc/)**（注册家庭账号后直达孩子学习主页；支持「添加到主屏幕」无地址栏全屏使用）
+**Live App: [https://mma.devinchen.cc/](https://mma.devinchen.cc/)** (sign up to jump straight into your child's play home; add to Home Screen for full-screen use).
 
-## 界面预览
+## Highlights
 
-以下画面来自本地演示环境，家庭、孩子与练习记录均为虚构数据。
+- **Chinese (Mandarin) Learning Support**:
+  - **52 high-frequency Hanzi characters** with animated stroke-order demos, outline tracing, freehand checks that catch reversed strokes, and printable A4 tracing worksheets (`/api/edu/print-sheet`).
+  - **16 Mandarin Pinyin ear-training pairs** focused on commonly confused front/back nasal endings (`an/ang`, `en/eng`, `in/ing`) with visual tongue-position guides.
+  - **Bilingual S1 sensory cards** for ages 1.5–3 (sounds, colors, shapes, habits, and Chinese-English nursery rhymes).
+- **Math, English & AI Literacy**: Make-10 & Break-10 ten-frames, Direction & Position (anchor-first two-step reasoning), clocks & coins, English listening, AI thinking basics, and reinforcement mini-games.
+- **Bilingual UI (中文 / EN)**: All ends — Landing (`/` / `/home`), Play Home (`/play`), Family Admin (`/family`), Platform Admin (`/platform`), Admin Portal (`/admin`), and metric help (`!`) popovers — default to Chinese and switch cleanly to English with persistent `localStorage` state.
+- **Thoughtful Progression & Eye Care**: Cross-stage cumulative stars (`Lv.1–Lv.20`), daily per-stage gain caps (`S1: 6 / S2: 15 / S3+: 30`), same-day/same-stage wrong-answer deduction limits that protect prior progress, real-timestamp study time estimates, and built-in eye-break timers.
 
-### 孩子学习主页
+## Preview
 
-在左上角解锁并切换孩子后，刷新当前标签页会回到这个孩子的学习主页。不同标签页可以各自选择孩子，家庭默认档案不变。切换家庭或原档案被归档后，页面会使用当前家庭可用的默认档案。监护人模拟不会覆盖孩子的选择，刷新后仍需重新解锁才能切换角色。
+All screenshots below come from an isolated local demo environment with fictional family and learner data.
 
-左上角圆环显示当前等级和升级进度，旁边的星星跨天、跨阶段累计。选错只扣当天在该阶段攒的星星。每个阶段达到每日获星上限后，当天继续练习不加星也不扣星。点击等级可查看 20 级成长路线。地图上的星星单独记录当前阶段各岛的通关进度。
+### Child Play Home
 
-![S3 学习主页，显示成长等级、累计星星、护眼倒计时和五个主题岛](.github/screenshots/play-student.png)
+Unlocking the top-left switcher remembers the selected child per browser tab across refreshes without modifying the family default. Guardian preview mode and unlock state never persist after refresh.
 
-### 家庭管理后台
+![S3 Play Home showing level ring, cumulative stars, eye-break timer, and five islands](.github/screenshots/play-student.png)
 
-「家庭与孩子」把每个孩子的阶段、等级和近 7 天练习放在一张卡片里。点「成长数据」可查看趋势，点「编辑档案」再调整偏好。各主要指标旁设有圆形 `!` 说明图标，悬停或点击即可查看含义与算法（平台后台与学习主页家长弹窗同款）。
+### Family Admin
 
-![家庭与孩子，两个孩子分别使用 S3 和 S2](.github/screenshots/family-admin.png)
+**Family & Kids** puts each child's stage, level, and 7-day rhythm on one card. Every key metric includes a circled `!` button (hover or tap) explaining its meaning, formula, and caveats.
+
+![Family & Kids dashboard with S3 and S2 child cards](.github/screenshots/family-admin.png)
 
 <details>
-<summary>查看「过程与 AI 辅导」的每日趋势与模块分布</summary>
+<summary>View Progress & AI Coaching trends and star-protection rules</summary>
 
-按孩子切换近 7、14 或 30 天，比较练习量、陪学时长和独立完成率。点趋势图上的日期查看当天明细。
+Switch between 7, 14, or 30 days per child to compare attempts, estimated study time, and independence rate. Tap any date bar or point to inspect daily details.
 
-![近 14 天成长数据和每日趋势](.github/screenshots/family-analytics.png)
+![14-day growth analytics and daily trend chart](.github/screenshots/family-analytics.png)
+
+Open **Star Rules** inside **Progress & AI** or **About** to review daily caps, same-day deduction limits, and the 20-level progression ladder.
+
+![Parent view of star earning rules, protection caps, and level ladder](.github/screenshots/family-level-rules.png)
 
 </details>
 
+### Platform Admin
+
+**Families** displays platform totals, registry filters, and first-level **Agent API** and **LLM** status indicators. Click the row triangle to expand inline and compare each child's level, stars, and practice stats across multiple families.
+
+![Platform Admin registry showing Agent API, LLM, and family status](.github/screenshots/platform-admin.png)
+
 <details>
-<summary>查看家长端的等级与星星保护说明</summary>
+<summary>View inline family details and shared curriculum management</summary>
 
-在「过程与 AI 辅导」点击「规则说明」，或从「关于」页底部打开。每日上限按当天获得的星星计算，扣星不会增加可获星的额度。
+![Inline expanded family row showing child levels, stars, and learning stats](.github/screenshots/platform-detail.png)
 
-![家长端的获星规则、扣星保护与成长阶梯](.github/screenshots/family-level-rules.png)
+Filter **Curriculum** by age stage and expand islands to inspect or edit lessons, stages, and items.
+
+![Platform Admin Curriculum view filtered to S3](.github/screenshots/platform-cms.png)
 
 </details>
 
-### 平台管理后台
+See [docs/PLATFORM_ADMIN.md](docs/PLATFORM_ADMIN.md) for detailed operations and metric definitions.
 
-「家庭概览」显示注册家庭、在用角色、累计练习和待回复留言。注册家庭列表直接显示每户的 Agent API 开启状态和 LLM 配置状态，窄屏时显示在家庭名下方。点击行首三角或家庭所在行，就能在下方查看每个孩子的当前等级、跨阶段累计星星和练习统计。可以同时展开多户对照。联系方式默认收起。
-
-![注册家庭列表中的 Agent API、LLM 与家庭状态](.github/screenshots/platform-admin.png)
-
-<details>
-<summary>查看家庭详情与公共课程管理</summary>
-
-![注册家庭行内展开，对照孩子的等级、星星和练习统计](.github/screenshots/platform-detail.png)
-
-在「公共课程」选择阶段，展开主题查看所属关卡。阶段维护和条目库各有独立入口。
-
-![筛选 S3 后展开英语岛，查看关卡](.github/screenshots/platform-cms.png)
-
-</details>
-
-更多操作见[平台管理后台使用说明](docs/PLATFORM_ADMIN.md)。
-
-## 目录结构
-
-代码库严格分为 **前端（`frontend/`）**、**后端（`backend/`）**、**运维工具（`ops/`）** 三大部分：
+## Project Structure
 
 ```text
 manman-academy/
 ├── frontend/
-│   ├── landing/       # 未登录首页：纯产品介绍 + 家长注册/登录入口（/、/home 与 /about）
-│   ├── play/          # 孩子学习主页（登录后 / 直达，含 S1 玩具箱与 S2/S3 群岛）
-│   ├── family/        # 家庭管理后台（/family，家庭账号登录）
-│   ├── platform/      # 平台管理后台（/platform，家庭概览、公共课程、留言中心、系统设置）
-│   ├── admin/         # 后台入口选择页（/admin）
-│   └── assets/        # 自托管静态资源：art/、audio/（311 条 MP3）、vendor/（hanzi-writer）
+│   ├── landing/       # Public intro & sign-in/sign-up page (/, /home, /about)
+│   ├── play/          # Child Play Home (S1 toybox + S2/S3 interactive islands)
+│   ├── family/        # Family Admin (/family)
+│   ├── platform/      # Platform Admin (/platform)
+│   ├── admin/         # Admin Portal selector (/admin)
+│   └── assets/        # Self-hosted art/, audio/ (311 MP3s), vendor/, i18n.*, metric-help.*
 ├── backend/
-│   ├── src/           # 统一 TypeScript + Hono 后端（worker.ts / node-server.ts / app.ts / db / lib / services / data）
-│   ├── migrations/    # Cloudflare D1 / SQLite 建表与纯净课程种子 SQL
-│   └── tests/         # 单元测试（api.test.ts）
+│   ├── src/           # Unified TypeScript + Hono backend (Cloudflare Workers + Node 22)
+│   ├── migrations/    # D1 / SQLite schema and curriculum seed SQL
+│   └── tests/         # Unit & API tests (api.test.ts)
 ├── ops/
-│   ├── DEPLOY.md      # 部署方案（第一期：零费用 Cloudflare Workers + D1 + Static Assets）
-│   ├── scripts/       # cf_init_d1.sh, run_local.sh, backup_db.sh, restore_db.sh, healthcheck.sh, build_assets.py
-│   ├── deploy/        # wrangler.toml.example, Dockerfile, docker-compose.yml, nginx.conf.example, systemd & launchd 示例
-│   └── .env.example   # 运行环境变量模板
-├── docs/
-│   ├── PLATFORM_ADMIN.md # 平台操作、统计口径和截图更新
-│   └── LEVEL_SYSTEM.md # 等级与获星机制说明（Lv.1–Lv.20、防刷分、选错扣星与时长口径）
-└── README.md
+│   ├── DEPLOY.md      # Zero-cost Cloudflare Workers + D1 + Static Assets deployment guide
+│   ├── scripts/       # cf_init_d1.sh, run_local.sh, backup_db.sh, restore_db.sh, build_assets.py
+│   └── deploy/        # Wrangler, Docker, Nginx, systemd & launchd templates
+└── docs/
+    ├── PLATFORM_ADMIN.md
+    └── LEVEL_SYSTEM.md
 ```
 
-## 核心路由与登录流转
+## Core Routes
 
-| 序号 | 路径 | 访问状态 | 页面内容 |
+| # | Route | Access | Purpose |
 | --- | --- | --- | --- |
-| 1 | `/` | 未登录 | 慢慢学院纯介绍页 + 注册（含孩子阶段 S1–S3 选择）/ 登录 |
-| 2 | `/` | 已登录 | 直接呈现孩子的学习主页（iPad 添加到主屏幕后秒进） |
-| 3 | `/home`（兼容 `/about`） | 任意 | 始终展示介绍页，便于已登录家长随时查看或分享给朋友 |
-| 4 | `/family` | 已登录 | 家庭与孩子、阶段与主题、过程与 AI 辅导、留言反馈、关于 |
-| 5 | `/platform` | 管理员 | 家庭概览、公共课程、留言中心、系统设置，使用独立的平台账号登录 |
-| 6 | `/api/edu/health` | 公开 | 服务健康检查（含音频数量与模式状态） |
+| 1 | `/` | Guest | Public landing page with registration (S1–S3 stage picker) & sign-in |
+| 2 | `/` | Signed in | Direct child Play Home (ideal for iPad Home Screen) |
+| 3 | `/home` (`/about`) | Any | Always shows the landing/intro page |
+| 4 | `/family` | Signed in | Family & Kids, Stages & Themes, Progress & AI, Feedback, About |
+| 5 | `/platform` | Admin | Families overview, Curriculum CMS, Feedback & Outbox, Settings |
+| 6 | `/api/edu/health` | Public | Health check including audio clip count and runtime mode |
 
-> 默认以**公网安全模式**运行（`MANMAN_ALLOW_UNCLAIMED_DEFAULT=0`），未登录访问受保护 API 一律返回 `401`。
+## Documentation
 
-## 产品与机制文档
+- [Platform Admin Guide](docs/PLATFORM_ADMIN.md) — family lookup, curriculum CMS, feedback/email, settings, and audit logs.
+- [Level & Star System (Lv.1–Lv.20)](docs/LEVEL_SYSTEM.md) — daily caps (`S1: 6 / S2: 15 / S3+: 30`), same-day/same-stage star protection, estimated study minutes, and the 20-level ladder.
 
-- [平台管理后台使用说明](docs/PLATFORM_ADMIN.md)涵盖家庭详情、公共课程、留言、系统设置与审计。
-- [等级与获星机制说明（Lv.1–Lv.20）](docs/LEVEL_SYSTEM.md)：累计星星、防重复刷分、分阶段日上限（S1:6 / S2:15 / S3+:30）、历史星星与跨阶段保护、陪学时长估算口径与 20 级成长阶梯表。
+## Local Development & Tests
 
-## 本地启动与测试
-
-需要 Node.js 22+（内置 `node:sqlite`，零原生编译依赖）。
+Requires Node.js 22+ (built-in `node:sqlite`, zero native build step).
 
 ```bash
-# 1. 安装依赖（首次）
 npm install
+./ops/scripts/run_local.sh    # Local Node server at http://127.0.0.1:8788
 
-# 2. 启动本机 Node 服务（默认 http://127.0.0.1:8788）
-./ops/scripts/run_local.sh
-
-# 3. 本地模拟 Cloudflare Workers + D1
+# Local Cloudflare Workers + D1 simulation
 npm run cf:init:local
 npm run dev:cf
 
-# 4. 类型检查与单元测试
+# Typecheck and automated tests
 npm run typecheck
 npm test
 ```
 
-## 运维与部署
+## Deployment
 
-- **第一期上线方案（零费用 Cloudflare：Workers + D1 + Static Assets）**：见 [ops/DEPLOY.md](ops/DEPLOY.md)。复制[入口模板](ops/deploy/wrangler.toml.example)与[内部 API 模板](ops/deploy/wrangler.api.toml.example)，两者绑定同一个 D1。`npm run cf:deploy` 先部署内部 API，再部署入口。
-- **数据库备份与恢复**：
-  ```bash
-  ./ops/scripts/backup_db.sh
-  ./ops/scripts/restore_db.sh backups/manman_academy-YYYYMMDD-HHMMSS.db.gz
-  ```
-- **重建语音与笔顺资源**（幂等，已有文件自动跳过）：
-  ```bash
-  python3 ops/scripts/build_assets.py
-  ```
+See [ops/DEPLOY.md](ops/DEPLOY.md) for the dual-Worker Cloudflare deployment (`manman-academy-api` + `manman-academy` with D1 and Static Assets). Run `npm run cf:deploy` to deploy both workers in order.
 
-## 关于作者
+## About the Author
 
-**德文陈（Devin Chen）**——创业者、内容创作者、AI 研究者、慢慢学院发起人。
+**Devin Chen** — Entrepreneur, creator, AI researcher, and initiator of Manman Academy.
 
-2007 年进入软件行业，曾先后在**阿里巴巴（资深开发）**、**华为（技术专家）**长期从事软件架构、工程能力、质量效率与大型研发组织实践。2025 年离开大厂后投入真实创业、内容创作与 AI 研究，发起健康与品质商品严选平台「汤姆店」，并结合家庭陪学实践持续打磨免费的「慢慢学院」。
+In the software industry since 2007, previously at **Alibaba (Senior Engineer)** and **Huawei (Technical Expert)** working on software architecture and engineering efficiency. Since 2025, building real-world ventures (including **TomMall**) and refining the free, open-source Manman Academy alongside his own two kids.
 
-长期关注 AI 与科技趋势、中年与职场转型、创业与商业实践，以及人在变化中的认知与成长。
+- Website: [https://devinchen.cc/](https://devinchen.cc/)
+- Live App: [https://mma.devinchen.cc/](https://mma.devinchen.cc/)
 
-- 个人主页：[https://devinchen.cc/](https://devinchen.cc/)
-- 慢慢学院在线版：[https://mma.devinchen.cc/](https://mma.devinchen.cc/)
-- 内容平台：公众号 · 视频号 · 抖音（搜索 **德文陈**）
+## Changelog
 
-## 变更记录
-
-| 序号 | 日期 | 变更说明 |
+| # | Date | Summary |
 | --- | --- | --- |
-| 1 | 2026-12-28 | 初始化慢慢学院独立代码库（前端 / 后端 / 运维工具三分结构），新增纯介绍落地页与注册直达孩子主页流转。 |
-| 2 | 2026-12-28 | 移除 `docs/` 目录，将部署方案迁至 `ops/DEPLOY.md` 并改为第一期零费用 Cloudflare（Workers + D1 + R2）方案。 |
-| 3 | 2026-12-29 | 后端统一迁移为 TypeScript + Hono（Cloudflare Workers + D1 与本机 Node 22 + `node:sqlite` 双运行），移除旧 Python 后端与废弃 `admin.js`。 |
-| 4 | 2026-12-29 | 补充在线访问地址 `https://mma.devinchen.cc/`、更新 `/home` 路由说明，并新增作者德文陈介绍。 |
-| 5 | 2026-12-29 | 修正标语为「把世界真的弄懂」，并新增学生端、家庭管理端、平台管理端三张脱敏演示截图。 |
-| 6 | 2026-12-29 | 更新双 Worker 部署入口。 |
-| 7 | 2026-12-30 | 新增 [docs/LEVEL_SYSTEM.md](docs/LEVEL_SYSTEM.md)，完整记录 Lv.1–Lv.20 等级阶梯、获星防刷、选错扣星与时长估算口径并链接至 README。 |
-| 8 | 2026-12-30 | 平台管理后台按家庭后台样式重新分层，统一近 7 天练习口径，更新三端截图与操作说明。 |
-| 9 | 2026-12-30 | 注册家庭恢复行首三角展开，更新概览和行内详情截图。 |
-| 10 | 2026-12-30 | 注册家庭列表新增 Agent API 和 LLM 状态，更新概览与展开截图。 |
-| 11 | 2026-12-30 | 注册家庭展开后显示孩子的等级与累计星星，更新详情截图和统计说明。 |
-| 12 | 2026-12-30 | 新增当日同阶段扣星限制和达到日上限后的星星保护，更新规则说明。 |
-| 13 | 2026-12-30 | 学习主页刷新时恢复当前标签页选中的孩子，按登录家庭核对档案。 |
-| 14 | 2026-12-30 | 在家庭后台、平台后台与学习主页家长弹窗的指标旁新增圆形 `!` 含义与算法说明弹层。 |
+| 1 | 2026-12-28 | Initialized standalone repository (`frontend/`, `backend/`, `ops/`) with landing page and zero-cost Cloudflare deployment docs. |
+| 2 | 2026-12-29 | Migrated backend to unified TypeScript + Hono (dual Workers + D1 and Node 22 `node:sqlite`), launched `https://mma.devinchen.cc/`. |
+| 3 | 2026-12-30 | Redesign of Family & Platform Admin consoles with inline expansion, Agent API/LLM status, Lv.1–Lv.20 star protection rules, per-tab child resume, and `!` metric help popovers. |
+| 4 | 2026-12-30 | Added bilingual (Chinese/English) switching across all ends with Chinese-learning highlights, switched default README to English with `README.zh-CN.md`, and streamlined changelogs. |

@@ -4,7 +4,77 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
+const I18N = window.MMA_I18N;
+const L = (zh, en) => (I18N ? I18N.pick(zh, en) : zh);
 const mHelp = (key) => (window.MetricHelp ? window.MetricHelp.btn(key) : '');
+
+if (I18N) {
+  I18N.setPageMeta({ titleEn: 'Family Admin · Manman Academy' });
+  I18N.register({
+    'fm.badge': '🏠 Family Admin',
+    'fm.authTitle': 'Manage Your Kids & Progress',
+    'fm.authDesc': 'Strictly isolated per family. Manage child profiles, stages, growth trends, AI coaching, and feedback.',
+    'fm.tabLogin': 'Sign In',
+    'fm.tabReg': 'Create Family',
+    'fm.tabClaim': 'Claim Family',
+    'fm.loginId': 'Email or Family Name',
+    'fm.loginIdPh': 'Enter email or family name',
+    'fm.pw': 'Password',
+    'fm.pwPh': 'At least 6 characters',
+    'fm.loginSubmit': 'Sign In to Play Home',
+    'fm.famName': 'Family Name (unique)',
+    'fm.famNamePh': 'e.g. Sunny Home',
+    'fm.email': 'Email (login & reply alerts)',
+    'fm.emailShort': 'Email (required)',
+    'fm.loginPw': 'Password (min 6 chars)',
+    'fm.setPw': 'Set Password (min 6 chars)',
+    'fm.phone': 'Phone (optional)',
+    'fm.optionalPh': 'Optional',
+    'fm.firstChild': 'First Child Nickname (optional)',
+    'fm.firstChildPh': 'Defaults to “Kiddo” if blank',
+    'fm.stageLabel': 'Child’s Current Stage',
+    'fm.s1Opt': 'S1 Sprout Sensory (1.5–3 yrs · Toybox)',
+    'fm.s2Opt': 'S2 Wonder Preschool (3–6 yrs · Numbers & Life)',
+    'fm.s3Opt': 'S3 Foundation Quest (6–8 yrs · Chinese & Math)',
+    'fm.regSubmit': 'Sign Up to Play Home',
+    'fm.claimNote': 'Existing unclaimed family data found locally. Claiming preserves all profiles and history under your password.',
+    'fm.claimSubmit': 'Claim Family & Protect Data',
+    'fm.backHome': '← Back to Home',
+    'fm.playHome': 'Play Home',
+    'fm.navAria': 'Family navigation',
+    'fm.tabFamily': 'Family & Kids',
+    'fm.tabIslands': 'Stages & Themes',
+    'fm.tabAi': 'Progress & AI',
+    'fm.tabFeedback': 'Feedback',
+    'fm.tabAbout': 'About',
+    'fm.home': 'Home',
+    'fm.enterPlay': 'Open Play',
+    'fm.logout': 'Sign Out',
+    'fm.famSub': 'Review each child’s stage and recent rhythm; edit profiles inside the side drawer.',
+    'fm.addChild': '+ Add Child',
+    'fm.childProfiles': 'Children',
+    'fm.islandsSub': 'Choose each child’s stage, default look/buddy, and enabled islands.',
+    'fm.unsaved': 'Unsaved changes',
+    'fm.enableAll': 'Enable All',
+    'fm.saveThemes': 'Save Themes',
+    'fm.stageField': 'Stage',
+    'fm.availThemes': 'Available Islands & Themes',
+    'fm.aiSub': 'Review stats and trends first, then explore AI coaching, detailed records, or API setup.',
+    'fm.exportPrompt': 'Export Prompt',
+    'fm.genAi': 'Generate with LLM',
+    'fm.aiConfig': 'AI & API Setup',
+    'fm.periodAria': 'Date range',
+    'fm.d7': '7 Days',
+    'fm.d14': '14 Days',
+    'fm.d30': '30 Days',
+    'fm.printSheet': '🖨️ A4 Hanzi Sheet',
+    'fm.fbSub': 'Send ideas, content fixes, or parenting questions. Click any thread to reply.',
+    'fm.newFb': '+ New Message',
+    'fm.aboutTitle': 'About Manman Academy',
+    'fm.aboutSub': 'Slow down, take your time, and truly understand the world.',
+    'fm.close': 'Close',
+  });
+}
 
 function islandSvg(id, fallbackIcon = '🏝️') {
   if (id === 'english') {
@@ -153,7 +223,8 @@ async function api(url, body) {
   const res = await fetch(url, opts);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || `HTTP ${res.status}`);
+    const raw = data.error || `HTTP ${res.status}`;
+    const err = new Error(I18N ? I18N.translateError(raw) : raw);
     err.status = res.status;
     throw err;
   }
@@ -169,24 +240,37 @@ function getCompanions() {
 }
 function getStyleMeta(id) {
   const list = getVisualStyles();
-  return list.find((s) => s.id === id) || list[0];
+  const base = list.find((s) => s.id === id) || list[0];
+  if (!base || !I18N) return base;
+  return { ...base, name: I18N.styleName(base.id, base.name), desc: I18N.styleDesc(base.id, base.desc) };
 }
 function getCompanionMeta(id) {
   const list = getCompanions();
-  return list.find((c) => c.id === id) || list[0];
+  const base = list.find((c) => c.id === id) || list[0];
+  if (!base || !I18N) return base;
+  return { ...base, name: I18N.companionName(base.id, base.name), desc: I18N.companionDesc(base.id, base.desc) };
 }
 function getStageMeta(stageId) {
-  return state.ageStages.find((s) => s.id === stageId)
+  const base = state.ageStages.find((s) => s.id === stageId)
     || STAGE_LABEL_FALLBACK[stageId]
     || STAGE_LABEL_FALLBACK.primary_low_6_8;
+  if (!I18N) return base;
+  return {
+    ...base,
+    name: I18N.stageName(stageId, base.name),
+    age_label: I18N.stageAge(stageId, base.age_label),
+    summary: I18N.stageSummary(stageId, base.summary),
+  };
 }
 function getStageOptionsHtml(selectedId) {
   const list = state.ageStages.length
     ? state.ageStages
     : Object.entries(STAGE_LABEL_FALLBACK).map(([id, v]) => ({ id, ...v, age_label: '' }));
-  return list.map((s) => (
-    `<option value="${esc(s.id)}" ${s.id === selectedId ? 'selected' : ''}>${esc(s.code)} ${esc(s.name)}${s.age_label ? `（${esc(s.age_label)}）` : ''}</option>`
-  )).join('');
+  return list.map((s) => {
+    const nm = I18N ? I18N.stageName(s.id, s.name) : s.name;
+    const age = I18N ? I18N.stageAge(s.id, s.age_label) : s.age_label;
+    return `<option value="${esc(s.id)}" ${s.id === selectedId ? 'selected' : ''}>${esc(s.code)} ${esc(nm)}${age ? ` (${esc(age)})` : ''}</option>`;
+  }).join('');
 }
 
 function isGuardianLearner(l) {
@@ -216,6 +300,7 @@ function shanghaiTodayStr() {
 }
 
 function formatRelativeDay(iso) {
+  if (I18N) return I18N.formatRelativeDay(iso);
   if (!iso) return '暂无';
   const day = String(iso).slice(0, 10);
   const today = shanghaiTodayStr();
@@ -232,6 +317,7 @@ function formatShortTime(iso) {
 }
 
 function formatDurationMs(ms) {
+  if (I18N) return I18N.formatDurationMs(ms);
   const n = Number(ms || 0);
   if (!n) return '—';
   if (n < 1000) return `${n}ms`;
@@ -417,14 +503,15 @@ function showDayTooltip(dayObj, clientX, clientY) {
   const tip = $('#trendTooltip');
   if (!tip || !dayObj) return;
   const modsHtml = (dayObj.modules || []).length
-    ? `<div class="trend-tooltip-mods">${dayObj.modules.map((m) => `<span>${esc(m.label)} ${m.count}</span>`).join('')}</div>`
+    ? `<div class="trend-tooltip-mods">${dayObj.modules.map((m) => `<span>${esc(I18N ? I18N.moduleLabel(m.module, m.label) : m.label)} ${m.count}</span>`).join('')}</div>`
     : '';
+  const wk = I18N ? I18N.formatWeekday(dayObj.weekday || '') : (dayObj.weekday || '');
   tip.innerHTML = `
-    <strong>${esc(dayObj.date)} · ${esc(dayObj.weekday || '')}</strong>
-    <div class="trend-tooltip-row"><span>练习次数</span><b>${dayObj.attempts} 次</b></div>
-    <div class="trend-tooltip-row"><span>预估时长</span><b>${dayObj.minutes} 分钟</b></div>
-    <div class="trend-tooltip-row"><span>独立完成率</span><b>${dayObj.independence_rate !== null ? `${dayObj.independence_rate}%` : '—'}</b></div>
-    <div class="trend-tooltip-row"><span>正确率</span><b>${dayObj.accuracy_rate !== null ? `${dayObj.accuracy_rate}%` : '—'}</b></div>
+    <strong>${esc(dayObj.date)} · ${esc(wk)}</strong>
+    <div class="trend-tooltip-row"><span>${L('练习次数', 'Attempts')}</span><b>${dayObj.attempts}${L(' 次', '')}</b></div>
+    <div class="trend-tooltip-row"><span>${L('预估时长', 'Est. Time')}</span><b>${dayObj.minutes}${L(' 分钟', ' min')}</b></div>
+    <div class="trend-tooltip-row"><span>${L('独立完成率', 'Independence')}</span><b>${dayObj.independence_rate !== null ? `${dayObj.independence_rate}%` : '—'}</b></div>
+    <div class="trend-tooltip-row"><span>${L('正确率', 'Accuracy')}</span><b>${dayObj.accuracy_rate !== null ? `${dayObj.accuracy_rate}%` : '—'}</b></div>
     ${modsHtml}
   `;
   tip.classList.remove('hidden');
@@ -517,8 +604,8 @@ function renderBrandAndBadge() {
   const f = state.family;
   const c = state.overview?.counts || {};
   if (f) {
-    $('#brandTitle').textContent = `${f.name} · 家庭后台`;
-    $('#brandSub').textContent = `${f.guardian_name || '家长'} · 数据隔离保护中`;
+    $('#brandTitle').textContent = L(`${f.name} · 家庭后台`, `${f.name} · Family`);
+    $('#brandSub').textContent = L(`${f.guardian_name || '家长'} · 数据隔离保护中`, `${f.guardian_name || 'Parent'} · Isolated`);
   }
   const fbBadge = $('#fbBadge');
   const openCnt = Number(c.open_feedback || 0);
@@ -534,31 +621,31 @@ function renderFamilySummary() {
   const metaItems = [];
   if (f.email) metaItems.push(`<span>📧 ${esc(f.email)}</span>`);
   if (f.phone) metaItems.push(`<span>📱 ${esc(f.phone)}</span>`);
-  metaItems.push(`<span>🔒 家庭数据严格隔离</span>`);
+  metaItems.push(`<span>🔒 ${L('家庭数据严格隔离', 'Strict family isolation')}</span>`);
   const memoHtml = f.notes
-    ? `<div class="fam-summary-memo">教育备忘：${esc(f.notes)}</div>`
-    : `<div class="fam-summary-memo">还没有填写家庭教育小备忘，可在右侧「编辑家庭资料」中补充。</div>`;
+    ? `<div class="fam-summary-memo">${L('教育备忘：', 'Family note: ')}${esc(f.notes)}</div>`
+    : `<div class="fam-summary-memo">${L('还没有填写家庭教育小备忘，可在右侧「编辑家庭资料」中补充。', 'No family note yet — add one via Edit Family Profile.')}</div>`;
 
   box.innerHTML = `
     <div class="fam-summary-left">
       <div class="fam-home-badge" aria-hidden="true">🏡</div>
       <div class="fam-summary-info">
         <div class="fam-summary-title">
-          <strong>${esc(f.name || '我的家庭')}</strong>
-          <span>${esc(f.guardian_name || '家长')}</span>
+          <strong>${esc(f.name || L('我的家庭', 'My Family'))}</strong>
+          <span>${esc(f.guardian_name || L('家长', 'Parent'))}</span>
         </div>
         <div class="fam-summary-meta">${metaItems.join('')}</div>
         ${memoHtml}
       </div>
     </div>
     <div class="fam-summary-actions">
-      <button class="guardian-mode-btn ${state.guardianModeEnabled ? 'is-on' : ''}" id="toggleGuardianModeBtn" type="button" aria-pressed="${state.guardianModeEnabled ? 'true' : 'false'}" title="${state.guardianModeEnabled ? '点击关闭监护人模式；开启后可在学习主页以孩子视角免锁试玩' : '点击开启监护人模式，可在学习主页免锁模拟孩子视角试玩且不记录学习数据'}">
+      <button class="guardian-mode-btn ${state.guardianModeEnabled ? 'is-on' : ''}" id="toggleGuardianModeBtn" type="button" aria-pressed="${state.guardianModeEnabled ? 'true' : 'false'}" title="${esc(state.guardianModeEnabled ? L('点击关闭监护人模式；开启后可在学习主页以孩子视角免锁试玩', 'Turn off guardian preview mode') : L('点击开启监护人模式，可在学习主页免锁模拟孩子视角试玩且不记录学习数据', 'Enable unlocked child preview mode on Play Home without recording stats'))}">
         <span class="gm-dot" aria-hidden="true"></span>
-        <span>${state.guardianModeEnabled ? '已开启监护人模式' : '开启监护人模式'}</span>
+        <span>${state.guardianModeEnabled ? L('已开启监护人模式', 'Guardian Preview On') : L('开启监护人模式', 'Guardian Preview Off')}</span>
         <span class="gm-track" aria-hidden="true"></span>
       </button>
-      <button class="btn sm" id="editFamilyBtn" type="button">编辑家庭资料</button>
-      <button class="btn ghost sm" id="changePwBtn" type="button">修改密码</button>
+      <button class="btn sm" id="editFamilyBtn" type="button">${L('编辑家庭资料', 'Edit Family')}</button>
+      <button class="btn ghost sm" id="changePwBtn" type="button">${L('修改密码', 'Password')}</button>
     </div>
   `;
   const gmBtn = $('#toggleGuardianModeBtn');
@@ -572,11 +659,11 @@ function renderFamilySummary() {
       renderFamilySummary();
       renderLearnersGrid();
       showToast(state.guardianModeEnabled
-        ? '已开启监护人模式，可在学习主页以各孩子视角免锁试玩'
-        : '已关闭监护人模式，学习主页将不再显示模拟入口');
+        ? L('已开启监护人模式，可在学习主页以各孩子视角免锁试玩', 'Guardian preview enabled')
+        : L('已关闭监护人模式，学习主页将不再显示模拟入口', 'Guardian preview disabled'));
     } catch (err) {
       gmBtn.disabled = false;
-      showToast(`切换失败：${err.message}`);
+      showToast(L(`切换失败：${err.message}`, `Switch failed: ${err.message}`));
     }
   };
   $('#editFamilyBtn').onclick = openFamilyProfileDrawer;
@@ -591,7 +678,9 @@ function renderLearnersGrid() {
   const toggleBtn = $('#toggleArchivedBtn');
   if (toggleBtn) {
     toggleBtn.classList.toggle('hidden', archivedCount === 0);
-    toggleBtn.textContent = state.showArchived ? `隐藏已归档 (${archivedCount})` : `显示已归档 (${archivedCount})`;
+    toggleBtn.textContent = state.showArchived
+      ? L(`隐藏已归档 (${archivedCount})`, `Hide archived (${archivedCount})`)
+      : L(`显示已归档 (${archivedCount})`, `Show archived (${archivedCount})`);
     toggleBtn.onclick = () => {
       state.showArchived = !state.showArchived;
       renderLearnersGrid();
@@ -610,9 +699,9 @@ function renderLearnersGrid() {
     grid.innerHTML = `
       <div class="fam-card empty-state" style="grid-column:1 / -1;">
         <div class="empty-state-icon">🌱</div>
-        <strong>还没有孩子档案</strong>
-        <p>点击右上角「+ 新增孩子」添加第一个孩子，即可开启分龄主题与成长趋势追踪。</p>
-        <button class="btn primary sm" id="emptyAddLearnerBtn" type="button">+ 新增孩子</button>
+        <strong>${L('还没有孩子档案', 'No child profiles yet')}</strong>
+        <p>${L('点击右上角「+ 新增孩子」添加第一个孩子，即可开启分龄主题与成长趋势追踪。', 'Click “+ Add Child” to create a profile and start tracking progress.')}</p>
+        <button class="btn primary sm" id="emptyAddLearnerBtn" type="button">${L('+ 新增孩子', '+ Add Child')}</button>
       </div>
     `;
     const btn = $('#emptyAddLearnerBtn');
@@ -629,7 +718,7 @@ function renderLearnersGrid() {
     const metaParts = [];
     if (l.grade) metaParts.push(esc(l.grade));
     if (l.birth_ym) metaParts.push(esc(l.birth_ym));
-    if (!metaParts.length) metaParts.push('点击编辑可补充年级与生日');
+    if (!metaParts.length) metaParts.push(L('点击编辑可补充年级与生日', 'Edit to add grade & birth month'));
 
     const r7Att = Number(l.recent_7d_attempts ?? 0);
     const r7Min = Number(l.recent_7d_minutes ?? 0);
@@ -638,8 +727,9 @@ function renderLearnersGrid() {
       : '—';
     const lastActive = formatRelativeDay(l.last_active_at || '');
     const noteLine = l.interests
-      ? `兴趣：${l.interests}`
-      : (l.focus_notes ? `关注：${l.focus_notes}` : '');
+      ? `${L('兴趣：', 'Interests: ')}${l.interests}`
+      : (l.focus_notes ? `${L('关注：', 'Focus: ')}${l.focus_notes}` : '');
+    const lvTitle = I18N ? I18N.levelTitle(l.level || 1, l.level_title || '小芽芽') : (l.level_title || '小芽芽');
 
     return `
       <article class="learner-card ${l.archived ? 'is-archived' : ''}">
@@ -649,22 +739,22 @@ function renderLearnersGrid() {
             <div class="learner-card-name-row">
               <strong>${esc(l.name)}</strong>
               <span class="stage-pill">${esc(st.code)} ${esc(st.name)}</span>
-              <span class="level-pill" title="${l.is_max_level ? `累计 ${Number(l.total_stars || 0)} ⭐ · ${esc(l.level_title || '银河筑梦师')}（已达满级殿堂）` : `累计 ${Number(l.total_stars || 0)} ⭐ · ${esc(l.level_title || '小芽芽')}（距下一级还差 ${Number(l.stars_to_next ?? 10)} ⭐）`}">${esc(l.level_icon || '🌱')} Lv.${Number(l.level || 1)} · ⭐ ${Number(l.total_stars || 0)}</span>
-              ${l.archived ? '<span class="stage-pill archived">已归档</span>' : ''}
+              <span class="level-pill" title="${esc(l.is_max_level ? L(`累计 ${Number(l.total_stars || 0)} ⭐ · ${lvTitle}（已达满级殿堂）`, `Total ${Number(l.total_stars || 0)} ⭐ · ${lvTitle} (Max Level)`) : L(`累计 ${Number(l.total_stars || 0)} ⭐ · ${lvTitle}（距下一级还差 ${Number(l.stars_to_next ?? 10)} ⭐）`, `Total ${Number(l.total_stars || 0)} ⭐ · ${lvTitle} (${Number(l.stars_to_next ?? 10)} ⭐ to next level)`))}">${esc(l.level_icon || '🌱')} Lv.${Number(l.level || 1)} · ⭐ ${Number(l.total_stars || 0)}</span>
+              ${l.archived ? `<span class="stage-pill archived">${L('已归档', 'Archived')}</span>` : ''}
             </div>
             <div class="learner-card-meta">${metaParts.join(' · ')}</div>
           </div>
         </div>
 
         <div class="micro-stats">
-          <div class="micro-stat"><b>${r7Att}</b><small>近7天练习${mHelp('attempts_7d')}</small></div>
-          <div class="micro-stat"><b>${r7Min}<span style="font-size:11px;font-weight:600;color:var(--muted);">分</span></b><small>预估陪学${mHelp('minutes_7d')}</small></div>
-          <div class="micro-stat"><b>${r7Ind}</b><small>独立完成率${mHelp('independence_7d')}</small></div>
-          <div class="micro-stat"><b>${esc(lastActive)}</b><small>最近活跃${mHelp('last_active')}</small></div>
+          <div class="micro-stat"><b>${r7Att}</b><small>${L('近7天练习', '7d Runs')}${mHelp('attempts_7d')}</small></div>
+          <div class="micro-stat"><b>${r7Min}<span style="font-size:11px;font-weight:600;color:var(--muted);">${L('分', 'm')}</span></b><small>${L('预估陪学', 'Est. Min')}${mHelp('minutes_7d')}</small></div>
+          <div class="micro-stat"><b>${r7Ind}</b><small>${L('独立完成率', 'Indep.')}${mHelp('independence_7d')}</small></div>
+          <div class="micro-stat"><b>${esc(lastActive)}</b><small>${L('最近活跃', 'Active')}${mHelp('last_active')}</small></div>
         </div>
 
         <div class="learner-pref-chips">
-          <span class="learner-pref-chip">👀 护眼 ${restMin}分 · 目标 ${Number(l.daily_goal_min || 15)}分/天</span>
+          <span class="learner-pref-chip">👀 ${L(`护眼 ${restMin}分 · 目标 ${Number(l.daily_goal_min || 15)}分/天`, `Eye ${restMin}m · Goal ${Number(l.daily_goal_min || 15)}m/d`)}</span>
           <span class="learner-pref-chip">${esc(styleMeta.badge || '🎨')} ${esc(styleMeta.name)}</span>
           <span class="learner-pref-chip"><img src="${esc(compMeta.avatar || '/art/mascot-truck.svg')}" alt="">${esc(compMeta.name)}</span>
         </div>
@@ -673,10 +763,10 @@ function renderLearnersGrid() {
 
         <div class="learner-card-foot">
           <div class="learner-card-foot-left">
-            <button class="btn primary-soft sm" data-go-ai="${esc(l.id)}" type="button">成长数据</button>
-            <button class="btn ghost sm" data-go-theme="${esc(l.id)}" type="button">阶段与主题</button>
+            <button class="btn primary-soft sm" data-go-ai="${esc(l.id)}" type="button">${L('成长数据', 'Progress')}</button>
+            <button class="btn ghost sm" data-go-theme="${esc(l.id)}" type="button">${L('阶段与主题', 'Themes')}</button>
           </div>
-          <button class="btn ghost sm" data-edit-lr="${esc(l.id)}" type="button">编辑档案</button>
+          <button class="btn ghost sm" data-edit-lr="${esc(l.id)}" type="button">${L('编辑档案', 'Edit')}</button>
         </div>
       </article>
     `;
@@ -987,7 +1077,7 @@ function computeThemeDirty() {
   const onCnt = $$('[data-theme-toggle]').filter((i) => i.checked).length;
   const totalCnt = $$('[data-theme-toggle]').length;
   const sum = $('#themeEnabledSummary');
-  if (sum) sum.textContent = `已开启 ${onCnt} / ${totalCnt} 个主题`;
+  if (sum) sum.textContent = L(`已开启 ${onCnt} / ${totalCnt} 个主题`, `${onCnt} / ${totalCnt} enabled`);
 }
 
 function renderThemeAppearanceSummary(learner) {
@@ -998,7 +1088,7 @@ function renderThemeAppearanceSummary(learner) {
   box.innerHTML = `
     <span class="learner-pref-chip">${esc(sm.badge || '🎨')} ${esc(sm.name)}</span>
     <span class="learner-pref-chip"><img src="${esc(cm.avatar || '/art/mascot-truck.svg')}" alt="">${esc(cm.name)}</span>
-    <button class="btn ghost sm" id="openAppearanceModalBtn" type="button">更换画风 / 伙伴</button>
+    <button class="btn ghost sm" id="openAppearanceModalBtn" type="button">${L('更换画风 / 伙伴', 'Change Look / Buddy')}</button>
   `;
   $('#openAppearanceModalBtn').onclick = () => openAppearanceModal(learner);
 }
@@ -1101,7 +1191,9 @@ async function loadChildThemes(learnerId) {
     const sel = $('#themeChildStageSelect');
     if (sel) sel.innerHTML = getStageOptionsHtml(st.id);
     const meta = $('#themeChildStageMeta');
-    if (meta) meta.textContent = `${st.age_label || ''} · 默认护眼 ${st.default_work_min || 20}/${st.default_break_min || 5} 分钟${st.summary ? ` · ${st.summary}` : ''}`;
+    const stAge = I18N ? I18N.stageAge(st.id, st.age_label) : st.age_label;
+    const stSum = I18N ? I18N.stageSummary(st.id, st.summary) : st.summary;
+    if (meta) meta.textContent = `${stAge || ''} · ${L('默认护眼', 'Eye break')} ${st.default_work_min || 20}/${st.default_break_min || 5}${L(' 分钟', ' min')}${stSum ? ` · ${stSum}` : ''}`;
     renderThemeAppearanceSummary(res.learner || state.learners.find((x) => x.id === chosenId));
 
     const themes = res.themes || [];
@@ -1113,8 +1205,8 @@ async function loadChildThemes(learnerId) {
         <div class="isl-mini-info">
           <div class="isl-svg-box">${islandSvg(t.id, t.icon)}</div>
           <div>
-            <strong>${esc(t.title)}</strong>
-            <small>${esc([t.subtitle, t.node_count ? `${t.node_count} 个关卡` : ''].filter(Boolean).join(' · '))}</small>
+            <strong>${esc(I18N ? I18N.islandTitle(t.id, t.title) : t.title)}</strong>
+            <small>${esc([t.node_count ? L(`${t.node_count} 个关卡`, `${t.node_count} lessons`) : '', !I18N?.isEn() ? t.subtitle : ''].filter(Boolean).join(' · '))}</small>
           </div>
         </div>
         <span class="toggle-switch">
@@ -1122,7 +1214,7 @@ async function loadChildThemes(learnerId) {
           <span class="toggle-slider"></span>
         </span>
       </label>
-    `).join('') : '<div class="empty-state" style="grid-column:1 / -1;"><strong>当前阶段专属主题正在筹备中</strong><p>系统不会把低阶段启蒙内容混入高阶段；如需从低阶段考察孩子，可在上方「成长阶段」切换为 S1–S3。</p></div>';
+    `).join('') : `<div class="empty-state" style="grid-column:1 / -1;"><strong>${L('当前阶段专属主题正在筹备中', 'Themes for this stage are coming soon')}</strong><p>${L('系统不会把低阶段启蒙内容混入高阶段；如需从低阶段考察孩子，可在上方「成长阶段」切换为 S1–S3。', 'Switch the stage above to S1–S3 to explore live islands.')}</p></div>`;
 
     $$('[data-theme-toggle]', grid).forEach((inp) => {
       inp.onchange = () => {
@@ -1262,14 +1354,14 @@ async function loadAiTab() {
 
 function deltaPillHtml(val, unit, prevHasData, opts = {}) {
   if (!prevHasData && (val === null || val === undefined)) {
-    return `<span class="delta-pill flat">首周期记录</span>`;
+    return `<span class="delta-pill flat">${L('首周期记录', 'First period')}</span>`;
   }
   if (val === null || val === undefined) {
-    return `<span class="delta-pill flat">新起步</span>`;
+    return `<span class="delta-pill flat">${L('新起步', 'New')}</span>`;
   }
   const n = Number(val);
   if (!Number.isFinite(n)) return '';
-  if (Math.abs(n) < 0.05) return `<span class="delta-pill flat">较上期持平</span>`;
+  if (Math.abs(n) < 0.05) return `<span class="delta-pill flat">${L('较上期持平', 'Flat vs prev')}</span>`;
   const sign = n > 0 ? '+' : '';
   const arrow = n > 0 ? '↑' : '↓';
   const cls = n > 0 ? 'up' : 'down';
@@ -1296,14 +1388,13 @@ function buildTrendSvg(dailyTrend, metric, goalMin) {
     const show = i === n - 1 || (i % stride === 0 && (n - 1 - i) >= Math.max(2, stride));
     if (!show) return '';
     const cx = padL + stepX * i + stepX / 2;
-    return `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="${i === n - 1 ? '#b45309' : '#78716c'}" font-weight="${i === n - 1 ? '700' : '500'}">${i === n - 1 ? '今天' : esc(d.label)}</text>`;
+    return `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="${i === n - 1 ? '#b45309' : '#78716c'}" font-weight="${i === n - 1 ? '700' : '500'}">${i === n - 1 ? L('今天', 'Today') : esc(d.label)}</text>`;
   }).join('');
 
   let innerHtml = '';
   let yTicksHtml = '';
 
   if (metric === 'independence') {
-    // 0–100% smooth line with gaps preserved softly
     const ticks = [0, 50, 100];
     yTicksHtml = ticks.map((t) => {
       const y = padT + plotH - (t / 100) * plotH;
@@ -1323,7 +1414,7 @@ function buildTrendSvg(dailyTrend, metric, goalMin) {
       .filter(Boolean);
 
     if (pts.length === 0) {
-      innerHtml = `<text x="${padL + plotW / 2}" y="${padT + plotH / 2}" text-anchor="middle" font-size="13" fill="#78716c">该周期暂无独立率数据，完成练习后自动绘制趋势</text>`;
+      innerHtml = `<text x="${padL + plotW / 2}" y="${padT + plotH / 2}" text-anchor="middle" font-size="13" fill="#78716c">${L('该周期暂无独立率数据，完成练习后自动绘制趋势', 'No independence data yet for this period')}</text>`;
     } else {
       if (pts.length >= 2) {
         const linePath = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
@@ -1337,7 +1428,6 @@ function buildTrendSvg(dailyTrend, metric, goalMin) {
       }).join('');
     }
   } else {
-    // Bar chart: attempts or minutes
     const isMin = metric === 'minutes';
     const rawVals = data.map((d) => (isMin ? Number(d.minutes || 0) : Number(d.attempts || 0)));
     const rawMax = Math.max(...rawVals, isMin ? goalMin : 5, 1);
@@ -1346,7 +1436,7 @@ function buildTrendSvg(dailyTrend, metric, goalMin) {
 
     yTicksHtml = ticks.map((t) => {
       const y = padT + plotH - (t / niceMax) * plotH;
-      const lbl = isMin ? `${Math.round(t)}分` : `${Math.round(t)}`;
+      const lbl = isMin ? `${Math.round(t)}${L('分', 'm')}` : `${Math.round(t)}`;
       return `
         <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e6e2da" stroke-dasharray="${t === 0 ? '' : '3 3'}"/>
         <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#78716c">${lbl}</text>
@@ -1357,7 +1447,7 @@ function buildTrendSvg(dailyTrend, metric, goalMin) {
       const gy = padT + plotH - (goalMin / niceMax) * plotH;
       innerHtml += `
         <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5 4" opacity="0.8"/>
-        <text x="${W - padR}" y="${(gy - 5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#b45309" font-weight="700">目标 ${goalMin}分</text>
+        <text x="${W - padR}" y="${(gy - 5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#b45309" font-weight="700">${L(`目标 ${goalMin}分`, `Goal ${goalMin}m`)}</text>
       `;
     }
 
@@ -1421,12 +1511,12 @@ function renderAiAnalyticsView() {
 
   const attDeltaHtml = cmp.attempts_change_pct !== null
     ? deltaPillHtml(cmp.attempts_change_pct, '%', prevHasData)
-    : (s.total_attempts > 0 ? '<span class="delta-pill flat">新起步</span>' : '');
+    : (s.total_attempts > 0 ? `<span class="delta-pill flat">${L('新起步', 'New')}</span>` : '');
 
-  const minDeltaHtml = prevHasData ? deltaPillHtml(cmp.minutes_delta, '分', true) : '';
+  const minDeltaHtml = prevHasData ? deltaPillHtml(cmp.minutes_delta, L('分', 'm'), true) : '';
   const indDeltaHtml = cmp.independence_rate_delta !== null
     ? deltaPillHtml(cmp.independence_rate_delta, 'pp', true)
-    : (s.independence_rate !== null ? '<span class="delta-pill flat">首周期记录</span>' : '');
+    : (s.independence_rate !== null ? `<span class="delta-pill flat">${L('首周期记录', 'First period')}</span>` : '');
 
   // Modules distribution card
   const modRowsHtml = (data.modules || []).length
@@ -1438,12 +1528,13 @@ function renderAiAnalyticsView() {
       const trendHtml = m.trend_delta !== null
         ? `<span class="delta-pill ${m.trend_delta >= 0 ? 'up' : 'down'}">${m.trend_delta >= 0 ? '+' : ''}${m.trend_delta}pp</span>`
         : '';
+      const modName = I18N ? I18N.moduleLabel(m.module, m.label) : m.label;
       return `
-        <button class="mod-row" data-jump-mod="${esc(m.module)}" type="button" title="点击筛选该模块明细">
+        <button class="mod-row" data-jump-mod="${esc(m.module)}" type="button" title="${esc(L('点击筛选该模块明细', 'Click to filter records'))}">
           <div class="mod-row-top">
-            <span class="mod-row-name">${esc(m.label)}</span>
+            <span class="mod-row-name">${esc(modName)}</span>
             <span class="mod-row-meta">
-              <span>${m.attempts}次 · ${m.minutes}分</span>
+              <span>${m.attempts}${L('次', '')} · ${m.minutes}${L('分', 'm')}</span>
               <span class="mod-row-rate">${m.independence_rate !== null ? `${m.independence_rate}%` : '—'}</span>
               ${trendHtml}
             </span>
@@ -1456,30 +1547,33 @@ function renderAiAnalyticsView() {
         </button>
       `;
     }).join('')
-    : `<div class="empty-state" style="padding:24px 10px;"><div class="empty-state-icon">🧭</div><strong>该周期暂无模块记录</strong><p>孩子完成任一关卡后这里会展示各学科掌握比例。</p></div>`;
+    : `<div class="empty-state" style="padding:24px 10px;"><div class="empty-state-icon">🧭</div><strong>${L('该周期暂无模块记录', 'No module activity yet')}</strong><p>${L('孩子完成任一关卡后这里会展示各学科掌握比例。', 'Complete any island activity to populate module stats.')}</p></div>`;
 
   const insightsHtml = (data.insights || []).length
-    ? `<div class="insights-strip">${data.insights.map((ins) => `
+    ? `<div class="insights-strip">${data.insights.map((rawIns) => {
+      const ins = I18N ? I18N.translateInsight(rawIns) : rawIns;
+      return `
         <div class="insight-item ${esc(ins.type)}">
           <span class="insight-icon">${insightIcon(ins.type)}</span>
           <div class="insight-body"><strong>${esc(ins.title)}</strong><span>${esc(ins.text)}</span></div>
-        </div>`).join('')}</div>`
+        </div>`;
+    }).join('')}</div>`
     : '';
 
   const prog = data.progression || null;
   const progStripHtml = prog
-    ? `<section class="analytics-level-strip" aria-label="跨阶段累计星星与成长等级">
+    ? `<section class="analytics-level-strip" aria-label="${esc(L('跨阶段累计星星与成长等级', 'Cross-stage stars and level'))}">
         <div class="level-strip-row-top">
           <div class="level-strip-identity">
             <span class="level-strip-badge">
               <span class="level-strip-ico">${esc(prog.icon || '🌱')}</span>
-              <strong>Lv.${Number(prog.level || 1)} ${esc(prog.title || '小芽芽')}</strong>
+              <strong>Lv.${Number(prog.level || 1)} ${esc(I18N ? I18N.levelTitle(prog.level || 1, prog.title || '小芽芽') : (prog.title || '小芽芽'))}</strong>
             </span>
-            <span class="level-strip-total">累计 <b>⭐ ${Number(prog.total_stars || 0)}</b></span>
+            <span class="level-strip-total">${L('累计', 'Total')} <b>⭐ ${Number(prog.total_stars || 0)}</b></span>
           </div>
           <div class="level-strip-stages">
             ${(prog.stage_breakdown || []).map((st) => `
-              <span class="stage-star-chip ${st.stars > 0 ? 'has-stars' : ''} ${st.is_current ? 'is-current' : ''}" title="${esc(st.code)} ${esc(st.name)}：累计 ${Number(st.stars || 0)} ⭐ / ${Number(st.attempts || 0)} 次练习">
+              <span class="stage-star-chip ${st.stars > 0 ? 'has-stars' : ''} ${st.is_current ? 'is-current' : ''}" title="${esc(st.code)} ${esc(I18N ? I18N.stageName(st.id, st.name) : st.name)}: ${Number(st.stars || 0)} ⭐ / ${Number(st.attempts || 0)}">
                 ${esc(st.code)} ⭐${Number(st.stars || 0)}
               </span>
             `).join('')}
@@ -1487,8 +1581,8 @@ function renderAiAnalyticsView() {
         </div>
         <div class="level-strip-prog">
           <div class="level-strip-track"><div class="level-strip-fill" style="width:${Math.min(100, Math.max(0, Number(prog.progress_pct || 0)))}%"></div></div>
-          <small>${prog.is_max_level ? `已达满级 Lv.${Number(prog.level || 20)}（继续累计）` : `再得 ${Number(prog.stars_to_next ?? 10)} ⭐ 升至 Lv.${Number(prog.level || 1) + 1}`}${prog.today_stars > 0 ? ` · 今日 +${Number(prog.today_stars)}` : ''}${prog.today_deducted > 0 ? ` · 选错扣 ${Number(prog.today_deducted)}` : ''}</small>
-          <button class="level-rules-link" id="openLevelRulesInlineBtn" type="button">规则说明</button>
+          <small>${prog.is_max_level ? L(`已达满级 Lv.${Number(prog.level || 20)}（继续累计）`, `Max Lv.${Number(prog.level || 20)} (keeps counting)`) : L(`再得 ${Number(prog.stars_to_next ?? 10)} ⭐ 升至 Lv.${Number(prog.level || 1) + 1}`, `${Number(prog.stars_to_next ?? 10)} ⭐ to Lv.${Number(prog.level || 1) + 1}`)}${prog.today_stars > 0 ? ` · ${L(`今日 +${Number(prog.today_stars)}`, `Today +${Number(prog.today_stars)}`)}` : ''}${prog.today_deducted > 0 ? ` · ${L(`选错扣 ${Number(prog.today_deducted)}`, `Deducted ${Number(prog.today_deducted)}`)}` : ''}</small>
+          <button class="level-rules-link" id="openLevelRulesInlineBtn" type="button">${L('规则说明', 'Star Rules')}</button>
         </div>
       </section>`
     : '';
@@ -1499,32 +1593,32 @@ function renderAiAnalyticsView() {
     <section class="kpi-grid-4">
       <div class="stat-card">
         <div class="stat-label-row">
-          <span class="stat-label">周期练习次数${mHelp('attempts_period')}</span>
+          <span class="stat-label">${L('周期练习次数', 'Period Attempts')}${mHelp('attempts_period')}</span>
           ${attDeltaHtml}
         </div>
         <div class="stat-value-row">
-          <span class="stat-value">${s.total_attempts ?? 0}<span class="stat-unit">次</span></span>
+          <span class="stat-value">${s.total_attempts ?? 0}<span class="stat-unit">${L('次', '')}</span></span>
         </div>
-        <div class="stat-sub">今日 ${s.today_attempts ?? 0} 次 · 正确率 ${s.accuracy_rate !== null ? `${s.accuracy_rate}%` : '—'}</div>
+        <div class="stat-sub">${L(`今日 ${s.today_attempts ?? 0} 次 · 正确率`, `Today ${s.today_attempts ?? 0} · Acc.`)} ${s.accuracy_rate !== null ? `${s.accuracy_rate}%` : '—'}</div>
       </div>
 
       <div class="stat-card">
         <div class="stat-label-row">
-          <span class="stat-label">陪学时长与节奏${mHelp('minutes_period')}</span>
+          <span class="stat-label">${L('陪学时长与节奏', 'Study Rhythm')}${mHelp('minutes_period')}</span>
           ${minDeltaHtml}
         </div>
         <div class="stat-value-row">
-          <span class="stat-value">${s.estimated_minutes ?? 0}<span class="stat-unit">分</span></span>
+          <span class="stat-value">${s.estimated_minutes ?? 0}<span class="stat-unit">${L('分', 'm')}</span></span>
         </div>
         <div class="goal-bar-wrap">
           <div class="goal-bar-track"><div class="goal-bar-fill" style="width:${goalPct.toFixed(0)}%"></div></div>
-          <div class="stat-sub">今日 ${s.today_minutes ?? 0} / ${s.today_goal_minutes ?? 15} 分 · 活跃 ${s.active_days ?? 0} 天${s.streak_days >= 2 ? ` · 连胜 ${s.streak_days} 天` : ''}</div>
+          <div class="stat-sub">${L(`今日 ${s.today_minutes ?? 0} / ${s.today_goal_minutes ?? 15} 分 · 活跃 ${s.active_days ?? 0} 天`, `Today ${s.today_minutes ?? 0}/${s.today_goal_minutes ?? 15}m · ${s.active_days ?? 0}d active`)}${s.streak_days >= 2 ? ` · ${L(`连胜 ${s.streak_days} 天`, `${s.streak_days}d streak`)}` : ''}</div>
         </div>
       </div>
 
       <div class="stat-card">
         <div class="stat-label-row">
-          <span class="stat-label">独立完成率${mHelp('independence_period')}</span>
+          <span class="stat-label">${L('独立完成率', 'Independence')}${mHelp('independence_period')}</span>
           ${indDeltaHtml}
         </div>
         <div class="stat-value-row">
@@ -1536,21 +1630,21 @@ function renderAiAnalyticsView() {
           <div class="ind-seg-guide" style="width:${guidePct.toFixed(1)}%"></div>
         </div>
         <div class="ind-legend-mini">
-          <span><i class="legend-dot" style="background:#10b981;"></i>独立 ${indCounts.independent}</span>
-          <span><i class="legend-dot" style="background:#f59e0b;"></i>提示 ${indCounts.hinted}</span>
-          <span><i class="legend-dot" style="background:#fb7185;"></i>引导 ${indCounts.guided}</span>
+          <span><i class="legend-dot" style="background:#10b981;"></i>${L('独立', 'Indep.')} ${indCounts.independent}</span>
+          <span><i class="legend-dot" style="background:#f59e0b;"></i>${L('提示', 'Hint')} ${indCounts.hinted}</span>
+          <span><i class="legend-dot" style="background:#fb7185;"></i>${L('引导', 'Guided')} ${indCounts.guided}</span>
         </div>
       </div>
 
       <div class="stat-card">
         <div class="stat-label-row">
-          <span class="stat-label">探索与护眼${mHelp('explore_eye')}</span>
-          <span class="delta-pill flat">近 ${data.period_days} 天</span>
+          <span class="stat-label">${L('探索与护眼', 'Explore & Eyes')}${mHelp('explore_eye')}</span>
+          <span class="delta-pill flat">${L(`近 ${data.period_days} 天`, `${data.period_days}d`)}</span>
         </div>
         <div class="stat-value-row">
-          <span class="stat-value">${modCount}<span class="stat-unit">模块</span></span>
+          <span class="stat-value">${modCount}<span class="stat-unit">${L('模块', ' mod')}</span></span>
         </div>
-        <div class="stat-sub">卡点 ${weakCount} 项 · 挑战 ${s.challenge_count ?? 0} 次 · 护眼完成 ${s.eye_rest_completed ?? 0} 次</div>
+        <div class="stat-sub">${L(`卡点 ${weakCount} 项 · 挑战 ${s.challenge_count ?? 0} 次 · 护眼完成 ${s.eye_rest_completed ?? 0} 次`, `Tricky ${weakCount} · Bonus ${s.challenge_count ?? 0} · Eye breaks ${s.eye_rest_completed ?? 0}`)}</div>
       </div>
     </section>
 
@@ -1558,13 +1652,13 @@ function renderAiAnalyticsView() {
       <div class="viz-card">
         <div class="viz-head">
           <div>
-            <h3>每日成长趋势</h3>
-            <small>${esc(data.date_range?.start || '')} 至 ${esc(data.date_range?.end || '')} · 悬停或点击查看当日详情</small>
+            <h3>${L('每日成长趋势', 'Daily Trend')}</h3>
+            <small>${esc(data.date_range?.start || '')} – ${esc(data.date_range?.end || '')} · ${L('悬停或点击查看当日详情', 'Hover or tap a day for details')}</small>
           </div>
-          <div class="period-segmented" role="group" aria-label="趋势指标">
-            <button class="seg-btn ${state.aiMetric === 'attempts' ? 'active' : ''}" data-metric="attempts" type="button">练习量</button>
-            <button class="seg-btn ${state.aiMetric === 'minutes' ? 'active' : ''}" data-metric="minutes" type="button">时长</button>
-            <button class="seg-btn ${state.aiMetric === 'independence' ? 'active' : ''}" data-metric="independence" type="button">独立率</button>
+          <div class="period-segmented" role="group" aria-label="${esc(L('趋势指标', 'Trend metric'))}">
+            <button class="seg-btn ${state.aiMetric === 'attempts' ? 'active' : ''}" data-metric="attempts" type="button">${L('练习量', 'Runs')}</button>
+            <button class="seg-btn ${state.aiMetric === 'minutes' ? 'active' : ''}" data-metric="minutes" type="button">${L('时长', 'Time')}</button>
+            <button class="seg-btn ${state.aiMetric === 'independence' ? 'active' : ''}" data-metric="independence" type="button">${L('独立率', 'Indep.')}</button>
           </div>
         </div>
         <div class="trend-svg-wrap" id="trendSvgWrap">
@@ -1576,18 +1670,18 @@ function renderAiAnalyticsView() {
       <div class="viz-card">
         <div class="viz-head">
           <div>
-            <h3>各模块掌握分布</h3>
-            <small>按练习次数排序 · 点击可查看该模块明细</small>
+            <h3>${L('各模块掌握分布', 'By Module')}</h3>
+            <small>${L('按练习次数排序 · 点击可查看该模块明细', 'Sorted by attempts · Click to filter')}</small>
           </div>
         </div>
         <div class="mod-list">${modRowsHtml}</div>
         <div class="mod-legend-foot">
           <div class="ind-legend-mini">
-            <span><i class="legend-dot" style="background:#10b981;"></i>独立</span>
-            <span><i class="legend-dot" style="background:#f59e0b;"></i>提示</span>
-            <span><i class="legend-dot" style="background:#fb7185;"></i>引导</span>
+            <span><i class="legend-dot" style="background:#10b981;"></i>${L('独立', 'Indep.')}</span>
+            <span><i class="legend-dot" style="background:#f59e0b;"></i>${L('提示', 'Hint')}</span>
+            <span><i class="legend-dot" style="background:#fb7185;"></i>${L('引导', 'Guided')}</span>
           </div>
-          <span>右侧徽标为独立率较上期变化</span>
+          <span>${L('右侧徽标为独立率较上期变化', 'Badge = Δ independence vs prev')}</span>
         </div>
       </div>
     </section>
@@ -1595,11 +1689,11 @@ function renderAiAnalyticsView() {
     <section class="detail-shell">
       <div class="sub-tabs-bar">
         <div class="sub-tabs" role="tablist">
-          <button class="sub-tab-btn ${state.aiSubTab === 'overview' ? 'active' : ''}" data-ai-subtab="overview" type="button">概览洞察</button>
-          <button class="sub-tab-btn ${state.aiSubTab === 'coaching' ? 'active' : ''}" data-ai-subtab="coaching" type="button">AI 辅导建议 <span class="count-chip">${state.aiReports.length}</span></button>
-          <button class="sub-tab-btn ${state.aiSubTab === 'records' ? 'active' : ''}" data-ai-subtab="records" type="button">练习与互动明细</button>
+          <button class="sub-tab-btn ${state.aiSubTab === 'overview' ? 'active' : ''}" data-ai-subtab="overview" type="button">${L('概览洞察', 'Insights')}</button>
+          <button class="sub-tab-btn ${state.aiSubTab === 'coaching' ? 'active' : ''}" data-ai-subtab="coaching" type="button">${L('AI 辅导建议', 'AI Coaching')} <span class="count-chip">${state.aiReports.length}</span></button>
+          <button class="sub-tab-btn ${state.aiSubTab === 'records' ? 'active' : ''}" data-ai-subtab="records" type="button">${L('练习与互动明细', 'Records')}</button>
         </div>
-        <div class="field-hint">${s.last_active_at ? `最近活跃：${esc(formatShortTime(s.last_active_at))}` : '暂无活跃记录'}</div>
+        <div class="field-hint">${s.last_active_at ? `${L('最近活跃：', 'Last active: ')}${esc(formatShortTime(s.last_active_at))}` : L('暂无活跃记录', 'No activity yet')}</div>
       </div>
       <div class="sub-tab-body" id="aiSubTabBody"></div>
     </section>
@@ -1680,47 +1774,47 @@ function renderAiSubTabBody() {
           <div class="weak-row">
             <div class="weak-row-main">
               <strong>${esc(w.item_label)}</strong>
-              <small>${esc(w.module_label)} · 停顿/提示 ${w.non_independent} 次 · 重试 ${w.mistakes} 次</small>
+              <small>${esc(I18N ? I18N.moduleLabel(w.module, w.module_label) : w.module_label)} · ${L(`停顿/提示 ${w.non_independent} 次 · 重试 ${w.mistakes} 次`, `Hints ${w.non_independent} · Retries ${w.mistakes}`)}</small>
             </div>
             ${w.module === 'hanzi'
-              ? `<a class="btn ghost sm" href="/api/edu/print-sheet?learner=${encodeURIComponent(state.aiLearnerId)}&chars=${encodeURIComponent(w.item_key)}" target="_blank" rel="noopener">打印</a>`
-              : `<span class="fam-pill warn">温柔巩固</span>`}
+              ? `<a class="btn ghost sm" href="/api/edu/print-sheet?learner=${encodeURIComponent(state.aiLearnerId)}&chars=${encodeURIComponent(w.item_key)}" target="_blank" rel="noopener">${L('打印', 'Print')}</a>`
+              : `<span class="fam-pill warn">${L('温柔巩固', 'Review')}</span>`}
           </div>`).join('')}</div>`
-      : `<div class="empty-state" style="padding:18px 8px;"><div class="empty-state-icon">✨</div><strong>近期没有明显小卡点</strong><p>孩子节奏很舒服，保持顺其自然的探索就行。</p></div>`;
+      : `<div class="empty-state" style="padding:18px 8px;"><div class="empty-state-icon">✨</div><strong>${L('近期没有明显小卡点', 'No tricky items right now')}</strong><p>${L('孩子节奏很舒服，保持顺其自然的探索就行。', 'Steady, comfortable progress — keep exploring at your own pace.')}</p></div>`;
 
     const ints = data.interests || [];
     const intsHtml = ints.length
       ? `<div class="chip-row">${ints.map((it) => `<span class="interest-chip">${esc(it.label)} <b>${it.count}</b></span>`).join('')}</div>`
-      : `<div class="field-hint">暂未记录明显的主题切换偏好。</div>`;
+      : `<div class="field-hint">${L('暂未记录明显的主题切换偏好。', 'No clear theme preferences recorded yet.')}</div>`;
 
     const notes = data.parent_notes || [];
     const notesHtml = notes.length
       ? `<div class="note-list">${notes.slice(0, 5).map((n) => `
           <div class="note-item">
-            <div class="note-item-head"><span>${esc(n.module_label)}</span><span>${esc(formatShortTime(n.created_at))}</span></div>
+            <div class="note-item-head"><span>${esc(I18N ? I18N.translateModuleLabelByZh(n.module_label) : n.module_label)}</span><span>${esc(formatShortTime(n.created_at))}</span></div>
             <div>${esc(n.note)}</div>
           </div>`).join('')}</div>`
-      : `<div class="field-hint">还没有陪学观察速记，点击右上角「+ 记一条观察」留下真实瞬间。</div>`;
+      : `<div class="field-hint">${L('还没有陪学观察速记，点击右上角「+ 记一条观察」留下真实瞬间。', 'No parent observations yet — click “+ Add Note” to jot one down.')}</div>`;
 
     const sibs = (data.siblings_overview || []).filter((sb) => !isGuardianLearner(sb));
     const siblingsHtml = sibs.length >= 2 ? `
       <div class="inner-panel siblings-panel">
         <div class="inner-panel-head">
-          <h4>多孩同期对比（近 ${data.period_days} 天）</h4>
-          <span class="field-hint">点击任意一行切换查看该孩子</span>
+          <h4>${L(`多孩同期对比（近 ${data.period_days} 天）`, `Siblings Comparison (${data.period_days}d)`)}</h4>
+          <span class="field-hint">${L('点击任意一行切换查看该孩子', 'Click a row to switch child')}</span>
         </div>
         <div class="fam-table-wrap">
           <table class="fam-table">
             <thead>
               <tr>
-                <th>序号</th>
-                <th>孩子</th>
-                <th>阶段</th>
-                <th>练习次数${mHelp('attempts_period')}</th>
-                <th>预估时长${mHelp('minutes_period')}</th>
-                <th>活跃天数${mHelp('active_days_period')}</th>
-                <th>独立完成率${mHelp('independence_period')}</th>
-                <th>最近活跃</th>
+                <th>${L('序号', '#')}</th>
+                <th>${L('孩子', 'Child')}</th>
+                <th>${L('阶段', 'Stage')}</th>
+                <th>${L('练习次数', 'Runs')}${mHelp('attempts_period')}</th>
+                <th>${L('预估时长', 'Est. Time')}${mHelp('minutes_period')}</th>
+                <th>${L('活跃天数', 'Active Days')}${mHelp('active_days_period')}</th>
+                <th>${L('独立完成率', 'Indep.')}${mHelp('independence_period')}</th>
+                <th>${L('最近活跃', 'Last Active')}</th>
               </tr>
             </thead>
             <tbody>
@@ -1730,11 +1824,11 @@ function renderAiSubTabBody() {
                 return `
                   <tr class="clickable ${isCur ? 'current' : ''}" data-sib-id="${esc(sb.id)}">
                     <td>${i + 1}</td>
-                    <td><strong>${esc(sb.name)}</strong>${isCur ? ' <span class="fam-pill warn">当前</span>' : ''}</td>
+                    <td><strong>${esc(sb.name)}</strong>${isCur ? ` <span class="fam-pill warn">${L('当前', 'Active')}</span>` : ''}</td>
                     <td>${esc(st.code)} ${esc(st.name)}</td>
-                    <td class="tabular">${sb.attempts} 次</td>
-                    <td class="tabular">${sb.minutes} 分</td>
-                    <td class="tabular">${sb.active_days} 天</td>
+                    <td class="tabular">${sb.attempts}${L(' 次', '')}</td>
+                    <td class="tabular">${sb.minutes}${L(' 分', 'm')}</td>
+                    <td class="tabular">${sb.active_days}${L(' 天', 'd')}</td>
                     <td class="tabular"><b>${sb.independence_rate !== null ? `${sb.independence_rate}%` : '—'}</b></td>
                     <td class="tabular">${esc(formatRelativeDay(sb.last_active_at))}</td>
                   </tr>`;
@@ -1748,22 +1842,22 @@ function renderAiSubTabBody() {
       <div class="overview-grid-2">
         <div class="inner-panel">
           <div class="inner-panel-head">
-            <h4>优先关注小卡点</h4>
+            <h4>${L('优先关注小卡点', 'Tricky Items to Revisit')}</h4>
             ${weaks.length ? `<span class="count-chip">${weaks.length}</span>` : ''}
           </div>
           ${weakHtml}
         </div>
         <div class="inner-panel">
           <div class="inner-panel-head">
-            <h4>兴趣偏好与陪学观察</h4>
-            <button class="btn primary-soft sm" id="addNoteBtn" type="button">+ 记一条观察</button>
+            <h4>${L('兴趣偏好与陪学观察', 'Interests & Parent Notes')}</h4>
+            <button class="btn primary-soft sm" id="addNoteBtn" type="button">${L('+ 记一条观察', '+ Add Note')}</button>
           </div>
           <div>
-            <div class="field-hint" style="margin-bottom:6px;font-weight:700;">兴趣偏好</div>
+            <div class="field-hint" style="margin-bottom:6px;font-weight:700;">${L('兴趣偏好', 'Interests')}</div>
             ${intsHtml}
           </div>
           <div style="margin-top:6px;">
-            <div class="field-hint" style="margin-bottom:6px;font-weight:700;">最近观察速记</div>
+            <div class="field-hint" style="margin-bottom:6px;font-weight:700;">${L('最近观察速记', 'Recent Notes')}</div>
             ${notesHtml}
           </div>
         </div>
@@ -1789,8 +1883,8 @@ function renderAiSubTabBody() {
       ? `<div class="coaching-list">${reps.map((r, i) => `
           <button class="coaching-card" data-rep-idx="${i}" type="button">
             <div class="coaching-card-head">
-              <strong>${esc(r.title || '阶段辅导建议')}</strong>
-              <span class="fam-pill info">${esc(r.period_days || 7)}天</span>
+              <strong>${esc(r.title || L('阶段辅导建议', 'Coaching Report'))}</strong>
+              <span class="fam-pill info">${esc(r.period_days || 7)}${L('天', 'd')}</span>
             </div>
             <div class="coaching-card-meta">
               <span>${esc(r.model_used || 'manual/ai')}</span>
@@ -1798,23 +1892,23 @@ function renderAiSubTabBody() {
               <span>${esc(formatShortTime(r.created_at))}</span>
             </div>
             <div class="coaching-card-preview">${esc(String(r.summary_md || '').replace(/[#*`]/g, ''))}</div>
-            <div class="coaching-card-foot">阅读全文 →</div>
+            <div class="coaching-card-foot">${L('阅读全文 →', 'Read more →')}</div>
           </button>`).join('')}</div>`
       : `<div class="empty-state">
           <div class="empty-state-icon">🤖</div>
-          <strong>还没有已归档的 AI 辅导建议</strong>
-          <p>可点击上方「LLM 一键生成」或「导出 Prompt」交给任意 AI 分析，也可以手动粘贴归档。</p>
+          <strong>${L('还没有已归档的 AI 辅导建议', 'No AI coaching reports yet')}</strong>
+          <p>${L('可点击上方「LLM 一键生成」或「导出 Prompt」交给任意 AI 分析，也可以手动粘贴归档。', 'Click “Generate with LLM” or “Export Prompt” above, or paste a report manually.')}</p>
           <div class="row-actions" style="justify-content:center;">
-            <button class="btn ghost sm" id="emptyPromptBtn" type="button">导出 Prompt</button>
-            <button class="btn primary sm" id="emptyManualRepBtn" type="button">+ 手动归档建议</button>
+            <button class="btn ghost sm" id="emptyPromptBtn" type="button">${L('导出 Prompt', 'Export Prompt')}</button>
+            <button class="btn primary sm" id="emptyManualRepBtn" type="button">${L('+ 手动归档建议', '+ Archive Report')}</button>
           </div>
         </div>`;
 
     box.innerHTML = `
       <div class="records-toolbar">
-        <div class="field-hint">共 ${reps.length} 份已归档建议，点击卡片在右侧抽屉舒适阅读。</div>
+        <div class="field-hint">${L(`共 ${reps.length} 份已归档建议，点击卡片在右侧抽屉舒适阅读。`, `${reps.length} report(s) saved. Click to read in the drawer.`)}</div>
         <div class="row-actions">
-          <button class="btn ghost sm" id="manualRepBtn" type="button">+ 手动归档建议</button>
+          <button class="btn ghost sm" id="manualRepBtn" type="button">${L('+ 手动归档建议', '+ Archive Report')}</button>
         </div>
       </div>
       ${listHtml}
@@ -1837,10 +1931,10 @@ function renderAiSubTabBody() {
   const allEvents = state.aiEvents || [];
 
   const modOptions = [...new Set(allAttempts.map((a) => a.module))]
-    .map((m) => `<option value="${esc(m)}" ${state.aiModuleFilter === m ? 'selected' : ''}>${esc(MODULE_LABELS[m] || m)}</option>`)
+    .map((m) => `<option value="${esc(m)}" ${state.aiModuleFilter === m ? 'selected' : ''}>${esc(I18N ? I18N.moduleLabel(m, MODULE_LABELS[m] || m) : (MODULE_LABELS[m] || m))}</option>`)
     .join('');
   const evtOptions = [...new Set(allEvents.map((e) => e.event_type))]
-    .map((t) => `<option value="${esc(t)}" ${state.aiEventFilter === t ? 'selected' : ''}>${esc(EVENT_TYPE_META[t]?.label || t)}</option>`)
+    .map((t) => `<option value="${esc(t)}" ${state.aiEventFilter === t ? 'selected' : ''}>${esc(I18N ? I18N.eventTypeLabel(t, EVENT_TYPE_META[t]?.label || t) : (EVENT_TYPE_META[t]?.label || t))}</option>`)
     .join('');
 
   let contentHtml = '';
@@ -1853,32 +1947,32 @@ function renderAiSubTabBody() {
         <table class="fam-table">
           <thead>
             <tr>
-              <th>序号</th>
-              <th>时间</th>
-              <th>模块</th>
-              <th>内容项</th>
-              <th>独立度</th>
-              <th>结果 / 重试</th>
-              <th>耗时</th>
+              <th>${L('序号', '#')}</th>
+              <th>${L('时间', 'Time')}</th>
+              <th>${L('模块', 'Module')}</th>
+              <th>${L('内容项', 'Item')}</th>
+              <th>${L('独立度', 'Independence')}</th>
+              <th>${L('结果 / 重试', 'Result / Retries')}</th>
+              <th>${L('耗时', 'Duration')}</th>
             </tr>
           </thead>
           <tbody>
             ${shown.map((a, i) => {
               const indMap = {
-                independent: { label: '独立完成', cls: 'ok' },
-                hinted: { label: '提示完成', cls: 'warn' },
-                guided: { label: '引导完成', cls: 'danger' },
+                independent: { label: L('独立完成', 'Independent'), cls: 'ok' },
+                hinted: { label: L('提示完成', 'Hinted'), cls: 'warn' },
+                guided: { label: L('引导完成', 'Guided'), cls: 'danger' },
               };
               const im = indMap[a.independence] || indMap.independent;
               const resTxt = a.is_correct
-                ? (a.mistakes_count > 0 ? `通过 · 重试 ${a.mistakes_count} 次` : '一次通过')
-                : `待巩固 · 重试 ${a.mistakes_count} 次`;
+                ? (a.mistakes_count > 0 ? L(`通过 · 重试 ${a.mistakes_count} 次`, `Pass · ${a.mistakes_count} retry`) : L('一次通过', 'First try'))
+                : L(`待巩固 · 重试 ${a.mistakes_count} 次`, `Review · ${a.mistakes_count} retry`);
               return `
                 <tr>
                   <td>${i + 1}</td>
                   <td class="tabular" style="white-space:nowrap;">${esc(formatShortTime(a.created_at))}</td>
-                  <td><span class="fam-pill muted">${esc(a.module_label)}</span></td>
-                  <td><strong>${esc(a.item_label)}</strong>${a.is_challenge ? ' <span class="fam-pill info">挑战</span>' : ''}</td>
+                  <td><span class="fam-pill muted">${esc(I18N ? I18N.moduleLabel(a.module, a.module_label) : a.module_label)}</span></td>
+                  <td><strong>${esc(a.item_label)}</strong>${a.is_challenge ? ` <span class="fam-pill info">${L('挑战', 'Bonus')}</span>` : ''}</td>
                   <td><span class="fam-pill ${im.cls}">${im.label}</span></td>
                   <td style="white-space:nowrap;">${esc(resTxt)}</td>
                   <td class="tabular" style="white-space:nowrap;">${formatDurationMs(a.response_ms)}</td>
@@ -1887,8 +1981,8 @@ function renderAiSubTabBody() {
           </tbody>
         </table>
       </div>
-      ${remain > 0 ? `<div class="load-more-bar"><button class="btn ghost sm" id="loadMoreAttBtn" type="button">展开更多（剩余 ${remain} 条）</button></div>` : ''}
-    ` : `<div class="empty-state" style="padding:24px 10px;"><div class="empty-state-icon">📝</div><strong>暂无符合筛选条件的练习记录</strong></div>`;
+      ${remain > 0 ? `<div class="load-more-bar"><button class="btn ghost sm" id="loadMoreAttBtn" type="button">${L(`展开更多（剩余 ${remain} 条）`, `Show more (${remain} left)`)}</button></div>` : ''}
+    ` : `<div class="empty-state" style="padding:24px 10px;"><div class="empty-state-icon">📝</div><strong>${L('暂无符合筛选条件的练习记录', 'No matching practice records')}</strong></div>`;
   } else {
     const filtered = state.aiEventFilter ? allEvents.filter((e) => e.event_type === state.aiEventFilter) : allEvents;
     const shown = filtered.slice(0, state.aiEventsLimit);
@@ -1897,13 +1991,13 @@ function renderAiSubTabBody() {
       <div class="event-stream">
         ${shown.map((e) => {
           const em = EVENT_TYPE_META[e.event_type] || { label: e.event_type, tone: 'muted' };
-          const modLabel = e.module ? (MODULE_LABELS[e.module] || e.module) : '';
+          const modLabel = e.module ? (I18N ? I18N.moduleLabel(e.module, MODULE_LABELS[e.module] || e.module) : (MODULE_LABELS[e.module] || e.module)) : '';
           const loc = [e.island_id, e.node_id].filter(Boolean).join(' / ');
           const extraTitle = e.payload?.title || '';
           return `
             <div class="event-row">
               <div class="event-row-left">
-                <span class="fam-pill ${em.tone}">${esc(em.label)}</span>
+                <span class="fam-pill ${em.tone}">${esc(I18N ? I18N.eventTypeLabel(e.event_type, em.label) : em.label)}</span>
                 ${modLabel ? `<span style="font-weight:700;color:var(--ink);">${esc(modLabel)}</span>` : ''}
                 ${extraTitle ? `<span style="color:var(--ink-soft);">${esc(extraTitle)}</span>` : (loc ? `<span style="color:var(--muted);">${esc(loc)}</span>` : '')}
               </div>
@@ -1911,20 +2005,20 @@ function renderAiSubTabBody() {
             </div>`;
         }).join('')}
       </div>
-      ${remain > 0 ? `<div class="load-more-bar"><button class="btn ghost sm" id="loadMoreEvtBtn" type="button">展开更多（剩余 ${remain} 条）</button></div>` : ''}
-    ` : `<div class="empty-state" style="padding:24px 10px;"><div class="empty-state-icon">🔎</div><strong>暂无符合筛选条件的互动事件</strong></div>`;
+      ${remain > 0 ? `<div class="load-more-bar"><button class="btn ghost sm" id="loadMoreEvtBtn" type="button">${L(`展开更多（剩余 ${remain} 条）`, `Show more (${remain} left)`)}</button></div>` : ''}
+    ` : `<div class="empty-state" style="padding:24px 10px;"><div class="empty-state-icon">🔎</div><strong>${L('暂无符合筛选条件的互动事件', 'No matching events')}</strong></div>`;
   }
 
   box.innerHTML = `
     <div class="records-toolbar">
-      <div class="period-segmented" role="group" aria-label="明细视图">
-        <button class="seg-btn ${isAtt ? 'active' : ''}" data-rec-mode="attempts" type="button">练习记录（${allAttempts.length}）</button>
-        <button class="seg-btn ${!isAtt ? 'active' : ''}" data-rec-mode="events" type="button">互动事件流（${allEvents.length}）</button>
+      <div class="period-segmented" role="group" aria-label="${esc(L('明细视图', 'Records view'))}">
+        <button class="seg-btn ${isAtt ? 'active' : ''}" data-rec-mode="attempts" type="button">${L(`练习记录（${allAttempts.length}）`, `Attempts (${allAttempts.length})`)}</button>
+        <button class="seg-btn ${!isAtt ? 'active' : ''}" data-rec-mode="events" type="button">${L(`互动事件流（${allEvents.length}）`, `Events (${allEvents.length})`)}</button>
       </div>
       <div class="row-actions">
         ${isAtt
-          ? `<select class="records-filter-select" id="recModuleFilter"><option value="">全部模块</option>${modOptions}</select>`
-          : `<select class="records-filter-select" id="recEventFilter"><option value="">全部事件</option>${evtOptions}</select>`}
+          ? `<select class="records-filter-select" id="recModuleFilter"><option value="">${L('全部模块', 'All modules')}</option>${modOptions}</select>`
+          : `<select class="records-filter-select" id="recEventFilter"><option value="">${L('全部事件', 'All events')}</option>${evtOptions}</select>`}
       </div>
     </div>
     ${contentHtml}
@@ -2283,10 +2377,10 @@ function renderFeedbackList() {
   const filterBar = $('#fbFilterStrip');
   if (filterBar) {
     const items = [
-      ['all', `全部 (${counts.all})`],
-      ['open', `待回复 (${counts.open})`],
-      ['replied', `已回复 (${counts.replied})`],
-      ['resolved', `已解决 (${counts.resolved})`],
+      ['all', `${L('全部', 'All')} (${counts.all})`],
+      ['open', `${L('待回复', 'Open')} (${counts.open})`],
+      ['replied', `${L('已回复', 'Replied')} (${counts.replied})`],
+      ['resolved', `${L('已解决', 'Resolved')} (${counts.resolved})`],
     ];
     filterBar.innerHTML = items.map(([k, lbl]) => (
       `<button class="child-pill-btn ${state.fbFilter === k ? 'active' : ''}" data-fb-filter="${k}" type="button">${lbl}</button>`
@@ -2303,8 +2397,8 @@ function renderFeedbackList() {
     box.innerHTML = `
       <div class="empty-state">
         <div class="empty-state-icon">💬</div>
-        <strong>${all.length ? '该状态下暂无留言' : '还没有留言记录'}</strong>
-        <p>遇到问题、发现内容错漏或想交流陪学经验，欢迎随时发起新留言。</p>
+        <strong>${all.length ? L('该状态下暂无留言', 'No messages in this status') : L('还没有留言记录', 'No messages yet')}</strong>
+        <p>${L('遇到问题、发现内容错漏或想交流陪学经验，欢迎随时发起新留言。', 'Share ideas, report content issues, or ask a question anytime.')}</p>
       </div>
     `;
     return;
@@ -2312,21 +2406,23 @@ function renderFeedbackList() {
 
   box.innerHTML = list.map((t) => {
     const sm = FB_STATUS_META[t.status] || { label: t.status, cls: 'muted' };
+    const statusLbl = I18N ? I18N.feedbackStatus(t.status) : sm.label;
+    const catLbl = I18N ? I18N.feedbackCategory(t.category) : t.category;
     const msgs = t.messages || [];
     const last = msgs[msgs.length - 1];
     return `
       <button class="fb-thread-card" data-fb-id="${t.id}" type="button">
         <div class="fb-thread-head">
           <div class="fb-thread-title">
-            <span class="fam-pill muted">${esc(t.category)}</span>
+            <span class="fam-pill muted">${esc(catLbl)}</span>
             <strong>${esc(t.title)}</strong>
           </div>
-          <span class="fam-pill ${sm.cls}">${sm.label}</span>
+          <span class="fam-pill ${sm.cls}">${esc(statusLbl)}</span>
         </div>
-        <div class="fb-thread-preview">${last ? `${last.sender_role === 'platform' ? '平台：' : '我：'}${esc(last.content)}` : ''}</div>
+        <div class="fb-thread-preview">${last ? `${last.sender_role === 'platform' ? L('平台：', 'Team: ') : L('我：', 'Me: ')}${esc(last.content)}` : ''}</div>
         <div class="fb-thread-foot">
-          <span>${msgs.length} 条对话 · ${esc(formatShortTime(t.updated_at || t.created_at))}</span>
-          <span style="font-weight:700;color:var(--primary-dark);">查看对话与追问 →</span>
+          <span>${msgs.length}${L(' 条对话', ' msg(s)')} · ${esc(formatShortTime(t.updated_at || t.created_at))}</span>
+          <span style="font-weight:700;color:var(--primary-dark);">${L('查看对话与追问 →', 'Open thread →')}</span>
         </div>
       </button>
     `;
@@ -2445,86 +2541,13 @@ function openFeedbackDrawer(threadId) {
 /* ========= 等级与获星机制说明弹窗 ========= */
 function openLevelRulesModal() {
   const rules = state.levelRules || {};
-  const tiers = Array.isArray(rules.tiers) ? rules.tiers : [];
-  const caps = rules.stage_daily_caps || {
-    sprout_1_3: 6,
-    preschool_3_6: 15,
-    primary_low_6_8: 30,
-    primary_high_9_12: 30,
-    teen_12_15: 30,
-  };
-  const maxWrong = Number(rules.max_wrong_penalty_per_item_day ?? 2);
-  const maxLv = Number(rules.max_level ?? (tiers.length || 20));
-
-  const tierRowsHtml = tiers.length
-    ? tiers.map((t, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td><strong>Lv.${Number(t.level)}</strong></td>
-          <td>${esc(t.phase || '')}</td>
-          <td>${esc(t.icon || '⭐')} ${esc(t.title || '')}</td>
-          <td>${Number(t.min_stars || 0)} ⭐</td>
-          <td>${Number(t.step_stars || 0) > 0 ? `+${Number(t.step_stars)} ⭐` : '起步'}</td>
-        </tr>`).join('')
-    : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">暂无等级配置，请刷新后重试。</td></tr>`;
-
+  const maxLv = Number(rules.max_level ?? ((rules.tiers || []).length || 20));
   openModal({
-    title: '等级与获星机制说明',
-    subtitle: `Lv.1–Lv.${maxLv} 成长体系 · 鼓励认真思考、反对乱点穷举`,
+    title: L('等级与获星机制说明', 'Level & Star Rules'),
+    subtitle: L(`Lv.1–Lv.${maxLv} 成长体系 · 鼓励认真思考、反对乱点穷举`, `Lv.1–Lv.${maxLv} Progression · Rewards thoughtful learning`),
     size: 'lg',
-    bodyHtml: `
-      <div class="rules-modal-section">
-        <h3>一、获星与防乱点规则</h3>
-        <div class="rules-grid">
-          <div class="rules-card">
-            <strong>首次答对 +1 ⭐</strong>
-            <p>同一张卡片或同一道题，当天最多计 1 颗星（隔天温故可再 +1 ⭐）。重复点击依旧正常发声互动。</p>
-          </div>
-          <div class="rules-card">
-            <strong>选错只扣当天、本阶段的星星</strong>
-            <p>选错一次扣 1 ⭐，同一题每天最多扣 ${maxWrong} ⭐。当天在这道题所属阶段的星星扣完就停，以前攒的星星和其他阶段的星星都保留。</p>
-          </div>
-          <div class="rules-card">
-            <strong>达到每日上限后，加星和扣星一起停止</strong>
-            <p>S1 每天 ${Number(caps.sprout_1_3 ?? 6)} ⭐（不扣星），S2 每天 ${Number(caps.preschool_3_6 ?? 15)} ⭐，S3–S5 每阶段每天 ${Number(caps.primary_low_6_8 ?? 30)} ⭐。按当天获得的总数计算，扣星不会增加额度。</p>
-          </div>
-          <div class="rules-card">
-            <strong>切换阶段保留累计星星</strong>
-            <p>各阶段剩余的星星合起来决定当前等级。汉字描红过程不扣星，小游戏总结不重复计星。</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="rules-modal-section">
-        <h3>二、孩子端左上角显示说明</h3>
-        <ul class="rules-list">
-          <li><strong>升级进度环 + L1–L${maxLv} + ⭐：</strong>圆环转满一圈即升一级，右侧为跨阶段有效累计总星；加星金色上浮 +1，扣星红色下浮 -1。</li>
-          <li><strong>👀 护眼倒计时：</strong>按真实挂钟计时，与陪学时长互相独立；今日学习时长收纳在勋章弹窗与本后台中，按相邻真实时间差估算，杜绝狂点虚高。</li>
-          <li><strong>地图岛屿 ★ X/Y：</strong>仍表示该岛当前阶段各关卡的掌握星级（每关 0–3 ⭐），与个人等级互不冲突。</li>
-        </ul>
-      </div>
-
-      <div class="rules-modal-section">
-        <h3>三、Lv.1–Lv.${maxLv} 成长阶梯表</h3>
-        <p class="rules-hint">分为「萌芽启程 / 群岛航行 / 智慧远航 / 星海筑梦」4 个阶段，Lv.${maxLv} 为满级殿堂，满级后星星仍将继续永久累计。</p>
-        <div class="rules-table-wrap">
-          <table class="rules-tier-table">
-            <thead>
-              <tr>
-                <th>序号</th>
-                <th>等级</th>
-                <th>成长阶段</th>
-                <th>称号</th>
-                <th>累计门槛</th>
-                <th>本级所需</th>
-              </tr>
-            </thead>
-            <tbody>${tierRowsHtml}</tbody>
-          </table>
-        </div>
-      </div>
-    `,
-    footerHtml: `<button class="btn primary sm" type="button" id="rulesModalCloseBtn">知道了</button>`,
+    bodyHtml: I18N ? I18N.levelRulesHtml(rules) : '',
+    footerHtml: `<button class="btn primary sm" type="button" id="rulesModalCloseBtn">${L('知道了', 'Got it')}</button>`,
     onMount(_body, foot) {
       $('#rulesModalCloseBtn', foot).onclick = closeModal;
     },
@@ -2539,50 +2562,14 @@ function renderDonate(pubSettings) {
   const donateUrl = String(dn.donate_url || '').trim();
   const qrData = String(dn.qr_image_data || '').trim();
   const showDonate = dn.enabled !== false && Boolean(donateUrl || qrData);
-  const qr = qrData ? `<img class="donate-qr-img" src="${esc(qrData)}" alt="赞赏二维码">` : '';
-  const link = donateUrl ? `<a class="btn primary sm" href="${esc(donateUrl)}" target="_blank" rel="noopener">前往支持链接 ↗</a>` : '';
-  const repo = `<a class="btn ghost sm" href="${esc(repoUrl)}" target="_blank" rel="noopener">慢慢学院开源仓库（GitHub）↗</a>`;
-  const donateSectionHtml = showDonate ? `
-    <div class="about-section donate-section">
-      <h3>${esc(dn.headline || '自愿支持')}</h3>
-      ${dn.description ? `<p class="donate-section-desc">${esc(dn.description)}</p>` : ''}
-      ${qr}
-      ${link ? `<div class="row-actions" style="margin-top:10px;">${link}</div>` : ''}
-      ${dn.thank_you_note ? `<p class="donate-section-note">${esc(dn.thank_you_note)}</p>` : ''}
-    </div>` : '';
+  const aboutBody = I18N
+    ? I18N.aboutHtml({ repoUrl, donateUrl, qrData, showDonate, dn, mode: 'family' })
+    : '';
   $('#donateCard').innerHTML = `
-    <div class="about-section">
-      <h2>关于慢慢学院与发起人</h2>
-      <div class="creator-box">
-        <div class="creator-mark" aria-hidden="true">DC</div>
-        <div class="creator-body">
-          <strong>德文陈（Devin Chen）</strong>
-          <p class="creator-role">两个孩子的爸爸 · 创业者 · 内容创作者 · AI 研究者 · 慢慢学院发起人</p>
-          <p class="creator-bio">2007 年进入软件行业，先后在阿里巴巴（资深开发）、华为（技术专家）从事软件架构与工程效率实践。2025 年离开大厂投入真实创业、内容创作与 AI 研究，发起健康商品严选平台「汤姆店」，并结合家庭陪学实践持续打磨免费的「慢慢学院」。</p>
-          <div class="creator-origin">
-            <p><strong>为什么做慢慢学院：</strong>作为两个孩子的爸爸（大娃刚上小学一年级、小娃还在学龄前），这套系统最初源于老师反馈大娃分不清方位、找不到参照物，加上写字爱倒笔、前后鼻音和凑十法几个卡点。低龄孩子字认不全，买册子干刷往往两头烦躁，便和 AI 一起磨出了这套适合平板横屏、边玩边学的小工具。</p>
-            <p><strong>想做的事：</strong>「不着急，慢慢来，把世界真的弄懂。」这里不放红叉和错题排名，只把每天 15 分钟家庭陪学的阻力降下来，帮孩子在互动里真理解，守住独立思考和追问到底的钻研劲。系统永久免费并开源，也欢迎更多父母一起慢慢打磨共建。</p>
-          </div>
-          <div class="row-actions" style="margin-top:10px;">
-            <a class="btn primary sm" href="https://devinchen.cc/" target="_blank" rel="noopener">访问德文陈主页（devinchen.cc）↗</a>
-            ${repo}
-          </div>
-        </div>
-      </div>
-    </div>
-    ${donateSectionHtml}
-    <div class="about-section disclaimer-box">
-      <h3>免责声明</h3>
-      <ol>
-        <li><strong>辅助陪学定位：</strong>慢慢学院仅作为家庭日常启蒙与陪学辅助工具，不替代学校系统教学、专业教育评估、心理咨询或医疗诊断。</li>
-        <li><strong>家长监护与护眼提醒：</strong>未成年人请在家长知情与陪同下使用。请结合孩子实际年龄与用眼情况合理控制单次时长，并注意配合纸笔练习与户外活动。</li>
-        <li><strong>内容与 AI 建议参考边界：</strong>站内课程、语音素材、练习统计及 AI 辅导建议仅供家长参考，不构成任何学习效果或考试成绩承诺；如发现错漏，欢迎在「留言反馈」中告知修正。</li>
-        <li><strong>免费服务与数据留存说明：</strong>平台按家庭严格隔离存储数据，但受网络环境、浏览器及第三方云服务运行条件限制，不承诺服务永不中断。重要观察记录与分析内容建议家长定期导出留存。</li>
-      </ol>
-    </div>
+    ${aboutBody}
     <div class="about-quiet-row">
-      <span class="about-quiet-label">规则与说明：</span>
-      <button class="level-rules-link" id="openLevelRulesAboutBtn" type="button">查看等级与获星机制（Lv.1–Lv.20）→</button>
+      <span class="about-quiet-label">${L('规则与说明：', 'Rules & Docs: ')}</span>
+      <button class="level-rules-link" id="openLevelRulesAboutBtn" type="button">${L('查看等级与获星机制（Lv.1–Lv.20）→', 'View Level & Star Rules (Lv.1–Lv.20) →')}</button>
     </div>
   `;
   const aboutRulesBtn = $('#openLevelRulesAboutBtn');
@@ -2745,6 +2732,19 @@ function bindEvents() {
 
   // Tab 4
   $('#openNewFbBtn').onclick = openNewFeedbackModal;
+
+  window.addEventListener('mma:langchange', () => {
+    hideTooltip();
+    window.MetricHelp?.close();
+    if (!state.family) return;
+    renderBrandAndBadge();
+    renderFamilySummary();
+    renderLearnersGrid();
+    renderDonate(state.overview?.public_settings || {});
+    if (state.activeTab === 'islands' && state.themeChildId) loadChildThemes(state.themeChildId);
+    if (state.activeTab === 'ai' && state.aiAnalytics) renderAiAnalyticsView();
+    if (state.activeTab === 'feedback') renderFeedbackList();
+  });
 }
 
 bindEvents();

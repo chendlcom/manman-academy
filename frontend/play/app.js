@@ -1,5 +1,46 @@
 'use strict';
 
+const I18N = window.MMA_I18N;
+const L = (zh, en) => (I18N ? I18N.pick(zh, en) : zh);
+
+if (I18N) {
+  I18N.setPageMeta({ titleEn: 'Manman Academy · Play Home' });
+  I18N.register({
+    'pl.fsAria': 'Full screen',
+    'pl.mapAria': 'Choose island',
+    'pl.setAria': 'Settings & parent guide',
+    'pl.simSwitch': 'Switch ⇄',
+    'pl.whoPlays': 'Who is playing?',
+    'pl.learnerGateDesc': 'Ask a grown-up to unlock before switching profiles:',
+    'pl.answerPh': 'Answer',
+    'pl.unlock': 'Unlock',
+    'pl.tap3Unlock': 'Or tap here 3 times quickly to unlock',
+    'pl.gateErr': 'Not quite — try adding again!',
+    'pl.mapTitle': '🗺️ Playground Map',
+    'pl.charTitle': '🔤 Pick a Chinese Character',
+    'pl.tabPrefs': '🎨 Look & Buddy',
+    'pl.tabParent': '🔒 Parent Guide',
+    'pl.langLabel': 'Language / 界面语言',
+    'pl.pickStyle': 'Pick a visual style',
+    'pl.pickComp': 'Pick a buddy',
+    'pl.parentGateDesc': 'Ask a grown-up to unlock tips & stats:',
+    'pl.tipsTitle': '3 Gentle Tips for This Module',
+    'pl.statsTitle': 'Last 7 Days Summary',
+    'pl.noteTitle': 'Quick Parent Observation',
+    'pl.notePh': 'e.g. Paused to check the first stroke of “方” today',
+    'pl.saveNote': 'Save Note',
+    'pl.resetTitle': '🔄 Reset Progress (2-tap confirm)',
+    'pl.linksTitle': '🛠️ Admin · Feedback & About',
+    'pl.openFamily': '🏠 Family Admin',
+    'pl.openFb': '💬 Feedback',
+    'pl.openAbout': 'ℹ️ About',
+    'pl.levelTitle': '🌟 My Level & Stars',
+    'pl.eyeTitle': 'Time for an eye break!',
+    'pl.eyeDesc': 'Great focus! Put the tablet down, look far outside, drink some water, and stretch.',
+    'pl.mascotIdle': 'Tap a glowing circle to start!',
+  });
+}
+
 const SVG_ICONS = {
   mountain: '<svg viewBox="0 0 100 100"><circle cx="76" cy="24" r="10" fill="#fbbf24"/><path d="M8 82 L38 26 L60 64 L72 44 L94 82 Z" fill="#16a34a"/><path d="M38 26 L30 42 L38 38 L46 43 Z" fill="#fff"/><path d="M72 44 L66 56 L72 52 L78 56 Z" fill="#fff"/></svg>',
   shop: '<svg viewBox="0 0 100 100"><rect x="16" y="42" width="68" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="3"/><path d="M12 42 L20 20 H80 L88 42 Z" fill="#ef4444"/><path d="M26 20 L22 42 M40 20 L38 42 M54 20 L54 42 M68 20 L70 42" stroke="#fff" stroke-width="6"/><rect x="40" y="58" width="20" height="28" rx="3" fill="#92400e"/><rect x="22" y="54" width="12" height="12" rx="2" fill="#38bdf8"/><rect x="66" y="54" width="12" height="12" rx="2" fill="#38bdf8"/></svg>',
@@ -495,7 +536,7 @@ function applyAppearance() {
     av.textContent = getAvatarText(state.data?.learner || { name: '监' });
     av.className = 'avatar-circle avatar-guardian';
     if (simBanner) {
-      $('#simBannerText').textContent = `👁️ 模拟：${sim.name} · 试玩不记分`;
+      $('#simBannerText').textContent = L(`👁️ 模拟：${sim.name} · 试玩不记分`, `👁️ Preview: ${sim.name} · Not saved`);
       simBanner.classList.remove('hidden');
     }
   } else {
@@ -504,7 +545,10 @@ function applyAppearance() {
     if (simBanner) simBanner.classList.add('hidden');
   }
   const siteTitle = state.data?.site_settings?.site_profile?.site_title;
-  if (siteTitle) document.title = siteTitle;
+  if (siteTitle) {
+    if (I18N) I18N.setPageMeta({ titleZh: siteTitle });
+    else document.title = siteTitle;
+  }
 }
 
 function updateEnergyUI(today) {
@@ -573,16 +617,22 @@ function updateEyeRestBadge() {
   badge.classList.remove('hidden');
   if (rec.mode === 'resting') {
     badge.classList.add('soon');
-    badge.textContent = '👀 休息中';
+    badge.textContent = L('👀 休息中', '👀 Resting');
     return;
   }
   const remSec = Math.max(0, getEyeRestWorkSec() - (rec.usedSec || 0));
   if (remSec <= 120) {
     badge.classList.add('soon');
-    badge.textContent = `👀 剩${remSec >= 60 ? `${Math.ceil(remSec / 60)}分` : `${remSec}秒`}`;
+    badge.textContent = L(
+      `👀 剩${remSec >= 60 ? `${Math.ceil(remSec / 60)}分` : `${remSec}秒`}`,
+      `👀 ${remSec >= 60 ? `${Math.ceil(remSec / 60)}m left` : `${remSec}s left`}`,
+    );
   } else {
     badge.classList.remove('soon');
-    badge.textContent = `👀 剩${Math.ceil(remSec / 60)}分`;
+    badge.textContent = L(
+      `👀 剩${Math.ceil(remSec / 60)}分`,
+      `👀 ${Math.ceil(remSec / 60)}m left`,
+    );
   }
 }
 
@@ -881,14 +931,14 @@ function renderLevelModal() {
         }
         return groups.map((g) => `
           <div class="level-phase-group">
-            <div class="level-phase-label">${esc(g.phase)}</div>
+            <div class="level-phase-label">${esc(I18N ? I18N.levelPhase(g.phase) : g.phase)}</div>
             <div class="level-roadmap-grid">${g.items.map((lv) => `
               <div class="level-step-chip ${lv.is_current ? 'current' : (lv.unlocked ? 'unlocked' : '')}">
                 <div class="level-step-left">
                   <span aria-hidden="true">${esc(lv.icon || '⭐')}</span>
-                  <span>Lv.${Number(lv.level)} ${esc(lv.title)}</span>
+                  <span>Lv.${Number(lv.level)} ${esc(I18N ? I18N.levelTitle(lv.level, lv.title) : lv.title)}</span>
                 </div>
-                <span class="level-step-req">${lv.is_current ? '当前' : (lv.unlocked ? '✓' : `⭐ ${Number(lv.min_stars)}`)}</span>
+                <span class="level-step-req">${lv.is_current ? L('当前', 'Now') : (lv.unlocked ? '✓' : `⭐ ${Number(lv.min_stars)}`)}</span>
               </div>`).join('')}</div>
           </div>`).join('');
       })()
@@ -901,13 +951,13 @@ function renderLevelModal() {
         <div class="level-hero-main">
           <div class="level-hero-title-row">
             <span class="level-hero-lv">Lv.${Number(prog.level || 1)}</span>
-            <span class="level-hero-name">${esc(prog.title || '小芽芽')}</span>
+            <span class="level-hero-name">${esc(I18N ? I18N.levelTitle(prog.level || 1, prog.title || '小芽芽') : (prog.title || '小芽芽'))}</span>
           </div>
           <div class="level-hero-stats">
-            <span>累计 ⭐ ${Number(prog.total_stars || 0)}</span>
-            <span class="level-today-chip">今日 +${Number(prog.today_stars || 0)} ⭐</span>
-            ${todayDeducted > 0 ? `<span class="level-deduct-chip">今日扣 ${todayDeducted} ⭐</span>` : ''}
-            <span class="level-time-chip">今日陪学 ${todayMins.toFixed(todayMins >= 10 ? 0 : 1)} / ${goalMins} 分</span>
+            <span>${L('累计', 'Total')} ⭐ ${Number(prog.total_stars || 0)}</span>
+            <span class="level-today-chip">${L('今日', 'Today')} +${Number(prog.today_stars || 0)} ⭐</span>
+            ${todayDeducted > 0 ? `<span class="level-deduct-chip">${L(`今日扣 ${todayDeducted} ⭐`, `Deducted ${todayDeducted} ⭐`)}</span>` : ''}
+            <span class="level-time-chip">${L('今日陪学', 'Today')} ${todayMins.toFixed(todayMins >= 10 ? 0 : 1)} / ${goalMins} ${L('分', 'm')}</span>
           </div>
         </div>
       </div>
@@ -917,18 +967,18 @@ function renderLevelModal() {
         </div>
         <div class="level-progress-meta">
           ${prog.is_max_level
-            ? `<span>已达满级殿堂 Lv.${Number(prog.level || 20)} · 累计 ⭐ ${Number(prog.total_stars || 0)}</span><span>星星将继续永久累计！</span>`
-            : `<span>当前进度 ${Number(prog.stars_in_level || 0)} / ${Number(prog.stars_needed_in_level || 10)}</span><span>再得 ${Number(prog.stars_to_next ?? 10)} ⭐ 升至 Lv.${nextLv} ${esc(prog.next_title || '')}</span>`}
+            ? `<span>${L(`已达满级殿堂 Lv.${Number(prog.level || 20)} · 累计 ⭐ ${Number(prog.total_stars || 0)}`, `Max Lv.${Number(prog.level || 20)} · Total ⭐ ${Number(prog.total_stars || 0)}`)}</span><span>${L('星星将继续永久累计！', 'Stars keep counting forever!')}</span>`
+            : `<span>${L('当前进度', 'Progress')} ${Number(prog.stars_in_level || 0)} / ${Number(prog.stars_needed_in_level || 10)}</span><span>${L(`再得 ${Number(prog.stars_to_next ?? 10)} ⭐ 升至 Lv.${nextLv}`, `${Number(prog.stars_to_next ?? 10)} ⭐ to Lv.${nextLv}`)} ${esc(I18N ? I18N.levelTitle(nextLv, prog.next_title || '') : (prog.next_title || ''))}</span>`}
         </div>
       </div>
     </div>
-    <div class="level-rule-box">同一题每天答对一次得 1 ⭐。选错只会扣今天在这个阶段攒的星星。<br>这个阶段今天拿满后，继续玩不加星也不扣星。</div>
+    <div class="level-rule-box">${L('同一题每天答对一次得 1 ⭐。选错只会扣今天在这个阶段攒的星星。<br>这个阶段今天拿满后，继续玩不加星也不扣星。', 'First correct try per item per day earns 1 ⭐. Wrong taps only deduct today’s same-stage stars.<br>Hitting the daily cap freezes both gains and deductions.')}</div>
     <div class="level-section">
-      <h3>各阶段累计星星</h3>
+      <h3>${L('各阶段累计星星', 'Stars by Stage')}</h3>
       ${stagesHtml}
     </div>
-    ${roadmapHtml ? `<div class="level-section"><h3>升级勋章路线（共 20 级）</h3>${roadmapHtml}</div>` : ''}
-    <p class="level-note">跨天不清零、切换阶段不丢失，认真想一想再选，每一颗星星都算数！</p>
+    ${roadmapHtml ? `<div class="level-section"><h3>${L('升级勋章路线（共 20 级）', '20-Level Roadmap')}</h3>${roadmapHtml}</div>` : ''}
+    <p class="level-note">${L('跨天不清零、切换阶段不丢失，认真想一想再选，每一颗星星都算数！', 'Stars carry across days and stages — every thoughtful try counts!')}</p>
   `;
 }
 
@@ -946,18 +996,20 @@ function openLevelUpModal(prog) {
   const nextEl = $('#levelUpNext');
   const scrim = $('#levelUpModalScrim');
   if (!scrim || !prog) return;
+  const curTitle = I18N ? I18N.levelTitle(prog.level || 1, prog.title || '新等级') : (prog.title || '新等级');
+  const nxtTitle = I18N ? I18N.levelTitle((prog.level || 1) + 1, prog.next_title || '') : (prog.next_title || '');
   if (iconEl) iconEl.textContent = prog.icon || '✨';
   if (badgeEl) badgeEl.textContent = `Lv.${Number(prog.level || 1)}`;
   if (titleEl) {
     titleEl.textContent = prog.is_max_level
-      ? `登上最高殿堂「${prog.title || '银河筑梦师'}」啦！`
-      : `升级成「${prog.title || '新等级'}」啦！`;
+      ? L(`登上最高殿堂「${curTitle}」啦！`, `Reached Max Level: ${curTitle}!`)
+      : L(`升级成「${curTitle}」啦！`, `Leveled up to ${curTitle}!`);
   }
-  if (subEl) subEl.textContent = `累计收集到 ${Number(prog.total_stars || 0)} 颗闪亮星星，继续加油！`;
+  if (subEl) subEl.textContent = L(`累计收集到 ${Number(prog.total_stars || 0)} 颗闪亮星星，继续加油！`, `${Number(prog.total_stars || 0)} total stars collected — keep exploring!`);
   if (nextEl) {
     nextEl.textContent = prog.is_max_level
-      ? '恭喜达到 Lv.20 满级殿堂！继续自由探索，星星会一直陪你成长！'
-      : `下一站：Lv.${Number(prog.level || 1) + 1} ${prog.next_icon || '🌟'} ${prog.next_title || ''}（还差 ${Number(prog.stars_to_next ?? 10)} ⭐）`;
+      ? L('恭喜达到 Lv.20 满级殿堂！继续自由探索，星星会一直陪你成长！', 'You reached Lv.20! Stars will keep growing with you.')
+      : L(`下一站：Lv.${Number(prog.level || 1) + 1} ${prog.next_icon || '🌟'} ${nxtTitle}（还差 ${Number(prog.stars_to_next ?? 10)} ⭐）`, `Next: Lv.${Number(prog.level || 1) + 1} ${prog.next_icon || '🌟'} ${nxtTitle} (${Number(prog.stars_to_next ?? 10)} ⭐ left)`);
   }
   scrim.classList.remove('hidden');
   playVictoryChord();
@@ -1017,10 +1069,55 @@ function openWorldMap() {
   if (wmIslands.length === 0) {
     setMascot('idle', '这个阶段的专属小岛正在建设中哦！', '');
   } else {
-    setMascot('idle', '选一座小岛开始探险吧！', 'world_welcome');
+    setMascot('idle', L('选一座小岛开始探险吧！', 'Pick an island to explore!'), 'world_welcome');
   }
   renderWorldMap();
   resetIdleTimer();
+}
+
+function getIslandWelcome(islandId, chosen, isl) {
+  const islLabel = I18N ? I18N.islandTitle(isl?.id || islandId, isl?.title || L('小岛', 'island')) : (isl?.title || L('小岛', 'island'));
+  if (Array.isArray(isl?.sections) && isl.sections.length > 0) {
+    if (islandId === 'chinese') {
+      const tip = chosen === 'listen'
+        ? L('竖起小耳朵听线索猜一猜吧！', 'Listen carefully to the clues and guess!')
+        : L('选拼音或写字，点关卡出发！', 'Choose Pinyin or Hanzi, then pick a lesson!');
+      return [tip, chosen === 'listen' ? 'guide_listen' : 'island_chinese'];
+    }
+    if (islandId === 'math') {
+      const mathGuides = {
+        number_sense: [L('数一数、比一比，找出正确答案！', 'Count and compare to find the right answer!'), 'guide_number_sense'],
+        make10: [L('欢迎来到数学岛，选关卡出发！', 'Welcome to Math Island — pick a lesson!'), 'island_math'],
+        break10: [L('破十法来啦，先从左边十格盒拿走哦！', 'Break-10 time — take from the left ten-frame first!'), 'guide_break10'],
+        direction: [L('先点『的』前面的中心点哦！', 'Tap the center reference object first!'), 'guide_direction'],
+        life_math: [L('认钟表、算钱币，点关卡出发！', 'Read clocks and count coins — pick a lesson!'), 'guide_life_math'],
+      };
+      return mathGuides[chosen] || mathGuides.make10;
+    }
+    return [
+      I18N && I18N.isEn() ? `Welcome to ${islLabel}!` : (isl?.config?.welcome_text || `欢迎来到${isl?.title || '小岛'}`),
+      isl?.config?.audio_key || 'world_welcome',
+    ];
+  }
+  if (islandId === 's2_life') {
+    return [L('欢迎来到生活探索岛！选一关听问题选大图吧！', 'Welcome to Life Explorer Island! Pick a lesson and tap the big picture!'), 'island_s2_life'];
+  }
+  if (islandId === 'english') {
+    return [L('欢迎来到英语岛，点关卡出发！', 'Welcome to English Island — pick a lesson!'), 'island_english'];
+  }
+  if (islandId === 'games') {
+    return [L('完成对应知识点，就能解锁小游戏哦！', 'Finish the matching lessons to unlock mini-games!'), 'island_games'];
+  }
+  if (islandId === 'math') {
+    return [L('欢迎来到数学岛，点关卡出发！', 'Welcome to Math Island — pick a lesson!'), 'island_math'];
+  }
+  if (islandId === 'ai') {
+    return [L('欢迎来到AI岛！一起认识聪明的小机器人朋友吧！', 'Welcome to AI Island! Meet our friendly robot helpers!'), 'island_ai'];
+  }
+  const welcomeText = I18N && I18N.isEn()
+    ? `Welcome to ${islLabel}! Pick a lesson to start!`
+    : (isl?.config?.welcome_text || `欢迎来到${isl?.title || '新小岛'}，点关卡出发！`);
+  return [welcomeText, isl?.config?.audio_key || 'world_welcome'];
 }
 
 function openIsland(islandId, section) {
@@ -1035,42 +1132,32 @@ function openIsland(islandId, section) {
     state.islandSections[islandId] = chosen;
     const secNode = (isl.nodes || []).find((n) => n.section === chosen);
     state.activeModule = secNode?.module || (islandId === 'chinese' ? chosen : (chosen === 'direction' ? 'direction' : 'math'));
-    if (islandId === 'chinese') {
-      const tip = chosen === 'listen' ? '竖起小耳朵听线索猜一猜吧！' : '选拼音或写字，点关卡出发！';
-      setMascot('guide', tip, chosen === 'listen' ? 'guide_listen' : 'island_chinese');
-    } else if (islandId === 'math') {
-      const mathGuides = {
-        number_sense: ['数一数、比一比，找出正确答案！', 'guide_number_sense'],
-        make10: ['欢迎来到数学岛，选关卡出发！', 'island_math'],
-        break10: ['破十法来啦，先从左边十格盒拿走哦！', 'guide_break10'],
-        direction: ['先点『的』前面的中心点哦！', 'guide_direction'],
-        life_math: ['认钟表、算钱币，点关卡出发！', 'guide_life_math'],
-      };
-      const [tip, key] = mathGuides[chosen] || mathGuides.make10;
-      setMascot('guide', tip, key);
-    } else {
-      setMascot('guide', isl?.config?.welcome_text || `欢迎来到${isl?.title || '小岛'}`, isl?.config?.audio_key || 'world_welcome');
-    }
+    const [tip, key] = getIslandWelcome(islandId, chosen, isl);
+    setMascot('guide', tip, key);
   } else if (islandId === 's2_life') {
     state.activeModule = 'custom';
-    setMascot('guide', '欢迎来到生活探索岛！选一关听问题选大图吧！', 'island_s2_life');
+    const [tip, key] = getIslandWelcome(islandId, '', isl);
+    setMascot('guide', tip, key);
   } else if (islandId === 'english') {
     state.activeModule = 'english';
-    setMascot('guide', '欢迎来到英语岛，点关卡出发！', 'island_english');
+    const [tip, key] = getIslandWelcome(islandId, '', isl);
+    setMascot('guide', tip, key);
   } else if (islandId === 'games') {
     state.activeModule = 'game';
-    setMascot('guide', '完成对应知识点，就能解锁小游戏哦！', 'island_games');
+    const [tip, key] = getIslandWelcome(islandId, '', isl);
+    setMascot('guide', tip, key);
   } else if (islandId === 'math') {
     state.activeModule = 'math';
-    setMascot('guide', '欢迎来到数学岛，点关卡出发！', 'island_math');
+    const [tip, key] = getIslandWelcome(islandId, '', isl);
+    setMascot('guide', tip, key);
   } else if (islandId === 'ai') {
     state.activeModule = 'ai';
-    setMascot('guide', '欢迎来到AI岛！一起认识聪明的小机器人朋友吧！', 'island_ai');
+    const [tip, key] = getIslandWelcome(islandId, '', isl);
+    setMascot('guide', tip, key);
   } else {
     state.activeModule = 'custom';
-    const welcomeText = isl?.config?.welcome_text || `欢迎来到${isl?.title || '新小岛'}，点关卡出发！`;
-    const audioKey = isl?.config?.audio_key || 'world_welcome';
-    setMascot('guide', welcomeText, audioKey);
+    const [tip, key] = getIslandWelcome(islandId, '', isl);
+    setMascot('guide', tip, key);
   }
   trackEvent('enter_island', { island_id: islandId, module: state.activeModule });
   renderIslandMap(islandId);
@@ -1187,6 +1274,7 @@ function openNode(islandId, nodeId) {
 
 function playMergedBarHTML(rightButtonsHTML = '') {
   const node = getNode(state.islandId, state.nodeId);
+  const nodeLbl = node ? (I18N ? I18N.nodeTitle(node.id, node.title) : node.title) : '';
   const total = state.sessionItems.length || 1;
   const dots = Array.from({ length: total }, (_, i) => {
     const cls = state.sessionDone.has(i) ? 'done' : (i === state.sessionIdx ? 'curr' : '');
@@ -1195,8 +1283,8 @@ function playMergedBarHTML(rightButtonsHTML = '') {
   return `
     <div class="play-merged-bar">
       <div class="play-merged-left">
-        <button class="compact-back-btn" id="backToIslandBtn" type="button">← 回小岛</button>
-        <span class="play-node-name" style="font-size:16px;white-space:nowrap;">${esc(node ? `${node.icon} ${node.title}` : '')}</span>
+        <button class="compact-back-btn" id="backToIslandBtn" type="button">${L('← 回小岛', '← Island')}</button>
+        <span class="play-node-name" style="font-size:16px;white-space:nowrap;">${esc(node ? `${node.icon} ${nodeLbl}` : '')}</span>
         <div class="play-progress-dots" style="padding:3px 9px;font-size:13px;">${dots} <small style="margin-left:3px;color:var(--ink-soft);">${state.sessionDone.size}/${total}</small></div>
         ${state.streak >= 2 ? `<span class="streak-badge" style="padding:3px 9px;font-size:12.5px;">🔥×${state.streak}</span>` : ''}
       </div>
@@ -1237,11 +1325,13 @@ function showNodeCelebrate(earnedStars = 3) {
   burstFX(window.innerWidth / 2, window.innerHeight * 0.36, 60);
   $('#celebrateIcon').textContent = node?.is_boss ? '👑' : (node?.icon || '🎉');
   $('#celebrateStars').textContent = starIcons(earnedStars, 3);
-  $('#celebrateTitle').textContent = `「${node?.title || '本关'}」通关啦！`;
+  const ndLbl = node ? (I18N ? I18N.nodeTitle(node.id, node.title) : node.title) : L('本关', 'Lesson');
+  const nextLbl = nextNode ? (I18N ? I18N.nodeTitle(nextNode.id, nextNode.title) : nextNode.title) : '';
+  $('#celebrateTitle').textContent = L(`「${ndLbl}」通关啦！`, `${ndLbl} Complete!`);
   $('#celebrateSub').textContent = nextNode
-    ? `获得 ${earnedStars} 颗星！下一关「${nextNode.title}」`
-    : `获得 ${earnedStars} 颗星！这一岛的关卡都亮起来啦！`;
-  $('#celebrateNextBtn').textContent = nextNode ? '下一节点 ▶' : '返回主岛 🌍';
+    ? L(`获得 ${earnedStars} 颗星！下一关「${nextLbl}」`, `Earned ${earnedStars} star(s)! Next: ${nextLbl}`)
+    : L(`获得 ${earnedStars} 颗星！这一岛的关卡都亮起来啦！`, `Earned ${earnedStars} star(s)! Island cleared!`);
+  $('#celebrateNextBtn').textContent = nextNode ? L('下一节点 ▶', 'Next Lesson ▶') : L('返回主岛 🌍', 'Back to Map 🌍');
   const audioKey = nextNode ? 'quest_station_done' : 'quest_all_done';
   state.lastAudioKey = audioKey;
   playAudio(audioKey);
@@ -1341,15 +1431,16 @@ function renderWorldMap() {
   const rawIslands = wm.islands || [];
   if (rawIslands.length === 0) {
     const st = state.data?.active_stage || {};
-    const stageLabel = [st.code, st.name].filter(Boolean).join(' ') || '当前阶段';
+    const stName = I18N ? I18N.stageName(st.id, st.name) : st.name;
+    const stageLabel = [st.code, stName].filter(Boolean).join(' ') || L('当前阶段', 'This Stage');
     const stageIcon = st.icon || '🚀';
     $('#stage').innerHTML = `
       <div class="empty-stage-wrap">
         <div class="empty-stage-card">
           <div class="empty-stage-icon" aria-hidden="true">${esc(stageIcon)}</div>
-          <h2>${esc(stageLabel)}专属内容筹备中</h2>
-          <p>慢慢学院坚持严格分阶段独立内容，不会把低龄启蒙题重复放进高阶段。</p>
-          <p class="empty-stage-tip">如需先从低阶段考察孩子或体验，请在右上角「⚙️ 设置 → 家长小抄 → 家庭管理后台」将阶段切为 S1–S3。</p>
+          <h2>${esc(stageLabel)} ${L('专属内容筹备中', 'lessons coming soon')}</h2>
+          <p>${L('慢慢学院坚持严格分阶段独立内容，不会把低龄启蒙题重复放进高阶段。', 'Each age stage has its own dedicated lessons.')}</p>
+          <p class="empty-stage-tip">${L('如需先从低阶段考察孩子或体验，请在右上角「⚙️ 设置 → 家长小抄 → 家庭管理后台」将阶段切为 S1–S3。', 'Switch the child’s stage to S1–S3 inside Settings → Family Admin to explore live islands.')}</p>
         </div>
       </div>
     `;
@@ -1380,9 +1471,9 @@ function renderWorldMap() {
       </svg>
       ${islands.map((isl) => `
         <button class="island-buoy ${isl.recommended ? 'recommended' : ''}" data-open-island="${esc(isl.id)}" style="left:${isl.x}%;top:${isl.y}%;--isl-color:${esc(isl.color)}" type="button">
-          ${isl.recommended ? '<span class="buoy-go-tag">出发！</span>' : ''}
+          ${isl.recommended ? `<span class="buoy-go-tag">${L('出发！', 'Go!')}</span>` : ''}
           <div class="buoy-orb">${renderIslandIcon(isl)}</div>
-          <span class="buoy-label">${esc(isl.title)}</span>
+          <span class="buoy-label">${esc(I18N ? I18N.islandTitle(isl.id, isl.title) : isl.title)}</span>
           <span class="buoy-stars">★ ${isl.island_stars}/${isl.max_stars}</span>
         </button>`).join('')}
     </div>
@@ -1423,7 +1514,7 @@ function renderIslandMap(islandId) {
     ? `<div class="section-switcher">
         ${isl.sections.map((s) => (
           `<button class="section-pill ${curSectionId === s.id ? 'active' : ''}" data-pick-sec="${esc(s.id)}" type="button">
-            ${esc(s.icon)} ${esc(s.title)} (${s.total_nodes})
+            ${esc(s.icon)} ${esc(I18N ? I18N.moduleLabel(s.id, s.title) : s.title)} (${s.total_nodes})
           </button>`
         )).join('')}
       </div>`
@@ -1438,14 +1529,14 @@ function renderIslandMap(islandId) {
 
   const isGuardian = isGuardianLearner();
   const trialBtnHTML = isl.id === 'games' && isGuardian
-    ? `<div class="submap-pill">🔓 监护人免解锁</div>`
+    ? `<div class="submap-pill">🔓 ${L('监护人免解锁', 'Preview Unlocked')}</div>`
     : '';
 
   $('#stage').innerHTML = `
     <div class="submap-wrap" style="--isl-color:${esc(isl.color)}">
       <div class="submap-head">
-        <button class="submap-back-btn" id="backToWorldBtn" type="button">← 返回主岛</button>
-        ${sectionToggleHTML || `<div class="submap-pill">${renderIslandIcon(isl)} <span>${esc(isl.title)}</span></div>`}
+        <button class="submap-back-btn" id="backToWorldBtn" type="button">${L('← 返回主岛', '← All Islands')}</button>
+        ${sectionToggleHTML || `<div class="submap-pill">${renderIslandIcon(isl)} <span>${esc(I18N ? I18N.islandTitle(isl.id, isl.title) : isl.title)}</span></div>`}
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           ${trialBtnHTML}
           <div class="submap-pill">${starsLabel}</div>
@@ -1470,13 +1561,13 @@ function renderIslandMap(islandId) {
           ].filter(Boolean).join(' ');
           return `
             <button class="${cls}" data-open-node="${esc(nd.id)}" style="left:${nd.x}%;top:${nd.y}%;" type="button">
-              ${isRec ? '<span class="node-go-tag">出发！</span>' : ''}
+              ${isRec ? `<span class="node-go-tag">${L('出发！', 'Go!')}</span>` : ''}
               <div class="node-orb">
                 ${nd.is_boss ? '<span class="node-crown">👑</span>' : ''}
                 <span>${esc(nd.icon)}</span>
                 ${isLocked ? '<span class="node-lock-badge">🔒</span>' : ''}
               </div>
-              <span class="node-label">${esc(nd.title)}</span>
+              <span class="node-label">${esc(I18N ? I18N.nodeTitle(nd.id, nd.title) : nd.title)}</span>
               <span class="node-stars">${starIcons(nd.stars, 3)}</span>
             </button>`;
         }).join('')}
@@ -1537,8 +1628,8 @@ function renderEnglish() {
   $('#stage').innerHTML = `
     <div class="game-panel">
       ${playMergedBarHTML(`
-        <button class="big-btn primary compact-btn" id="enPlayBtn" type="button">🔊 听单词</button>
-        <button class="big-btn compact-btn" id="enNextBtn" type="button">下一题 →</button>
+        <button class="big-btn primary compact-btn" id="enPlayBtn" type="button">🔊 ${L('听单词', 'Listen')}</button>
+        <button class="big-btn compact-btn" id="enNextBtn" type="button">${L('下一题 →', 'Next →')}</button>
       `)}
       <div class="english-grid">
         ${state.englishOptions.map((opt) => (
@@ -1650,9 +1741,9 @@ function renderHanzi() {
   $('#stage').innerHTML = `
     <div class="game-panel">
       ${playMergedBarHTML(`
-        <button class="big-btn compact-btn" id="hzListenBtn" type="button">🔊 拼读+笔顺</button>
-        <button class="big-btn compact-btn" id="hzPickBtn" type="button">🔤 ${(state.data.modules.hanzi || []).length}字</button>
-        <button class="big-btn primary compact-btn" id="hzNextBtn" type="button">下一字 →</button>
+        <button class="big-btn compact-btn" id="hzListenBtn" type="button">🔊 ${L('拼读+笔顺', 'Listen & Strokes')}</button>
+        <button class="big-btn compact-btn" id="hzPickBtn" type="button">🔤 ${(state.data.modules.hanzi || []).length}${L('字', ' chars')}</button>
+        <button class="big-btn primary compact-btn" id="hzNextBtn" type="button">${L('下一字 →', 'Next →')}</button>
       `)}
 
       <div class="hanzi-layout">
@@ -1664,7 +1755,7 @@ function renderHanzi() {
               </button>`
             )).join('')}
           </div>
-          <button class="hanzi-word-card is-playable" id="hzReadCardBtn" type="button" aria-label="点我听拼读和读音">
+          <button class="hanzi-word-card is-playable" id="hzReadCardBtn" type="button" aria-label="${esc(L('点我听拼读和读音', 'Tap to hear pronunciation'))}">
             <div class="hanzi-big-char">${esc(item.char)}</div>
             <div class="hanzi-word-meta">
               <div class="hanzi-py">${esc(item.pinyin)}</div>
@@ -1675,15 +1766,15 @@ function renderHanzi() {
           </button>
           <div class="hanzi-tip">💡 ${esc(item.tip)}</div>
           <div class="step-row">
-            <button class="step-btn ${state.hanziStep === 'demo' ? 'active' : ''}" data-step="demo" type="button">① 看动画</button>
-            <button class="step-btn ${state.hanziStep === 'trace' ? 'active' : ''}" data-step="trace" type="button">② 描红写</button>
-            <button class="step-btn ${state.hanziStep === 'blind' ? 'active' : ''}" data-step="blind" type="button">③ 自己写</button>
+            <button class="step-btn ${state.hanziStep === 'demo' ? 'active' : ''}" data-step="demo" type="button">${L('① 看动画', '① Watch')}</button>
+            <button class="step-btn ${state.hanziStep === 'trace' ? 'active' : ''}" data-step="trace" type="button">${L('② 描红写', '② Trace')}</button>
+            <button class="step-btn ${state.hanziStep === 'blind' ? 'active' : ''}" data-step="blind" type="button">${L('③ 自己写', '③ Write')}</button>
           </div>
         </div>
         <div class="hanzi-board-wrap">
           <div class="hanzi-grid-box" id="hanziCanvas"></div>
           <div class="ghost-hand" id="ghostHand" style="top:0;left:0;">${GHOST_HAND_SVG}</div>
-          <button class="big-btn compact-btn" id="hzReplayStepBtn" type="button">↻ 重玩这一步</button>
+          <button class="big-btn compact-btn" id="hzReplayStepBtn" type="button">${L('↻ 重玩这一步', '↻ Replay')}</button>
         </div>
       </div>
     </div>
@@ -1906,9 +1997,9 @@ function renderPinyin() {
   $('#stage').innerHTML = `
     <div class="game-panel">
       ${playMergedBarHTML(`
-        <button class="big-btn primary compact-btn" id="pyPlayTarget" type="button">🔊 听声音</button>
-        <button class="big-btn compact-btn" id="pyPrevBtn" type="button">← 上一组</button>
-        ${allDone ? `<button class="big-btn primary compact-btn" id="pyFinishBtn" type="button">完成本关 🎉</button>` : `<button class="big-btn compact-btn" id="pyNextBtn" type="button">下一组 →</button>`}
+        <button class="big-btn primary compact-btn" id="pyPlayTarget" type="button">🔊 ${L('听声音', 'Listen')}</button>
+        <button class="big-btn compact-btn" id="pyPrevBtn" type="button">${L('← 上一组', '← Prev')}</button>
+        ${allDone ? `<button class="big-btn primary compact-btn" id="pyFinishBtn" type="button">${L('完成本关 🎉', 'Finish 🎉')}</button>` : `<button class="big-btn compact-btn" id="pyNextBtn" type="button">${L('下一组 →', 'Next →')}</button>`}
       `)}
 
       <div class="pinyin-layout">
@@ -2129,8 +2220,8 @@ function renderMath() {
   $('#stage').innerHTML = `
     <div class="game-panel">
       ${playMergedBarHTML(`
-        <button class="big-btn warn compact-btn" id="mathHintBtn" type="button">💡 提示</button>
-        <button class="big-btn primary compact-btn" id="mathNextBtn" type="button">下一题 →</button>
+        <button class="big-btn warn compact-btn" id="mathHintBtn" type="button">💡 ${L('提示', 'Hint')}</button>
+        <button class="big-btn primary compact-btn" id="mathNextBtn" type="button">${L('下一题 →', 'Next →')}</button>
       `)}
 
       <div class="math-layout">
@@ -2312,9 +2403,9 @@ function renderBreak10() {
   $('#stage').innerHTML = `
     <div class="game-panel">
       ${playMergedBarHTML(`
-        <button class="big-btn warn compact-btn" id="b10HintBtn" type="button">💡 提示</button>
+        <button class="big-btn warn compact-btn" id="b10HintBtn" type="button">💡 ${L('提示', 'Hint')}</button>
         <button class="big-btn compact-btn" id="b10QuickBtn" type="button" ${doneBreak ? 'disabled' : ''}>✂️ 破十：10 拿走 ${q.b}</button>
-        <button class="big-btn primary compact-btn" id="b10NextBtn" type="button">下一题 →</button>
+        <button class="big-btn primary compact-btn" id="b10NextBtn" type="button">${L('下一题 →', 'Next →')}</button>
       `)}
 
       <div class="math-layout">
@@ -2699,7 +2790,7 @@ function renderCustomNode() {
     <div class="game-panel custom-panel">
       ${playMergedBarHTML(`
         ${p.audio_key ? '<button class="big-btn primary compact-btn" id="customAudioBtn" type="button">🔊 听题目</button>' : ''}
-        <button class="big-btn compact-btn" id="customNextBtn" type="button">下一题 →</button>
+        <button class="big-btn compact-btn" id="customNextBtn" type="button">${L('下一题 →', 'Next →')}</button>
       `)}
       <div class="custom-card-body">
         <div class="custom-badge">${esc(p.icon || node?.icon || '🤖')} ${esc(item.title || node?.title || '互动探索')}</div>
@@ -2968,7 +3059,7 @@ function renderDirection() {
 
   const rightBtns = `
     <button class="btn-icon-soft" id="dirSpeakBtn" type="button">🔊 听题目</button>
-    <button class="btn-icon-soft" id="dirNextBtn" type="button">下一题 →</button>
+    <button class="btn-icon-soft" id="dirNextBtn" type="button">${L('下一题 →', 'Next →')}</button>
   `;
 
   $('#stage').innerHTML = `
@@ -3538,7 +3629,7 @@ function renderMiniGame() {
     const target = gs.rounds[gs.round] || gs.rounds[gs.rounds.length - 1];
     $('#stage').innerHTML = `
       <div class="game-panel">
-        ${playMergedBarHTML(`<button class="big-btn primary compact-btn" id="gmPlayBtn" type="button">🔊 听单词</button>`)}
+        ${playMergedBarHTML(`<button class="big-btn primary compact-btn" id="gmPlayBtn" type="button">🔊 ${L('听单词', 'Listen')}</button>`)}
         <div class="bubble-arena">
           ${gs.choices.map((item) => {
             const isPopped = gs.poppedKey === item.key && gs.locked;
@@ -3951,7 +4042,7 @@ function renderLearnerPicker() {
         </button>`;
     guardianSection = `
       <div>
-        <div class="learner-section-title">👨‍👩‍👧 监护人模拟测试（免锁 · 不记分 · 不污染孩子档案）</div>
+        <div class="learner-section-title">👨‍👩‍👧 ${L('监护人模拟测试（免锁 · 不记分 · 不污染孩子档案）', 'Guardian Preview (Unlocked · No stats saved)')}</div>
         <div class="learner-section-grid">${simCards}</div>
       </div>`;
   }
@@ -4000,19 +4091,19 @@ function openMapModal() {
   if (isToyboxLearner()) {
     $('#mapPickerGrid').innerHTML = `<button class="choice-card active" data-map-pick="rongbao" type="button">
       <div style="font-size:38px;">🧸</div>
-      <div class="choice-title">声音玩具箱</div>
+      <div class="choice-title">${L('声音玩具箱', 'Sound Toybox')}</div>
     </button>`;
   } else {
     const islands = state.data?.world_map?.islands || [];
     $('#mapPickerGrid').innerHTML = `
       <button class="choice-card ${state.view === 'world' ? 'active' : ''}" data-map-pick="world" type="button">
         <div class="choice-icon">🌍</div>
-        <div class="choice-title">返回主岛</div>
+        <div class="choice-title">${L('返回主岛', 'All Islands')}</div>
       </button>
       ${islands.map((isl) => (
         `<button class="choice-card ${state.view !== 'world' && state.islandId === isl.id ? 'active' : ''}" data-map-pick="${esc(isl.id)}" type="button">
           <div class="choice-icon">${renderIslandIcon(isl)}</div>
-          <div class="choice-title">${esc(isl.title)}</div>
+          <div class="choice-title">${esc(I18N ? I18N.islandTitle(isl.id, isl.title) : isl.title)}</div>
           <div class="choice-desc">★ ${isl.island_stars}/${isl.max_stars}</div>
         </button>`
       )).join('')}`;
@@ -4038,16 +4129,16 @@ function renderPrefsPane() {
   $('#stylePickerGrid').innerHTML = (state.data?.visual_styles || []).map((s) => (
     `<button class="choice-card ${s.id === curStyle ? 'active' : ''}" data-pick-style="${esc(s.id)}" type="button">
       <div style="font-size:38px;">${esc(s.badge)}</div>
-      <div class="choice-title">${esc(s.name)}</div>
-      <div class="choice-desc">${esc(s.desc)}</div>
+      <div class="choice-title">${esc(I18N ? I18N.styleName(s.id, s.name) : s.name)}</div>
+      <div class="choice-desc">${esc(I18N ? I18N.styleDesc(s.id, s.desc) : s.desc)}</div>
     </button>`
   )).join('');
 
   $('#companionPickerGrid').innerHTML = (state.data?.companions || []).map((c) => (
     `<button class="choice-card ${c.id === curComp ? 'active' : ''}" data-pick-comp="${esc(c.id)}" type="button">
-      <div class="choice-avatar"><img src="${esc(c.avatar)}" alt="${esc(c.name)}"></div>
-      <div class="choice-title">${esc(c.name)}</div>
-      <div class="choice-desc">${esc(c.desc)}</div>
+      <div class="choice-avatar"><img src="${esc(c.avatar)}" alt="${esc(I18N ? I18N.companionName(c.id, c.name) : c.name)}"></div>
+      <div class="choice-title">${esc(I18N ? I18N.companionName(c.id, c.name) : c.name)}</div>
+      <div class="choice-desc">${esc(I18N ? I18N.companionDesc(c.id, c.desc) : c.desc)}</div>
     </button>`
   )).join('');
 
@@ -4100,17 +4191,21 @@ function newParentGate() {
 
 async function loadParentContent() {
   const modKey = isToyboxLearner() ? 'rongbao' : (state.view === 'world' ? 'hanzi' : state.activeModule);
-  const hints = [...(state.data?.parent_cheatsheet?.[modKey] || [])];
+  const rawHints = state.data?.parent_cheatsheet?.[modKey] || [];
+  const hints = I18N ? I18N.translateParentCheatsheet(modKey, rawHints) : [...rawHints];
   const st = state.data?.active_stage;
   const workMin = Math.max(1, Math.round(getEyeRestWorkSec() / 60));
   const breakMin = Math.max(1, Math.round(getEyeRestBreakSec() / 60));
   const items = [];
   if (st) {
-    items.push(`<li><strong>当前阶段：</strong>${esc(st.icon || '')} ${esc(st.title || st.name)}（${esc(st.age_label || '')}）· 护眼节奏 ${workMin}/${breakMin} 分钟 · ${esc(st.standard_ref || '')}</li>`);
+    const stTitle = I18N ? I18N.stageTitle(st.id, st.title || st.name) : (st.title || st.name);
+    const stAge = I18N ? I18N.stageAge(st.id, st.age_label || '') : (st.age_label || '');
+    items.push(`<li><strong>${L('当前阶段：', 'Stage: ')}</strong>${esc(st.icon || '')} ${esc(stTitle)} (${esc(stAge)}) · ${L(`护眼节奏 ${workMin}/${breakMin} 分钟`, `Eye break ${workMin}/${breakMin}m`)}${!I18N?.isEn() && st.standard_ref ? ` · ${esc(st.standard_ref)}` : ''}</li>`);
   }
   for (const h of hints) items.push(`<li>${esc(h)}</li>`);
   if (st?.id === 'sprout_1_3') {
-    for (const g of (state.data?.infant_offline_guide || [])) {
+    const guideList = I18N ? I18N.translateInfantGuide(state.data?.infant_offline_guide || []) : (state.data?.infant_offline_guide || []);
+    for (const g of guideList) {
       items.push(`<li>🌱 ${esc(g)}</li>`);
     }
   }
@@ -4119,14 +4214,14 @@ async function loadParentContent() {
     const summary = await apiJson('/api/edu/summary?days=7');
     const mHelp = (key) => (window.MetricHelp ? window.MetricHelp.btn(key) : '');
     $('#parentStats').innerHTML = `
-      <div class="stat-card"><small>近 7 天练习次数${mHelp('attempts_7d')}</small><b>${summary.total_attempts} 次</b></div>
-      <div class="stat-card"><small>估算练习时长${mHelp('minutes_7d')}</small><b>${summary.estimated_minutes} 分</b></div>
-      <div class="stat-card"><small>独立完成率${mHelp('independence_7d')}</small><b>${summary.independence_rate == null ? '—' : `${summary.independence_rate}%`}</b></div>
-      <div class="stat-card"><small>彩蛋挑战数${mHelp('challenge_7d')}</small><b>${summary.challenge_count} 次</b></div>
+      <div class="stat-card"><small>${L('近 7 天练习次数', '7d Attempts')}${mHelp('attempts_7d')}</small><b>${summary.total_attempts}${L(' 次', '')}</b></div>
+      <div class="stat-card"><small>${L('估算练习时长', 'Est. Study Time')}${mHelp('minutes_7d')}</small><b>${summary.estimated_minutes}${L(' 分', ' min')}</b></div>
+      <div class="stat-card"><small>${L('独立完成率', 'Independence')}${mHelp('independence_7d')}</small><b>${summary.independence_rate == null ? '—' : `${summary.independence_rate}%`}</b></div>
+      <div class="stat-card"><small>${L('彩蛋挑战数', 'Bonus Challenges')}${mHelp('challenge_7d')}</small><b>${summary.challenge_count}${L(' 次', '')}</b></div>
     `;
     $('#parentRecentNotes').innerHTML = (summary.recent_notes || []).slice(0, 5).map((n) => (
       `<div class="note-item">${esc(n.note)} <small style="display:block;opacity:.65;">${esc((n.created_at || '').slice(5, 16))}</small></div>`
-    )).join('') || '<div class="note-item">还没有记录观察</div>';
+    )).join('') || `<div class="note-item">${L('还没有记录观察', 'No notes yet')}</div>`;
     renderParentResetList(summary.learner_counts || []);
   } catch (_) {}
 }
@@ -4135,12 +4230,12 @@ function renderParentResetList(counts) {
   const wrap = $('#parentResetList');
   if (!wrap) return;
   wrap.innerHTML = counts.map((c) => {
-    const desc = c.id === 'guardian' ? '测试角色' : '孩子档案';
+    const desc = c.id === 'guardian' ? L('测试角色', 'Preview') : L('孩子档案', 'Child');
     return `<div class="reset-row">
       <div class="reset-meta">
-        <b>${esc(c.name)}</b> <small>${desc} · 练习 ${c.attempts} 条 · 偏好 ${c.interest_events} 条</small>
+        <b>${esc(c.name)}</b> <small>${desc} · ${L(`练习 ${c.attempts} 条 · 偏好 ${c.interest_events} 条`, `${c.attempts} attempts · ${c.interest_events} events`)}</small>
       </div>
-      <button class="btn-reset" data-reset-learner="${esc(c.id)}" data-reset-name="${esc(c.name)}" type="button">重置得分</button>
+      <button class="btn-reset" data-reset-learner="${esc(c.id)}" data-reset-name="${esc(c.name)}" type="button">${L('重置得分', 'Reset')}</button>
     </div>`;
   }).join('');
   wrap.querySelectorAll('[data-reset-learner]').forEach((btn) => {
@@ -4400,6 +4495,7 @@ function bindModals() {
   };
 function bindTripleTapUnlock(btn, baseLabel, onUnlock, windowMs = 1200) {
   if (!btn) return () => {};
+  const getLabel = typeof baseLabel === 'function' ? baseLabel : () => baseLabel;
   let tapCount = 0;
   let resetTimer = null;
   const reset = () => {
@@ -4407,9 +4503,9 @@ function bindTripleTapUnlock(btn, baseLabel, onUnlock, windowMs = 1200) {
     clearTimeout(resetTimer);
     resetTimer = null;
     btn.classList.remove('holding');
-    btn.textContent = baseLabel;
+    btn.textContent = getLabel();
   };
-  btn.textContent = baseLabel;
+  btn.textContent = getLabel();
   btn.addEventListener('click', (e) => {
     e.preventDefault();
     tapCount += 1;
@@ -4425,7 +4521,7 @@ function bindTripleTapUnlock(btn, baseLabel, onUnlock, windowMs = 1200) {
 }
 
   const lHoldBtn = $('#learnerHoldUnlockBtn');
-  state._resetLearnerTap = bindTripleTapUnlock(lHoldBtn, '或者连续快点这里 3 下解锁', () => {
+  state._resetLearnerTap = bindTripleTapUnlock(lHoldBtn, () => L('或者连续快点这里 3 下解锁', 'Or tap here 3 times quickly to unlock'), () => {
     state.learnerUnlocked = true;
     $('#learnerGate').classList.add('hidden');
     renderLearnerPicker();
@@ -4447,7 +4543,7 @@ function bindTripleTapUnlock(btn, baseLabel, onUnlock, windowMs = 1200) {
   };
 
   const holdBtn = $('#holdUnlockBtn');
-  state._resetParentTap = bindTripleTapUnlock(holdBtn, '或者连续快点这里 3 下解锁', () => {
+  state._resetParentTap = bindTripleTapUnlock(holdBtn, () => L('或者连续快点这里 3 下解锁', 'Or tap here 3 times quickly to unlock'), () => {
     state.parentUnlocked = true;
     switchSettingsTab('parent');
   });
@@ -4613,49 +4709,10 @@ function openDonateModal() {
   const donateUrl = String(dn.donate_url || '').trim();
   const qrData = String(dn.qr_image_data || '').trim();
   const showDonate = dn.enabled !== false && Boolean(donateUrl || qrData);
-  $('#donateHeadline').textContent = '关于慢慢学院';
-  const qr = qrData ? `<img class="donate-qr-img" src="${esc(qrData)}" alt="赞赏二维码">` : '';
-  const link = donateUrl ? `<a class="about-btn-primary" href="${esc(donateUrl)}" target="_blank" rel="noopener">前往支持链接 ↗</a>` : '';
-  const repo = `<a class="about-btn-ghost" href="${esc(repoUrl)}" target="_blank" rel="noopener">慢慢学院开源仓库（GitHub）↗</a>`;
-  const donateSectionHtml = showDonate ? `
-    <div class="about-section donate-section">
-      <h3>${esc(dn.headline || '自愿支持')}</h3>
-      ${dn.description ? `<p class="donate-section-desc">${esc(dn.description)}</p>` : ''}
-      ${qr}
-      ${link ? `<div class="parent-action-row" style="margin-top:10px;">${link}</div>` : ''}
-      ${dn.thank_you_note ? `<p class="donate-section-note">${esc(dn.thank_you_note)}</p>` : ''}
-    </div>` : '';
-  $('#donateBody').innerHTML = `
-    <div class="about-section">
-      <h2>关于慢慢学院与发起人</h2>
-      <div class="creator-box">
-        <div class="creator-mark" aria-hidden="true">DC</div>
-        <div class="creator-body">
-          <strong>德文陈（Devin Chen）</strong>
-          <p class="creator-role">两个孩子的爸爸 · 创业者 · 内容创作者 · AI 研究者 · 慢慢学院发起人</p>
-          <p class="creator-bio">2007 年进入软件行业，先后在阿里巴巴（资深开发）、华为（技术专家）从事软件架构与工程效率实践。2025 年离开大厂投入真实创业、内容创作与 AI 研究，发起健康商品严选平台「汤姆店」，并结合家庭陪学实践持续打磨免费的「慢慢学院」。</p>
-          <div class="creator-origin">
-            <p><strong>为什么做慢慢学院：</strong>作为两个孩子的爸爸（大娃刚上小学一年级、小娃还在学龄前），这套系统最初源于老师反馈大娃分不清方位、找不到参照物，加上写字爱倒笔、前后鼻音和凑十法几个卡点。低龄孩子字认不全，买册子干刷往往两头烦躁，便和 AI 一起磨出了这套适合平板横屏、边玩边学的小工具。</p>
-            <p><strong>想做的事：</strong>「不着急，慢慢来，把世界真的弄懂。」这里不放红叉和错题排名，只把每天 15 分钟家庭陪学的阻力降下来，帮孩子在互动里真理解，守住独立思考和追问到底的钻研劲。系统永久免费并开源，也欢迎更多父母一起慢慢打磨共建。</p>
-          </div>
-          <div class="parent-action-row" style="margin-top:10px;">
-            <a class="about-btn-primary" href="https://devinchen.cc/" target="_blank" rel="noopener">访问德文陈主页（devinchen.cc）↗</a>
-            ${repo}
-          </div>
-        </div>
-      </div>
-    </div>
-    ${donateSectionHtml}
-    <div class="about-section disclaimer-box">
-      <h3>免责声明</h3>
-      <ol>
-        <li><strong>辅助陪学定位：</strong>慢慢学院仅作为家庭日常启蒙与陪学辅助工具，不替代学校系统教学、专业教育评估、心理咨询或医疗诊断。</li>
-        <li><strong>家长监护与护眼提醒：</strong>未成年人请在家长知情与陪同下使用。请结合孩子实际年龄与用眼情况合理控制单次时长，并注意配合纸笔练习与户外活动。</li>
-        <li><strong>内容与 AI 建议参考边界：</strong>站内课程、语音素材、练习统计及 AI 辅导建议仅供家长参考，不构成任何学习效果或考试成绩承诺；如发现错漏，欢迎在「留言反馈」中告知修正。</li>
-        <li><strong>免费服务与数据留存说明：</strong>平台按家庭严格隔离存储数据，但受网络环境、浏览器及第三方云服务运行条件限制，不承诺服务永不中断。重要观察记录与分析内容建议家长定期导出留存。</li>
-      </ol>
-    </div>
-  `;
+  $('#donateHeadline').textContent = L('关于慢慢学院', 'About Manman Academy');
+  $('#donateBody').innerHTML = I18N
+    ? I18N.aboutHtml({ repoUrl, donateUrl, qrData, showDonate, dn, mode: 'play' })
+    : '';
   $('#donateModalScrim').classList.remove('hidden');
 }
 
@@ -4726,13 +4783,13 @@ async function loadBootstrap(learnerId = '', simulateId = '') {
   if (isSimulatingChild()) {
     setMascot(
       'idle',
-      isToy ? '模拟体验声音玩具箱，点卡片试试看！' : '模拟体验中，全关卡免锁且不记分！',
+      isToy ? L('模拟体验声音玩具箱，点卡片试试看！', 'Previewing Toybox — tap any card!') : L('模拟体验中，全关卡免锁且不记分！', 'Preview mode — unlocked & not saved!'),
       isToy ? 'guide_rongbao' : 'world_welcome',
     );
   } else if (isToy) {
-    setMascot('idle', '点一张大卡片听声音吧！', 'guide_rongbao');
+    setMascot('idle', L('点一张大卡片听声音吧！', 'Tap a big card to listen!'), 'guide_rongbao');
   } else {
-    setMascot('idle', '选一座小岛开始探险吧！', 'world_welcome');
+    setMascot('idle', L('选一座小岛开始探险吧！', 'Pick an island to explore!'), 'world_welcome');
   }
   renderActiveStage();
   initEyeRestForCurrentLearner();
@@ -4763,20 +4820,60 @@ function init() {
   $('#mascotBtn').onclick = replayMascot;
   $('#mascotBubble').onclick = replayMascot;
 
+  function renderAuthRequiredCard() {
+    setChromeVisible(false);
+    const sw = I18N ? I18N.switcherHtml() : '';
+    $('#stage').innerHTML = `
+      <div class="game-panel" style="max-width:440px;margin:auto;text-align:center;padding:28px 24px;">
+        <div class="gate-card-lang-top">${sw}</div>
+        <div style="font-size:48px;margin-bottom:8px;">🏠</div>
+        <h2 style="margin:0 0 8px;">${L('请爸爸妈妈先登录家庭账号', 'Please ask a parent to sign in')}</h2>
+        <p style="margin:0 0 18px;color:#64748b;font-size:14px;line-height:1.6;">${L('这个家庭已开启账号保护，登录家庭账号后就能直接回到孩子的学习主页。', 'This family space is protected. Sign in to return straight to Play Home.')}</p>
+        <a class="btn-action primary" href="/about#login" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:12px 24px;">${L('前往登录慢慢学院 ▶', 'Sign In to Manman Academy ▶')}</a>
+      </div>`;
+  }
+
+  let needsAuthGate = false;
+  window.addEventListener('mma:langchange', () => {
+    if (needsAuthGate || !state.data) {
+      renderAuthRequiredCard();
+      return;
+    }
+    const isToy = isToyboxLearner();
+    applyAppearance();
+    updateEyeRestBadge();
+    state._resetLearnerTap?.();
+    state._resetParentTap?.();
+    if (isSimulatingChild()) {
+      setMascot('idle', isToy ? L('模拟体验声音玩具箱，点卡片试试看！', 'Previewing Toybox — tap any card!') : L('模拟体验中，全关卡免锁且不记分！', 'Preview mode — unlocked & not saved!'));
+    } else if (state.view === 'world') {
+      setMascot('idle', L('选一座小岛开始探险吧！', 'Pick an island to explore!'));
+    } else if (state.view === 'island' && state.islandId) {
+      const isl = getIsland(state.islandId);
+      const chosen = state.islandSections[state.islandId] || isl?.recommended_section || '';
+      const [tip, key] = getIslandWelcome(state.islandId, chosen, isl);
+      setMascot('guide', tip, key);
+    } else if (isToy) {
+      setMascot('idle', L('点一张大卡片听声音吧！', 'Tap a big card to listen!'));
+    }
+    renderActiveStage();
+    if (!$('#settingsModalScrim').classList.contains('hidden')) {
+      renderPrefsPane();
+      if (!$('#parentContent').classList.contains('hidden')) loadParentContent();
+    }
+    if (!$('#mapModalScrim').classList.contains('hidden')) openMapModal();
+    if (!$('#levelModalScrim').classList.contains('hidden')) renderLevelModal();
+    if (!$('#donateModalScrim').classList.contains('hidden')) openDonateModal();
+  });
+
   bindModals();
   loadBootstrap().catch((err) => {
     if (err.status === 401 || err.code === 'auth_required') {
-      setChromeVisible(false);
-      $('#stage').innerHTML = `
-        <div class="game-panel" style="max-width:440px;margin:auto;text-align:center;padding:28px 24px;">
-          <div style="font-size:48px;margin-bottom:8px;">🏠</div>
-          <h2 style="margin:0 0 8px;">请爸爸妈妈先登录家庭账号</h2>
-          <p style="margin:0 0 18px;color:#64748b;font-size:14px;line-height:1.6;">这个家庭已开启账号保护，登录家庭账号后就能直接回到孩子的学习主页。</p>
-          <a class="btn-action primary" href="/about#login" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:12px 24px;">前往登录慢慢学院 ▶</a>
-        </div>`;
+      needsAuthGate = true;
+      renderAuthRequiredCard();
       return;
     }
-    $('#stage').innerHTML = `<div class="game-panel" style="text-align:center;"><h2>加载失败</h2><p>${esc(err.message)}</p></div>`;
+    $('#stage').innerHTML = `<div class="game-panel" style="text-align:center;"><h2>${L('加载失败', 'Load Failed')}</h2><p>${esc(err.message)}</p></div>`;
   });
 }
 

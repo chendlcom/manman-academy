@@ -13,11 +13,12 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/art/icon-192.png">
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/landing/landing.css">
+  <link rel="stylesheet" href="/assets/i18n.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="慢慢学院首页">
+      <a class="brand" href="#top" aria-label="慢慢学院首页" data-i18n-aria="nav.homeAria">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 36 36" fill="none">
             <rect width="36" height="36" rx="10" fill="#0f766e"/>
@@ -27,23 +28,29 @@
         </span>
         <span class="brand-text">
           <strong id="brandTitle">慢慢学院</strong>
-          <small>Slowly Academy</small>
+          <small data-i18n="nav.brandSub">Manman Academy</small>
         </span>
       </a>
 
-      <nav class="header-nav" aria-label="页面导航">
-        <a href="#philosophy">理念</a>
-        <a href="#stages">分龄内容</a>
-        <a href="#why-register">免费与数据</a>
+      <nav class="header-nav" aria-label="页面导航" data-i18n-aria="nav.aria">
+        <a href="#philosophy" data-i18n="nav.philosophy">理念</a>
+        <a href="#stages" data-i18n="nav.stages">分龄内容</a>
+        <a href="#why-register" data-i18n="nav.privacy">免费与数据</a>
       </nav>
 
-      <div class="header-actions" id="headerGuestActions">
-        <button class="btn btn-text" type="button" data-go-auth="login">登录</button>
-        <button class="btn btn-primary btn-sm" type="button" data-go-auth="register">免费注册</button>
-      </div>
-      <div class="header-actions hidden" id="headerAuthedActions">
-        <a class="btn btn-text" href="/family">家庭后台</a>
-        <a class="btn btn-primary btn-sm" href="/">进入孩子主页 →</a>
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-set-lang="zh" class="active" aria-pressed="true">中文</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="header-actions" id="headerGuestActions">
+          <button class="btn btn-text" type="button" data-go-auth="login" data-i18n="nav.login">登录</button>
+          <button class="btn btn-primary btn-sm" type="button" data-go-auth="register" data-i18n="nav.register">免费注册</button>
+        </div>
+        <div class="header-actions hidden" id="headerAuthedActions">
+          <a class="btn btn-text" href="/family" data-i18n="nav.family">家庭后台</a>
+          <a class="btn btn-primary btn-sm" href="/" data-i18n="nav.enterPlay">进入孩子主页 →</a>
+        </div>
       </div>
     </div>
   </header>
@@ -53,47 +60,47 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow">免费 · 无广告 · 家庭数据严格隔离</div>
-          <h1>慢慢学院</h1>
-          <p class="hero-sub">不着急，慢慢来，把世界真的弄懂。</p>
-          <p class="hero-desc">
+          <div class="eyebrow" data-i18n="hero.eyebrow">免费 · 无广告 · 家庭数据严格隔离</div>
+          <h1 data-i18n="hero.title">慢慢学院</h1>
+          <p class="hero-sub" data-i18n="hero.sub">不着急，慢慢来，把世界真的弄懂。</p>
+          <p class="hero-desc" data-i18n-html="hero.desc">
             我们不在乎孩子考多少分，而在乎孩子<strong>真的学习并理解了什么</strong>。
             在 AI 时代，死记硬背已经不稀缺；真正珍贵的，是独立思考的能力、愿意追问到底的钻研精神，以及对生活保持热忱与活力的态度。
           </p>
           <div class="hero-cta">
-            <button class="btn btn-primary btn-lg" type="button" data-go-auth="register">免费注册家庭账号</button>
-            <button class="btn btn-secondary btn-lg" type="button" data-go-auth="login">已有家庭登录</button>
+            <button class="btn btn-primary btn-lg" type="button" data-go-auth="register" data-i18n="hero.ctaReg">免费注册家庭账号</button>
+            <button class="btn btn-secondary btn-lg" type="button" data-go-auth="login" data-i18n="hero.ctaLogin">已有家庭登录</button>
           </div>
-          <p class="hero-note">注册登录后默认直达孩子的学习主页。iPad 打开浏览器「添加到主屏幕」，即可全屏使用。</p>
+          <p class="hero-note" data-i18n="hero.note">注册登录后默认直达孩子的学习主页。iPad 打开浏览器「添加到主屏幕」，即可全屏使用。</p>
         </div>
 
-        <aside class="hero-visual" aria-label="学习站特点预览">
+        <aside class="hero-visual" aria-label="学习站特点预览" data-i18n-aria="preview.aria">
           <div class="preview-card">
             <div class="preview-bar">
               <span class="dot dot-a"></span>
               <span class="dot dot-b"></span>
               <span class="dot dot-c"></span>
-              <span class="preview-label">孩子端 · 沉浸陪学界面</span>
+              <span class="preview-label" data-i18n="preview.label">孩子端 · 沉浸陪学界面</span>
             </div>
             <div class="preview-art">
               <img src="/art/bg-storybook-truck.jpg" alt="暖色绘本风学习场景示意" loading="eager">
               <div class="preview-overlay">
-                <span class="pill-chip">⭐ 跨阶段攒星 · 20 级成长勋章</span>
-                <span class="pill-chip teal">⏱ 10–20 分钟护眼节奏</span>
+                <span class="pill-chip" data-i18n="preview.chip1">⭐ 跨阶段攒星 · 20 级成长勋章</span>
+                <span class="pill-chip teal" data-i18n="preview.chip2">⏱ 10–20 分钟护眼节奏</span>
               </div>
             </div>
             <div class="preview-stats">
               <div>
                 <strong>S1–S3</strong>
-                <span>分龄阶段已上线</span>
+                <span data-i18n="preview.stat1">分龄阶段已上线</span>
               </div>
               <div>
-                <strong>52 字</strong>
-                <span>笔顺纠倒笔与拼读</span>
+                <strong data-i18n="preview.stat2Val">52 字</strong>
+                <span data-i18n="preview.stat2">笔顺纠倒笔与拼读</span>
               </div>
               <div>
-                <strong>311 条</strong>
-                <span>离线可用语音陪读</span>
+                <strong data-i18n="preview.stat3Val">311 条</strong>
+                <span data-i18n="preview.stat3">离线可用语音陪读</span>
               </div>
             </div>
           </div>
@@ -105,25 +112,25 @@
     <section class="section" id="philosophy">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">核心理念</span>
-          <h2>不是刷题工具，是陪孩子慢慢琢磨的小天地</h2>
-          <p>把焦虑留在门外，把好奇和主动权还给孩子。</p>
+          <span class="section-kicker" data-i18n="phil.kicker">核心理念</span>
+          <h2 data-i18n="phil.title">不是刷题工具，是陪孩子慢慢琢磨的小天地</h2>
+          <p data-i18n="phil.sub">把焦虑留在门外，把好奇和主动权还给孩子。</p>
         </div>
         <div class="card-grid three">
           <article class="feature-card">
             <div class="feature-icon amber">01</div>
-            <h3>真理解，不刷假分</h3>
-            <p>同一项每天最多得一颗星。S1 可以反复听、反复玩。答题选错只扣当天在该阶段攒的星星，达到每日上限后不再加星或扣星。家长仍能在「过程与 AI 辅导」中查看练习情况。</p>
+            <h3 data-i18n="phil.c1Title">真理解，不刷假分</h3>
+            <p data-i18n="phil.c1Body">同一项每天最多得一颗星。S1 可以反复听、反复玩。答题选错只扣当天在该阶段攒的星星，达到每日上限后不再加星或扣星。家长仍能在「过程与 AI 辅导」中查看练习情况。</p>
           </article>
           <article class="feature-card">
             <div class="feature-icon teal">02</div>
-            <h3>钻研劲，有活力</h3>
-            <p>写字跟动画一笔一笔摸起笔，数学用十格盒摆出凑十法与破十法，听说用真实声音和生活情境去辨别——让孩子动手试错、把道理琢磨透。</p>
+            <h3 data-i18n="phil.c2Title">钻研劲，有活力</h3>
+            <p data-i18n="phil.c2Body">写字跟动画一笔一笔摸起笔，数学用十格盒摆出凑十法与破十法，听说用真实声音和生活情境去辨别——让孩子动手试错、把道理琢磨透。</p>
           </article>
           <article class="feature-card">
             <div class="feature-icon slate">03</div>
-            <h3>护眼与纸笔联动</h3>
-            <p>护眼倒计时提醒孩子按时休息。家长可以在家庭后台的「过程与 AI 辅导」里打开 A4 描红小抄，陪孩子用纸笔练习。</p>
+            <h3 data-i18n="phil.c3Title">护眼与纸笔联动</h3>
+            <p data-i18n="phil.c3Body">护眼倒计时提醒孩子按时休息。家长可以在家庭后台的「过程与 AI 辅导」里打开 A4 描红小抄，陪孩子用纸笔练习。</p>
           </article>
         </div>
       </div>
@@ -133,49 +140,49 @@
     <section class="section section-tint" id="stages">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">分龄成长路径</span>
-          <h2>顺着孩子的节奏，从感官探索走到深度钻研</h2>
-          <p>每个孩子都可以单独设定当前阶段和主题开关，不抢跑、不掉队。</p>
+          <span class="section-kicker" data-i18n="stages.kicker">分龄成长路径</span>
+          <h2 data-i18n="stages.title">顺着孩子的节奏，从感官探索走到深度钻研</h2>
+          <p data-i18n="stages.sub">每个孩子都可以单独设定当前阶段和主题开关，不抢跑、不掉队。</p>
         </div>
         <div class="card-grid four">
           <article class="stage-card">
-            <div class="stage-tag">S1 · 1.5–3 岁</div>
-            <h3>萌芽感官</h3>
-            <p class="stage-mode">互动玩具箱模式</p>
+            <div class="stage-tag" data-i18n="st1.tag">S1 · 1.5–3 岁</div>
+            <h3 data-i18n="st1.title">萌芽感官</h3>
+            <p class="stage-mode" data-i18n="st1.mode">互动玩具箱模式</p>
             <ul>
-              <li>4 大主题、32 张大按钮感官认知卡</li>
-              <li>声音与万物、颜色形状与大小</li>
-              <li>身体情绪生活与亲子双语儿歌</li>
+              <li data-i18n="st1.l1">4 大主题、32 张大按钮感官认知卡</li>
+              <li data-i18n="st1.l2">声音与万物、颜色形状与大小</li>
+              <li data-i18n="st1.l3">身体情绪生活与亲子双语儿歌</li>
             </ul>
           </article>
           <article class="stage-card">
-            <div class="stage-tag">S2 · 3–6 岁</div>
-            <h3>启蒙乐园</h3>
-            <p class="stage-mode">3 岛 11 关探索</p>
+            <div class="stage-tag" data-i18n="st2.tag">S2 · 3–6 岁</div>
+            <h3 data-i18n="st2.title">启蒙乐园</h3>
+            <p class="stage-mode" data-i18n="st2.mode">3 岛 11 关探索</p>
             <ul>
-              <li>独立生活探索岛：四季、安全与好习惯</li>
-              <li>数感启蒙：点数、比较与图形规律</li>
-              <li>听说启蒙：听辨声音、练习表达</li>
+              <li data-i18n="st2.l1">独立生活探索岛：四季、安全与好习惯</li>
+              <li data-i18n="st2.l2">数感启蒙：点数、比较与图形规律</li>
+              <li data-i18n="st2.l3">听说启蒙：听辨声音、练习表达</li>
             </ul>
           </article>
           <article class="stage-card stage-highlight">
-            <div class="stage-tag">S3 · 6–8 岁</div>
-            <h3>筑基冒险</h3>
-            <p class="stage-mode">5 岛 56 关互动</p>
+            <div class="stage-tag" data-i18n="st3.tag">S3 · 6–8 岁</div>
+            <h3 data-i18n="st3.title">筑基冒险</h3>
+            <p class="stage-mode" data-i18n="st3.mode">5 岛 56 关互动</p>
             <ul>
-              <li>52 个易倒笔高频字笔顺动画与拼读</li>
-              <li>16 组前后鼻音听辨强化训练</li>
-              <li>凑十法、破十法十格盒、钟表与钱币</li>
+              <li data-i18n="st3.l1">52 个易倒笔高频字笔顺动画与拼读</li>
+              <li data-i18n="st3.l2">16 组前后鼻音听辨强化训练</li>
+              <li data-i18n="st3.l3">凑十法、破十法十格盒、钟表与钱币</li>
             </ul>
           </article>
           <article class="stage-card stage-upcoming">
-            <div class="stage-tag">S4+ · 9 岁以上</div>
-            <h3>进阶探险</h3>
-            <p class="stage-mode">持续共创中</p>
+            <div class="stage-tag" data-i18n="st4.tag">S4+ · 9 岁以上</div>
+            <h3 data-i18n="st4.title">进阶探险</h3>
+            <p class="stage-mode" data-i18n="st4.mode">持续共创中</p>
             <ul>
-              <li>阅读理解与逻辑思辨专题</li>
-              <li>项目制小探索与 AI 协作素养</li>
-              <li>欢迎家长一起反馈共建课程内容</li>
+              <li data-i18n="st4.l1">阅读理解与逻辑思辨专题</li>
+              <li data-i18n="st4.l2">项目制小探索与 AI 协作素养</li>
+              <li data-i18n="st4.l3">欢迎家长一起反馈共建课程内容</li>
             </ul>
           </article>
         </div>
@@ -187,9 +194,9 @@
       <div class="container">
         <div class="manifesto-box">
           <div class="manifesto-copy">
-            <span class="section-kicker">免费与数据说明</span>
-            <h2>永久免费，<br>为什么要先注册登录？</h2>
-            <p>
+            <span class="section-kicker" data-i18n="priv.kicker">免费与数据说明</span>
+            <h2 data-i18n-html="priv.title">永久免费，<br>为什么要先注册登录？</h2>
+            <p data-i18n-html="priv.desc">
               慢慢学院没有任何收费课程、弹窗广告或打卡逼单。
               之所以需要爸爸妈妈先注册一个家庭账号，只有一个原因：
               <strong>把每个孩子的练习轨迹、卡点观察、偏好画风与阶段设置，严格隔离保存在自己家庭名下</strong>，
@@ -200,22 +207,22 @@
             <div class="step-item">
               <span>1</span>
               <div>
-                <strong>30 秒创建家庭账号</strong>
-                <p>填写家庭名称、邮箱、密码和孩子当前阶段。</p>
+                <strong data-i18n="priv.s1Title">30 秒创建家庭账号</strong>
+                <p data-i18n="priv.s1Body">填写家庭名称、邮箱、密码和孩子当前阶段。</p>
               </div>
             </div>
             <div class="step-item">
               <span>2</span>
               <div>
-                <strong>直达孩子学习主页</strong>
-                <p>注册或登录后直接进入对应年龄段的界面，不用先折腾后台。</p>
+                <strong data-i18n="priv.s2Title">直达孩子学习主页</strong>
+                <p data-i18n="priv.s2Body">注册或登录后直接进入对应年龄段的界面，不用先折腾后台。</p>
               </div>
             </div>
             <div class="step-item">
               <span>3</span>
               <div>
-                <strong>家长复盘独立在锁后</strong>
-                <p>点击右上角设置解开大人锁，即可进入家庭后台看过程记录与调整主题。</p>
+                <strong data-i18n="priv.s3Title">家长复盘独立在锁后</strong>
+                <p data-i18n="priv.s3Body">点击右上角设置解开大人锁，即可进入家庭后台看过程记录与调整主题。</p>
               </div>
             </div>
           </div>
@@ -227,103 +234,103 @@
     <section class="section section-auth" id="auth">
       <div class="container auth-wrap">
         <div class="auth-intro">
-          <span class="section-kicker">开始使用</span>
-          <h2>创建你家的慢慢学院</h2>
-          <p>注册完成后将直接进入孩子的学习主页。已有多个孩子，可以在进入后从家长后台随时添加，彼此进度完全独立。</p>
+          <span class="section-kicker" data-i18n="auth.kicker">开始使用</span>
+          <h2 data-i18n="auth.title">创建你家的慢慢学院</h2>
+          <p data-i18n="auth.desc">注册完成后将直接进入孩子的学习主页。已有多个孩子，可以在进入后从家长后台随时添加，彼此进度完全独立。</p>
           <ul class="trust-list">
-            <li>密码使用 PBKDF2 强哈希加密存储</li>
-            <li>家庭与家庭之间数据严格隔离</li>
-            <li>随时可在家长后台修改资料、导出分析提示词或反馈建议</li>
+            <li data-i18n="auth.t1">密码使用 PBKDF2 强哈希加密存储</li>
+            <li data-i18n="auth.t2">家庭与家庭之间数据严格隔离</li>
+            <li data-i18n="auth.t3">随时可在家长后台修改资料、导出分析提示词或反馈建议</li>
           </ul>
         </div>
 
         <div class="auth-card">
           <!-- Signed-in banner -->
           <div id="authedPanel" class="authed-panel hidden">
-            <div class="authed-badge">✓ 当前已登录家庭账号</div>
+            <div class="authed-badge" data-i18n="auth.signedBadge">✓ 当前已登录家庭账号</div>
             <h3 id="authedFamilyName">欢迎回来</h3>
-            <p>你可以直接回到孩子的学习主页继续探索，或进入家长后台调整阶段、查看过程观察。</p>
+            <p data-i18n="auth.signedDesc">你可以直接回到孩子的学习主页继续探索，或进入家长后台调整阶段、查看过程观察。</p>
             <div class="authed-actions">
-              <a class="btn btn-primary btn-lg" href="/">进入孩子主页 →</a>
-              <a class="btn btn-secondary" href="/family">打开家庭后台</a>
-              <button class="btn btn-text" id="landingLogoutBtn" type="button">退出当前账号</button>
+              <a class="btn btn-primary btn-lg" href="/" data-i18n="nav.enterPlay">进入孩子主页 →</a>
+              <a class="btn btn-secondary" href="/family" data-i18n="auth.openFamily">打开家庭后台</a>
+              <button class="btn btn-text" id="landingLogoutBtn" type="button" data-i18n="auth.logout">退出当前账号</button>
             </div>
           </div>
 
           <!-- Guest auth forms -->
           <div id="guestAuthPanel">
             <div class="auth-tabs" role="tablist">
-              <button class="auth-tab active" type="button" role="tab" data-auth-mode="register">免费注册新家庭</button>
-              <button class="auth-tab" type="button" role="tab" data-auth-mode="login">已有家庭登录</button>
+              <button class="auth-tab active" type="button" role="tab" data-auth-mode="register" data-i18n="auth.tabReg">免费注册新家庭</button>
+              <button class="auth-tab" type="button" role="tab" data-auth-mode="login" data-i18n="auth.tabLogin">已有家庭登录</button>
             </div>
 
             <form class="auth-form" id="registerForm">
               <div id="regClosedNotice" class="form-alert hidden"></div>
               <div class="field">
-                <label for="regName">家庭名称（全站唯一）</label>
-                <input id="regName" type="text" required maxlength="60" placeholder="例如：林家小院、向日葵之家" autocomplete="organization">
+                <label for="regName" data-i18n="auth.famName">家庭名称（全站唯一）</label>
+                <input id="regName" type="text" required maxlength="60" placeholder="例如：林家小院、向日葵之家" data-i18n-placeholder="auth.famNamePh" autocomplete="organization">
                 <span class="field-hint" id="regNameCheck"></span>
               </div>
               <div class="field-row">
                 <div class="field">
-                  <label for="regEmail">家长邮箱（用于登录与提醒）</label>
+                  <label for="regEmail" data-i18n="auth.email">家长邮箱（用于登录与提醒）</label>
                   <input id="regEmail" type="email" required maxlength="120" placeholder="name@example.com" autocomplete="email">
                 </div>
                 <div class="field">
-                  <label for="regPw">登录密码（至少 6 位）</label>
-                  <input id="regPw" type="password" required minlength="6" maxlength="128" placeholder="设置至少 6 位密码" autocomplete="new-password">
+                  <label for="regPw" data-i18n="auth.pw">登录密码（至少 6 位）</label>
+                  <input id="regPw" type="password" required minlength="6" maxlength="128" placeholder="设置至少 6 位密码" data-i18n-placeholder="auth.pwPh" autocomplete="new-password">
                 </div>
               </div>
               <div class="field-row">
                 <div class="field">
-                  <label for="regChild">第一个孩子昵称</label>
-                  <input id="regChild" type="text" maxlength="30" placeholder="例如：多多（可留空，默认“宝贝”）">
+                  <label for="regChild" data-i18n="auth.child">第一个孩子昵称</label>
+                  <input id="regChild" type="text" maxlength="30" placeholder="例如：多多（可留空，默认“宝贝”）" data-i18n-placeholder="auth.childPh">
                 </div>
                 <div class="field">
-                  <label for="regPhone">手机号（选填）</label>
-                  <input id="regPhone" type="tel" maxlength="24" placeholder="选填，便于联系" autocomplete="tel">
+                  <label for="regPhone" data-i18n="auth.phone">手机号（选填）</label>
+                  <input id="regPhone" type="tel" maxlength="24" placeholder="选填，便于联系" data-i18n-placeholder="auth.phonePh" autocomplete="tel">
                 </div>
               </div>
               <div class="field">
-                <label>孩子当前阶段（注册后直接匹配对应界面）</label>
-                <div class="stage-picker" role="radiogroup" aria-label="孩子当前阶段">
+                <label data-i18n="auth.stageLabel">孩子当前阶段（注册后直接匹配对应界面）</label>
+                <div class="stage-picker" role="radiogroup" aria-label="孩子当前阶段" data-i18n-aria="auth.stageAria">
                   <label class="stage-option">
                     <input type="radio" name="regAgeStage" value="sprout_1_3">
                     <span class="stage-opt-box">
-                      <strong>S1 萌芽感官</strong>
-                      <small>1.5–3 岁 · 玩具箱</small>
+                      <strong data-i18n="auth.s1Name">S1 萌芽感官</strong>
+                      <small data-i18n="auth.s1Sub">1.5–3 岁 · 玩具箱</small>
                     </span>
                   </label>
                   <label class="stage-option">
                     <input type="radio" name="regAgeStage" value="preschool_3_6">
                     <span class="stage-opt-box">
-                      <strong>S2 启蒙乐园</strong>
-                      <small>3–6 岁 · 数感/生活</small>
+                      <strong data-i18n="auth.s2Name">S2 启蒙乐园</strong>
+                      <small data-i18n="auth.s2Sub">3–6 岁 · 数感/生活</small>
                     </span>
                   </label>
                   <label class="stage-option">
                     <input type="radio" name="regAgeStage" value="primary_low_6_8" checked>
                     <span class="stage-opt-box">
-                      <strong>S3 筑基冒险</strong>
-                      <small>6–8 岁 · 写字/计算</small>
+                      <strong data-i18n="auth.s3Name">S3 筑基冒险</strong>
+                      <small data-i18n="auth.s3Sub">6–8 岁 · 写字/计算</small>
                     </span>
                   </label>
                 </div>
               </div>
-              <button class="btn btn-primary btn-block btn-lg" id="regSubmitBtn" type="submit">注册并进入孩子主页 →</button>
+              <button class="btn btn-primary btn-block btn-lg" id="regSubmitBtn" type="submit" data-i18n="auth.regSubmit">注册并进入孩子主页 →</button>
             </form>
 
             <form class="auth-form hidden" id="loginForm">
               <div class="field">
-                <label for="loginId">邮箱或家庭名称</label>
-                <input id="loginId" type="text" required placeholder="输入注册邮箱或家庭名称" autocomplete="username">
+                <label for="loginId" data-i18n="auth.loginId">邮箱或家庭名称</label>
+                <input id="loginId" type="text" required placeholder="输入注册邮箱或家庭名称" data-i18n-placeholder="auth.loginIdPh" autocomplete="username">
               </div>
               <div class="field">
-                <label for="loginPw">登录密码</label>
-                <input id="loginPw" type="password" required placeholder="输入密码" autocomplete="current-password">
+                <label for="loginPw" data-i18n="auth.loginPw">登录密码</label>
+                <input id="loginPw" type="password" required placeholder="输入密码" data-i18n-placeholder="auth.loginPwPh" autocomplete="current-password">
               </div>
-              <button class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn" type="submit">登录并进入孩子主页 →</button>
-              <p class="form-foot-hint">登录后直接进入孩子的学习主页；家长管理后台在右上角「设置 → 家长小抄」或直接访问 <code>/family</code>。</p>
+              <button class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn" type="submit" data-i18n="auth.loginSubmit">登录并进入孩子主页 →</button>
+              <p class="form-foot-hint" data-i18n-html="auth.loginHint">登录后直接进入孩子的学习主页；家长管理后台在右上角「设置 → 家长小抄」或直接访问 <code>/family</code>。</p>
             </form>
 
             <div class="form-alert hidden" id="authError" role="alert"></div>
@@ -341,15 +348,16 @@
         <p class="footer-note" id="footerNote">永久免费、无广告，家庭数据严格隔离。</p>
       </div>
       <div class="footer-links">
-        <a href="#philosophy">理念</a>
-        <a href="#stages">分龄内容</a>
-        <a href="/family">家庭后台</a>
-        <a href="https://devinchen.cc/" target="_blank" rel="noopener">德文陈主页 ↗</a>
-        <a href="/platform" class="muted-link">平台管理</a>
+        <a href="#philosophy" data-i18n="nav.philosophy">理念</a>
+        <a href="#stages" data-i18n="nav.stages">分龄内容</a>
+        <a href="/family" data-i18n="nav.family">家庭后台</a>
+        <a href="https://devinchen.cc/" target="_blank" rel="noopener" data-i18n="footer.author">德文陈主页 ↗</a>
+        <a href="/platform" class="muted-link" data-i18n="footer.platform">平台管理</a>
       </div>
     </div>
   </footer>
 
+  <script src="/assets/i18n.js"></script>
   <script src="/landing/landing.js"></script>
 </body>
 </html>

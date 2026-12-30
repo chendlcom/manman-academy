@@ -282,7 +282,8 @@ dialog.drawer-panel { inset: 0 0 0 auto; margin: 0; height: 100dvh; max-height: 
   .brand-mark, .initial, .family-index,
   .data-scroll :is(td,th):nth-child(3) { display: none; }
   .fam-brand { flex-shrink: 1; }
-  .brand-text small { max-width: 120px; }
+  .brand-text small { max-width: 110px; }
+  .fam-top-actions { gap: 5px; }
   .data-scroll :is(td,th) { padding: 12px 6px; font-size: 12px; }
   .identity { font-size: 13px; }
   .pager .btn.sm, .fam-top-actions .btn.sm { padding-inline: 8px; }

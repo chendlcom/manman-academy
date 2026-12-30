@@ -1,9 +1,133 @@
-/* platform.js — 平台管理后台逻辑（仅 fe_platform_sid 可访问） */
+/* platform.js — 平台管理后台逻辑（仅 fe_platform_sid 可访问，支持中英文切换） */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[c]));
+const I18N = window.MMA_I18N;
+const L = (zh, en) => (I18N ? I18N.pick(zh, en) : zh);
 const mHelp = (key) => (window.MetricHelp ? window.MetricHelp.btn(key) : '');
+
+if (I18N) {
+  I18N.setPageMeta({ titleEn: 'Platform Admin · Manman Academy' });
+  I18N.register({
+    'pl.badge': '🛡️ Platform Admin',
+    'pl.authDesc': 'Review family progress, maintain shared courses, reply to feedback, and manage site settings.',
+    'pl.setupUser': 'First admin username (3–32 chars)',
+    'pl.setupUserPh': 'e.g. admin',
+    'pl.setupDisplay': 'Display name (optional)',
+    'pl.setupDisplayPh': 'Platform Admin',
+    'pl.setupPw': 'Admin password (min 6 chars)',
+    'pl.setupSubmit': 'Initialize & Sign In',
+    'pl.loginUser': 'Admin username',
+    'pl.loginPw': 'Password',
+    'pl.loginSubmit': 'Sign In',
+    'pl.toFamily': 'Parents: Family Admin →',
+    'pl.home': 'Home',
+    'pl.play': 'Play Home',
+    'pl.brand': 'Platform Admin',
+    'pl.navAria': 'Platform navigation',
+    'pl.tabFamilies': 'Families',
+    'pl.tabCms': 'Curriculum',
+    'pl.tabFeedback': 'Feedback',
+    'pl.tabSettings': 'Settings',
+    'pl.logout': 'Sign Out',
+    'pl.statsBtn': 'Overview',
+    'pl.refresh': '↻ Refresh',
+    'pl.registry': 'Families',
+    'pl.searchPh': 'Name, ID, email, phone',
+    'pl.searchAria': 'Search families',
+    'pl.statusAll': 'All statuses',
+    'pl.statusActive': 'Active',
+    'pl.statusDisabled': 'Disabled',
+    'pl.searchBtn': 'Search',
+    'pl.thIndex': '#',
+    'pl.thFamily': 'Family',
+    'pl.thRoles': 'Roles',
+    'pl.thAttempts': 'Attempts',
+    'pl.thFeedback': 'Notes',
+    'pl.thLastLogin': 'Last Login',
+    'pl.thStatus': 'Status',
+    'pl.prev': 'Prev',
+    'pl.next': 'Next',
+    'pl.packBtn': 'Pack',
+    'pl.courseIslands': 'Islands & Lessons',
+    'pl.courseStages': 'Age Stages',
+    'pl.courseItems': 'Items',
+    'pl.itemSearchPh': 'Search title or key',
+    'pl.itemSearchAria': 'Search items',
+    'pl.itemFilterAria': 'Filter module',
+    'pl.fbFilterAria': 'Feedback status',
+    'pl.fbOpen': 'Open',
+    'pl.fbReplied': 'Replied',
+    'pl.fbResolved': 'Resolved',
+    'pl.fbInbox': 'Family Messages',
+    'pl.fbOutbox': 'Email Outbox',
+    'pl.cfgSite': 'Site & Integrations',
+    'pl.cfgLogs': 'Audit Logs',
+    'pl.close': 'Close',
+    'pl.cancel': 'Cancel',
+    'pl.fStageId': 'Stage ID',
+    'pl.fStageIdPh': 'e.g. teen_12_15',
+    'pl.fStageCode': 'Code',
+    'pl.fStageCodePh': 'e.g. S5',
+    'pl.fStageName': 'Stage name',
+    'pl.fStageNamePh': 'e.g. Teen Discovery',
+    'pl.fAgeLabel': 'Age range',
+    'pl.fAgeLabelPh': 'e.g. 12–15 yrs',
+    'pl.fUiMode': 'UI mode',
+    'pl.modeIslands': 'Island Quests',
+    'pl.modeToybox': 'Toybox',
+    'pl.fWorkMin': 'Eye limit (m)',
+    'pl.fBreakMin': 'Break (m)',
+    'pl.fIcon': 'Icon',
+    'pl.fColor': 'Color',
+    'pl.fSort': 'Sort',
+    'pl.fStageSummary': 'Summary',
+    'pl.fStageSummaryPh': 'Brief goal of this stage',
+    'pl.fStageEnabled': 'Enable this stage',
+    'pl.fIslandId': 'Island ID',
+    'pl.fIslandIdPh': 'e.g. science',
+    'pl.fTitle': 'Title',
+    'pl.fIslandTitlePh': 'Science Island',
+    'pl.fIslandEnabled': 'Enable island',
+    'pl.fStages': 'Stages:',
+    'pl.fNodeId': 'Lesson ID',
+    'pl.fAutoId': 'Auto-generated if blank',
+    'pl.fNodeIsland': 'Parent island',
+    'pl.fNodeTitle': 'Lesson title',
+    'pl.fModule': 'Module',
+    'pl.fNodeKeys': 'Item keys (comma-separated)',
+    'pl.fApplyStages': 'Applies to stages:',
+    'pl.fItemKey': 'Item key',
+    'pl.fItemEnabled': 'Enable item',
+    'pl.fRegEnabled': 'Allow new family self-registration',
+    'pl.fRegNotice': 'Registration notice',
+    'pl.fSpTitle': 'Site title',
+    'pl.fSpTagline': 'Tagline',
+    'pl.fSpOsNote': 'Open-source note',
+    'pl.fSpRepo': 'Repository URL',
+    'pl.fDnEnabled': 'Show voluntary donation section',
+    'pl.fDnHeadline': 'Heading',
+    'pl.fDnUrl': 'Support link URL',
+    'pl.fSmtpEnabled': 'Enable reply email notifications',
+    'pl.fSmtpHost': 'SMTP host',
+    'pl.fSmtpPort': 'Port',
+    'pl.fSmtpTls': 'Use STARTTLS',
+    'pl.fSmtpUser': 'Username',
+    'pl.fSmtpPw': 'Password (blank keeps current)',
+    'pl.fSmtpFromEmail': 'From email',
+    'pl.fSmtpFromName': 'From name',
+    'pl.agentDesc': 'Reads/writes shared CMS and replies to feedback. Share only with trusted tools.',
+    'pl.agentNewTok': 'New Platform Token (shown once):',
+    'pl.agentCurTok': 'Current Token: ',
+    'pl.agentRegen': 'Generate / Reset Token',
+    'pl.agentClear': 'Clear Token',
+    'pl.packExport': 'Export Curriculum Pack JSON',
+    'pl.packNote': 'Includes islands, lessons, and items. Stages are managed separately. Import updates matching IDs/keys.',
+    'pl.packFile': 'Choose JSON file',
+    'pl.packPaste': 'Or paste JSON',
+  });
+}
 
 function islandSvg(id, fallbackIcon = '🏝️') {
   if (id === 'english') {
@@ -43,19 +167,23 @@ async function api(url, body) {
   };
   const res = await fetch(url, opts);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  if (!res.ok) {
+    const raw = data.error || `HTTP ${res.status}`;
+    throw new Error(I18N ? I18N.translateError(raw) : raw);
+  }
   return data;
 }
 
 const state = {
   stages: [], islands: [], items: [], families: [], page: 0,
   course: 'islands', stageFilter: '', expanded: new Set(), openFamilies: new Set(),
+  activeTab: 'families', admin: null, lastOverview: null, needsSetup: false,
 };
 const panel = $('#panel');
 const pageSize = 20;
 const empty = (text) => `<div class="empty">${esc(text)}</div>`;
 const toggle = (selector, visible) => $(selector).classList.toggle('hidden', !visible);
-const formatNumber = n => Number(n || 0).toLocaleString('zh-CN');
+const formatNumber = n => (I18N ? I18N.formatNumber(n) : Number(n || 0).toLocaleString('zh-CN'));
 
 function activate(button) {
   for (const b of button.parentElement.querySelectorAll('button')) {
@@ -81,7 +209,7 @@ function openPanel(title, sub, view = 'dynamic', actions = '') {
   $('#panelSub').textContent = sub;
   $('#dynamic').replaceChildren();
   for (const child of $('.drawer-body', panel).children) child.classList.toggle('hidden', child.id !== view);
-  $('#panelFoot').innerHTML = `<button class="btn" id="cancelPanel">${actions ? '取消' : '关闭'}</button>${actions}`;
+  $('#panelFoot').innerHTML = `<button class="btn" id="cancelPanel">${actions ? L('取消', 'Cancel') : L('关闭', 'Close')}</button>${actions}`;
   $('#cancelPanel').onclick = dismissPanel;
   toggle('#panelError', false);
   panel.showModal();
@@ -101,14 +229,13 @@ function closePanel() {
 }
 async function dismissPanel() {
   if (saving) return;
-  if (!dirty || await confirmAction('放弃修改？', '尚未保存的内容将丢失。', '放弃修改')) closePanel();
+  if (!dirty || await confirmAction(L('放弃修改？', 'Discard changes?'), L('尚未保存的内容将丢失。', 'Unsaved edits will be lost.'), L('放弃修改', 'Discard'))) closePanel();
 }
 function panelError(error) {
   $('#panelError').textContent = error.message;
   toggle('#panelError', true);
 }
 
-// Keep failed drafts open. A failed refresh must never replay an accepted write.
 async function save(write, message, refresh) {
   if (saving) return;
   saving = true;
@@ -132,7 +259,7 @@ async function reload(load) {
   try {
     await Promise.all([load(), loadOverview()]);
   } catch (err) {
-    $('#loadError').textContent = `数据刷新失败，请重新打开当前栏目。 ${err.message}`;
+    $('#loadError').textContent = L(`数据刷新失败，请重新打开当前栏目。 ${err.message}`, `Failed to refresh data. Re-open this tab. ${err.message}`);
     toggle('#loadError', true);
   }
 }
@@ -143,8 +270,8 @@ const STAGE_LABEL_MAP = {
   sprout_1_3: 'S1 萌芽感官',
   preschool_3_6: 'S2 启蒙乐园',
   primary_low_6_8: 'S3 筑基冒险',
-  teen_12_15: 'S5 少年拓展',
   primary_high_9_12: 'S4 进阶探险',
+  teen_12_15: 'S5 少年拓展',
 };
 const STYLE_LABEL_MAP = {
   storybook: '暖色绘本风',
@@ -162,12 +289,13 @@ function fmtTime(raw) {
 
 function fmtStageBadges(stages) {
   const arr = Array.isArray(stages) ? stages : [];
-  if (!arr.length) return '未分配';
+  if (!arr.length) return L('未分配', 'Unassigned');
   const codeMap = Object.fromEntries(state.stages.map((s) => [s.id, s.code]));
   return arr.map((s) => codeMap[s] || s).join('/');
 }
 
 function switchTab(tab) {
+  state.activeTab = tab;
   window.MetricHelp?.close();
   activate($(`[data-tab="${tab}"]`));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
@@ -180,16 +308,14 @@ const icons = [
   'M4 20V4 M4 20h17 M9 15v-4 M14 15V6 M19 15V9',
   'M3 5q0-2 2-2h14q2 0 2 2v10q0 2-2 2H9l-6 4Z M8 8h8 M8 12h5',
 ];
-let overviewRequest = 0;
-async function loadOverview() {
-  const request = ++overviewRequest;
-  const {counts: c} = await api('/api/platform/overview');
-  if (request !== overviewRequest) return;
+
+function renderOverview(c) {
+  if (!c) return;
   const metrics = [
-    ['注册家庭', c.families, `${c.active_families} 户启用中`, ''],
-    ['在用角色', c.learners, '含孩子和监护人', 'active_roles'],
-    ['累计练习', c.attempts, `${formatNumber(c.events)} 条过程记录`, 'attempts_total'],
-    ['待回复留言', c.open_feedback, '查看留言 →', ''],
+    [L('注册家庭', 'Families'), c.families, L(`${c.active_families} 户启用中`, `${c.active_families} active`), ''],
+    [L('在用角色', 'Active Roles'), c.learners, L('含孩子和监护人', 'Children & guardians'), 'active_roles'],
+    [L('累计练习', 'Total Practice'), c.attempts, L(`${formatNumber(c.events)} 条过程记录`, `${formatNumber(c.events)} events`), 'attempts_total'],
+    [L('待回复留言', 'Open Messages'), c.open_feedback, L('查看留言 →', 'View inbox →'), ''],
   ];
   $('#kpiStrip').innerHTML = metrics.map(([name, count, hint, helpKey], i) => {
     const tag = i === 3 ? 'button' : 'div';
@@ -206,7 +332,19 @@ async function loadOverview() {
   };
   $('#fbBadge').textContent = c.open_feedback;
   toggle('#fbBadge', c.open_feedback > 0);
-  $('#mailStats').textContent = `累计发送 ${c.outbox_sent} · 跳过 ${c.outbox_skipped} · 失败 ${c.outbox_failed}　下方显示最近 60 条`;
+  $('#mailStats').textContent = L(
+    `累计发送 ${c.outbox_sent} · 跳过 ${c.outbox_skipped} · 失败 ${c.outbox_failed}　下方显示最近 60 条`,
+    `Sent ${c.outbox_sent} · Skipped ${c.outbox_skipped} · Failed ${c.outbox_failed} · Latest 60 shown below`,
+  );
+}
+
+let overviewRequest = 0;
+async function loadOverview() {
+  const request = ++overviewRequest;
+  const {counts: c} = await api('/api/platform/overview');
+  if (request !== overviewRequest) return;
+  state.lastOverview = c;
+  renderOverview(c);
 }
 
 let familyRequest = 0;
@@ -229,10 +367,11 @@ const integrationLabels = {
 };
 
 function integrationBadge(status) {
-  const [text, hint] = integrationLabels[status] || ['—', '暂无状态'];
+  const pair = (I18N && I18N.integrationLabel(status)) || integrationLabels[status] || ['—', L('暂无状态', 'No status')];
+  const [text, hint] = pair;
   const tone = ['enabled', 'configured'].includes(status) ? 'ready'
     : ['pending_token', 'incomplete'].includes(status) ? 'pending' : '';
-  return `<span class="integration ${tone}" title="${hint}">${text}</span>`;
+  return `<span class="integration ${tone}" title="${esc(hint)}">${esc(text)}</span>`;
 }
 
 function renderFamilies() {
@@ -243,7 +382,7 @@ function renderFamilies() {
   $('#familyCount').textContent = total;
   $('#familiesBody').innerHTML = rows.map((f, i) => `
     <tr data-family="${start + i}">
-      <td><button class="family-toggle" type="button" aria-expanded="false" aria-controls="family-detail-${start+i}" aria-label="展开${esc(f.name)}">
+      <td><button class="family-toggle" type="button" aria-expanded="false" aria-controls="family-detail-${start+i}" aria-label="${esc(L('展开', 'Expand '))}${esc(f.name)}">
         <span aria-hidden="true">▶</span></button><span class="family-index">${start + i + 1}</span></td>
       <td><div class="identity"><span class="initial tint-${i%4}">${esc(Array.from(f.name)[0])}</span><b>${esc(f.name)}</b></div>
         <div class="integration-compact">
@@ -255,31 +394,36 @@ function renderFamilies() {
       <td class="optional">${f.feedback_count}</td><td class="optional">${esc(fmtTime(f.last_login_at))}</td>
       <td class="integration-column">${integrationBadge(f.agent_api_status)}</td>
       <td class="integration-column">${integrationBadge(f.llm_status)}</td>
-      <td>${f.status === 'active' ? '<span class="tag on">启用中</span>' : '<span class="tag">已停用</span>'}</td>
+      <td>${f.status === 'active' ? `<span class="tag on">${L('启用中', 'Active')}</span>` : `<span class="tag">${L('已停用', 'Disabled')}</span>`}</td>
     </tr>
     <tr id="family-detail-${start+i}" class="family-detail" hidden><td colspan="9"></td></tr>
-    `).join('') || '<tr><td colspan="9" class="empty">没有匹配的家庭</td></tr>';
-  for (const row of document.querySelectorAll('#familiesBody [data-family]')) {
-    if (state.openFamilies.has(state.families[row.dataset.family].id)) toggleFamily(row, false);
+    `).join('') || `<tr><td colspan="9" class="empty">${L('没有匹配的家庭', 'No matching families')}</td></tr>`;
+  for (const rowEl of document.querySelectorAll('#familiesBody [data-family]')) {
+    if (state.openFamilies.has(state.families[rowEl.dataset.family].id)) toggleFamily(rowEl, false);
   }
-  $('#range').textContent = total ? `第 ${start+1}–${start+rows.length} 户，共 ${total} 户` : '共 0 户';
+  $('#range').textContent = total
+    ? L(`第 ${start+1}–${start+rows.length} 户，共 ${total} 户`, `Showing ${start+1}–${start+rows.length} of ${total}`)
+    : L('共 0 户', '0 families');
   $('#prev').disabled = start === 0;
   $('#next').disabled = start + rows.length >= total;
   $('.data-scroll').scrollTop = 0;
 }
 
-const learnerColumns = [
-  ['累计练习', 'attempts_total'],
-  ['近 7 天练习', 'attempts_7d'],
-  ['正确率', 'accuracy_total'],
-  ['独立完成率', 'independence_total'],
-  ['最近活跃', 'last_active'],
-];
+function getLearnerColumns() {
+  return [
+    [L('累计练习', 'Total'), 'attempts_total'],
+    [L('近 7 天练习', '7d'), 'attempts_7d'],
+    [L('正确率', 'Accuracy'), 'accuracy_total'],
+    [L('独立完成率', 'Indep.'), 'independence_total'],
+    [L('最近活跃', 'Last Active'), 'last_active'],
+  ];
+}
 
 function learnerRow(lr) {
   const stage = state.stages.find(s => s.id === lr.age_stage);
-  const label = stage ? stage.code + ' ' + stage.name : STAGE_LABEL_MAP[lr.age_stage] || lr.age_stage;
-  const role = lr.role === 'guardian' ? '监护人' : label;
+  const stName = stage ? (I18N ? I18N.stageName(stage.id, stage.name) : stage.name) : '';
+  const label = stage ? `${stage.code} ${stName}` : (I18N ? I18N.stageName(lr.age_stage, STAGE_LABEL_MAP[lr.age_stage] || lr.age_stage) : (STAGE_LABEL_MAP[lr.age_stage] || lr.age_stage));
+  const role = lr.role === 'guardian' ? L('监护人', 'Guardian') : label;
   const progress = lr.role !== 'guardian' && lr.level != null && lr.total_stars != null
     ? `<span class="level-pill">Lv.${formatNumber(lr.level)} · ⭐ ${formatNumber(lr.total_stars)}</span>`
     : '—';
@@ -288,15 +432,21 @@ function learnerRow(lr) {
     formatNumber(lr.attempts_count), formatNumber(lr.recent_7d_attempts),
     percent(lr.accuracy_rate), percent(lr.independence_rate), fmtTime(lr.last_active_at),
   ];
-  const preferences = [lr.grade, STYLE_LABEL_MAP[lr.visual_style] || lr.visual_style,
-    COMPANION_LABEL_MAP[lr.companion] || lr.companion].filter(Boolean).join(' · ');
+  const cols = getLearnerColumns();
+  const styleLabel = I18N ? I18N.styleName(lr.visual_style, STYLE_LABEL_MAP[lr.visual_style] || lr.visual_style) : (STYLE_LABEL_MAP[lr.visual_style] || lr.visual_style);
+  const compLabel = I18N ? I18N.companionName(lr.companion, COMPANION_LABEL_MAP[lr.companion] || lr.companion) : (COMPANION_LABEL_MAP[lr.companion] || lr.companion);
+  const preferences = [lr.grade, styleLabel, compLabel].filter(Boolean).join(' · ');
+  const archSuffix = lr.archived ? L('（已归档）', ' (Archived)') : '';
   return `<details class="role-row">
     <summary>
-      <span class="role-name"><b>${esc(lr.name)}${lr.archived ? '（已归档）' : ''}</b>${role && role !== lr.name ? `<span class="tag">${esc(role)}</span>` : ''}</span>
-      <span class="role-progress"><small>等级与星星${mHelp('level_stars')}</small>${progress}</span>
-      ${stats.map((value,i) => `<span><small>${learnerColumns[i][0]}${mHelp(learnerColumns[i][1])}</small>${esc(value)}</span>`).join('')}
+      <span class="role-name"><b>${esc(lr.name)}${archSuffix}</b>${role && role !== lr.name ? `<span class="tag">${esc(role)}</span>` : ''}</span>
+      <span class="role-progress"><small>${L('等级与星星', 'Level & Stars')}${mHelp('level_stars')}</small>${progress}</span>
+      ${stats.map((value,i) => `<span><small>${cols[i][0]}${mHelp(cols[i][1])}</small>${esc(value)}</span>`).join('')}
     </summary>
-    <div class="role-extra">累计活跃 ${lr.active_days} 天 · 答对 ${lr.correct_count} 次 · 独立完成 ${lr.independent_count} 次 · 过程事件 ${lr.events_count} 条
+    <div class="role-extra">${L(
+      `累计活跃 ${lr.active_days} 天 · 答对 ${lr.correct_count} 次 · 独立完成 ${lr.independent_count} 次 · 过程事件 ${lr.events_count} 条`,
+      `Active ${lr.active_days} days · Correct ${lr.correct_count} · Independent ${lr.independent_count} · Events ${lr.events_count}`,
+    )}
       <span>${esc(preferences)}</span>
     </div>
   </details>`;
@@ -305,17 +455,17 @@ function learnerRow(lr) {
 async function loadFamilyDetail(f, target) {
   target.innerHTML = `
     <div class="family-info">
-      <b>孩子与角色</b>
-      <span>${f.is_claimed ? '已认领' : '未认领'} · ${formatNumber(f.events_count)} 条过程记录</span>
+      <b>${L('孩子与角色', 'Children & Roles')}</b>
+      <span>${f.is_claimed ? L('已认领', 'Claimed') : L('未认领', 'Unclaimed')} · ${L(`${formatNumber(f.events_count)} 条过程记录`, `${formatNumber(f.events_count)} events`)}</span>
     </div>
-    <div class="role-list" aria-live="polite">正在读取学习统计…</div>
-    <details class="contact"><summary>家庭资料与联系方式</summary>
+    <div class="role-list" aria-live="polite">${L('正在读取学习统计…', 'Loading learning stats…')}</div>
+    <details class="contact"><summary>${L('家庭资料与联系方式', 'Family Profile & Contact')}</summary>
       <div class="family-meta">
-        <span>家庭 ID　${esc(f.id)}</span><span>家长称呼　${esc(f.guardian_name)}</span>
-        <span>邮箱　${esc(f.email || '—')}</span><span>手机　${esc(f.phone || '—')}</span>
-        <span>注册时间　${esc(fmtTime(f.created_at))}</span><span>最近登录　${esc(fmtTime(f.last_login_at))}</span>
+        <span>${L('家庭 ID', 'Family ID')}　${esc(f.id)}</span><span>${L('家长称呼', 'Guardian')}　${esc(f.guardian_name)}</span>
+        <span>${L('邮箱', 'Email')}　${esc(f.email || '—')}</span><span>${L('手机', 'Phone')}　${esc(f.phone || '—')}</span>
+        <span>${L('注册时间', 'Created')}　${esc(fmtTime(f.created_at))}</span><span>${L('最近登录', 'Last Login')}　${esc(fmtTime(f.last_login_at))}</span>
         <button class="btn sm ${f.status === 'active' ? 'danger-outline' : 'primary-soft'}" type="button">
-          ${f.status === 'active' ? '停用家庭' : '启用家庭'}
+          ${f.status === 'active' ? L('停用家庭', 'Disable Family') : L('启用家庭', 'Enable Family')}
         </button>
       </div>
     </details>`;
@@ -323,11 +473,15 @@ async function loadFamilyDetail(f, target) {
   button.onclick = async () => {
     const enabled = f.status === 'active';
     const action = button.textContent.trim();
-    if (!await confirmAction(action + '「' + f.name + '」？', enabled ? '所有家庭登录会话将立即失效，练习记录会保留。' : '家庭成员可以重新登录。', action)) return;
+    if (!await confirmAction(
+      L(`${action}「${f.name}」？`, `${action} “${f.name}”?`),
+      enabled ? L('所有家庭登录会话将立即失效，练习记录会保留。', 'All sessions will be revoked. Learning history is preserved.') : L('家庭成员可以重新登录。', 'Members will be able to sign in again.'),
+      action,
+    )) return;
     button.disabled = true;
     try {
       await api('/api/platform/families/status', {family_id:f.id, status:enabled ? 'disabled' : 'active'});
-      showToast('家庭状态已更新');
+      showToast(L('家庭状态已更新', 'Family status updated'));
       await reload(loadFamilies);
     } catch (err) {
       showToast(err.message);
@@ -335,28 +489,28 @@ async function loadFamilyDetail(f, target) {
     }
   };
 
-  // Keep each response bound to its own row, even after a filter or page change.
   const list = $('.role-list', target);
   try {
     const {learners} = await api('/api/platform/families/learners?family_id=' + encodeURIComponent(f.id));
-    const heading = `<div class="role-columns"><span>姓名与阶段</span><span>等级与星星${mHelp('level_stars')}</span>
-      ${learnerColumns.map(([label, key]) => `<span>${label}${mHelp(key)}</span>`).join('')}</div>`;
-    list.innerHTML = learners.length ? heading + learners.map(learnerRow).join('') : empty('暂无角色档案');
+    const cols = getLearnerColumns();
+    const heading = `<div class="role-columns"><span>${L('姓名与阶段', 'Name & Stage')}</span><span>${L('等级与星星', 'Level & Stars')}${mHelp('level_stars')}</span>
+      ${cols.map(([label, key]) => `<span>${label}${mHelp(key)}</span>`).join('')}</div>`;
+    list.innerHTML = learners.length ? heading + learners.map(learnerRow).join('') : empty(L('暂无角色档案', 'No profiles yet'));
   } catch (err) {
-    list.innerHTML = `读取失败，${esc(err.message)} <button class="text-link">重试</button>`;
+    list.innerHTML = `${L('读取失败，', 'Load failed: ')}${esc(err.message)} <button class="text-link">${L('重试', 'Retry')}</button>`;
     $('button', list).onclick = () => loadFamilyDetail(f, target);
   }
 }
 
-function toggleFamily(row, reveal = true) {
-  const f = state.families[row.dataset.family];
-  const detail = row.nextElementSibling;
-  const button = $('.family-toggle', row);
+function toggleFamily(rowEl, reveal = true) {
+  const f = state.families[rowEl.dataset.family];
+  const detail = rowEl.nextElementSibling;
+  const button = $('.family-toggle', rowEl);
   const opening = detail.hidden;
   detail.hidden = !opening;
   button.setAttribute('aria-expanded', String(opening));
-  button.setAttribute('aria-label', (opening ? '收起' : '展开') + f.name);
-  row.classList.toggle('is-open', opening);
+  button.setAttribute('aria-label', (opening ? L('收起', 'Collapse ') : L('展开', 'Expand ')) + f.name);
+  rowEl.classList.toggle('is-open', opening);
   if (!opening) {
     state.openFamilies.delete(f.id);
     detail.querySelectorAll('details[open]').forEach(d => { d.open = false; });
@@ -369,7 +523,7 @@ function toggleFamily(row, reveal = true) {
     const scroll = $('.data-scroll');
     const top = $('thead', scroll).getBoundingClientRect().bottom;
     const bottom = scroll.getBoundingClientRect().bottom;
-    const y = row.getBoundingClientRect().top;
+    const y = rowEl.getBoundingClientRect().top;
     if (y < top || bottom - y < 240) scroll.scrollTop += y - top;
   }
 }
@@ -395,11 +549,22 @@ function setStageChecks(attr, stages) {
   });
 }
 
-const courseNames = {stage:'阶段', island:'主题', node:'关卡', item:'条目'};
+function getCourseName(kind) {
+  const zh = { stage: '阶段', island: '主题', node: '关卡', item: '条目' };
+  const en = { stage: 'Stage', island: 'Island', node: 'Lesson', item: 'Item' };
+  return L(zh[kind], en[kind]);
+}
 const newTypes = {islands:'island', stages:'stage', items:'item'};
 const options = entries => entries.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('');
-const row = (title, sub, attrs, suffix = '编辑 ›') => `
-  <button class="entry" ${attrs}><span><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="suffix">${esc(suffix)}</span></button>`;
+const row = (title, sub, attrs, suffix) => `
+  <button class="entry" ${attrs}><span><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="suffix">${esc(suffix ?? L('编辑 ›', 'Edit ›'))}</span></button>`;
+
+function renderCourseCounts() {
+  $('#courseCounts').textContent = L(
+    `${state.stages.length} 个阶段 · ${state.islands.length} 个主题 · ${state.nodes.length} 个关卡 · ${state.items.length} 个条目`,
+    `${state.stages.length} stages · ${state.islands.length} islands · ${state.nodes.length} lessons · ${state.items.length} items`,
+  );
+}
 
 async function loadCms() {
   const res = await api('/api/platform/cms');
@@ -412,15 +577,15 @@ async function loadCms() {
   const filter = $('#cmsItemFilter');
   const modules = [...new Set(state.items.map(it => it.module))].sort();
   const selected = filter.value;
-  filter.innerHTML = options([['', '全部模块'], ...modules.map(m => [m,m])]);
+  filter.innerHTML = options([['', L('全部模块', 'All modules')], ...modules.map(m => [m, m])]);
   filter.value = modules.includes(selected) ? selected : '';
-  $('#courseCounts').textContent = `${state.stages.length} 个阶段 · ${state.islands.length} 个主题 · ${state.nodes.length} 个关卡 · ${state.items.length} 个条目`;
+  renderCourseCounts();
   renderCourses();
 }
 
 function renderCourses() {
   const {course, stageFilter, stages, islands, items} = state;
-  $('#newCourse').textContent = '＋ 新增' + courseNames[newTypes[course]];
+  $('#newCourse').textContent = L('＋ 新增', '＋ New ') + getCourseName(newTypes[course]);
   toggle('#cmsStageBar', course === 'islands');
   toggle('#itemTools', course === 'items');
   const list = $('#courses');
@@ -428,34 +593,40 @@ function renderCourses() {
     const q = $('#itemSearch').value.trim().toLowerCase();
     const mod = $('#cmsItemFilter').value;
     const result = items.filter(it => (!mod || mod === it.module) && (it.title+' '+it.item_key).toLowerCase().includes(q));
-    $('#itemsCount').textContent = result.length + ' 项';
-    list.innerHTML = result.map(it => row(it.title, it.module + ' · ' + it.item_key + (it.enabled ? '' : ' · 已停用'), `data-edit="item" data-id="${esc(it.item_key)}"`)).join('') || empty('暂无匹配条目');
+    $('#itemsCount').textContent = L(`${result.length} 项`, `${result.length} items`);
+    list.innerHTML = result.map(it => row(it.title, it.module + ' · ' + it.item_key + (it.enabled ? '' : L(' · 已停用', ' · Disabled')), `data-edit="item" data-id="${esc(it.item_key)}"`)).join('') || empty(L('暂无匹配条目', 'No matching items'));
     return;
   }
   if (course === 'stages') {
-    list.innerHTML = stages.map(s => row(`${s.icon}　${s.code} ${s.name}`, [s.age_label, s.ui_mode === 'toybox' ? '玩具箱' : '主题岛', s.enabled ? '启用中' : '已停用'].filter(Boolean).join(' · '), `data-edit="stage" data-id="${esc(s.id)}"`)).join('') || empty('暂无阶段');
+    list.innerHTML = stages.map(s => {
+      const sName = I18N ? I18N.stageName(s.id, s.name) : s.name;
+      const sAge = I18N ? I18N.stageAge(s.id, s.age_label) : s.age_label;
+      return row(`${s.icon}　${s.code} ${sName}`, [sAge, s.ui_mode === 'toybox' ? L('玩具箱', 'Toybox') : L('主题岛', 'Islands'), s.enabled ? L('启用中', 'Active') : L('已停用', 'Disabled')].filter(Boolean).join(' · '), `data-edit="stage" data-id="${esc(s.id)}"`);
+    }).join('') || empty(L('暂无阶段', 'No stages'));
     return;
   }
   const matches = obj => !stageFilter || obj.age_stages?.includes(stageFilter);
-  $('#cmsStageBar').innerHTML = [{id:'', name:'全部阶段',code:'',enabled:true}, ...stages].map(s =>
-    `<button data-stage="${esc(s.id)}" class="btn sm ${stageFilter === s.id ? 'primary-soft' : 'ghost'}" aria-pressed="${s.id===stageFilter}">${esc(s.code)} ${esc(s.name)}${s.enabled ? '' : '（停用）'}</button>`
-  ).join('');
+  $('#cmsStageBar').innerHTML = [{id:'', name:L('全部阶段', 'All stages'), code:'', enabled:true}, ...stages].map(s => {
+    const label = s.id && I18N ? I18N.stageName(s.id, s.name) : s.name;
+    return `<button data-stage="${esc(s.id)}" class="btn sm ${stageFilter === s.id ? 'primary-soft' : 'ghost'}" aria-pressed="${s.id===stageFilter}">${esc(s.code)} ${esc(label)}${s.enabled ? '' : L('（停用）', ' (Off)')}</button>`;
+  }).join('');
   list.innerHTML = islands.filter(matches).map(isl => {
     const nodes = isl.nodes.filter(matches);
+    const islLabel = I18N ? I18N.islandTitle(isl.id, isl.title) : isl.title;
     return `<article class="topic">
       <div class="topic-head">
         <button class="topic-toggle" data-expand="${esc(isl.id)}" aria-expanded="${state.expanded.has(isl.id)}">
           <span class="art">${islandSvg(isl.id,isl.icon)}</span>
-          <span><b>${esc(isl.title)}</b><small>${esc(fmtStageBadges(isl.age_stages))} · ${nodes.length} 个关卡${isl.enabled ? '' : ' · 已停用'}</small></span>
+          <span><b>${esc(islLabel)}</b><small>${esc(fmtStageBadges(isl.age_stages))} · ${L(`${nodes.length} 个关卡`, `${nodes.length} lessons`)}${isl.enabled ? '' : L(' · 已停用', ' · Disabled')}</small></span>
         </button>
-        <button class="text-link" data-edit="island" data-id="${esc(isl.id)}">编辑主题</button>
+        <button class="text-link" data-edit="island" data-id="${esc(isl.id)}">${L('编辑主题', 'Edit')}</button>
       </div>
       <div class="nodes ${state.expanded.has(isl.id) ? '' : 'hidden'}">
-        ${nodes.map(nd => row(nd.title, fmtStageBadges(nd.age_stages) + ' · ' + nd.module + (nd.enabled ? '' : ' · 已停用'), `data-edit="node" data-id="${esc(nd.id)}"`)).join('')}
-        <button class="btn sm" data-add-node="${esc(isl.id)}">＋ 新增关卡</button>
+        ${nodes.map(nd => row(I18N ? I18N.nodeTitle(nd.id, nd.title) : nd.title, fmtStageBadges(nd.age_stages) + ' · ' + nd.module + (nd.enabled ? '' : L(' · 已停用', ' · Disabled')), `data-edit="node" data-id="${esc(nd.id)}"`)).join('')}
+        <button class="btn sm" data-add-node="${esc(isl.id)}">${L('＋ 新增关卡', '＋ Add Lesson')}</button>
       </div>
     </article>`;
-  }).join('') || empty('该阶段还没有主题。可新增主题，或在全部阶段中编辑已有主题的归属。');
+  }).join('') || empty(L('该阶段还没有主题。可新增主题，或在全部阶段中编辑已有主题的归属。', 'No islands assigned to this stage yet.'));
 }
 
 const fields = {
@@ -488,12 +659,12 @@ function editCourse(kind, id, parentId) {
   const key = kind === 'item' ? 'item_key' : 'id';
   const records = state[kind + 's'];
   const record = records.find(x => x[key] === id);
-  const name = courseNames[kind];
+  const name = getCourseName(kind);
   const form = $('#' + kind + 'Form');
   form.reset();
   if (kind === 'stage' && !record) $('#stSort').value = (state.stages.length + 1) * 10;
   if (kind === 'node') {
-    $('#ndIsland').innerHTML = options(state.islands.map(i => [i.id, i.title + ' · ' + i.id]));
+    $('#ndIsland').innerHTML = options(state.islands.map(i => [i.id, (I18N ? I18N.islandTitle(i.id, i.title) : i.title) + ' · ' + i.id]));
     $('#ndIsland').value = record?.island_id || parentId;
     $('#ndKeys').value = (record?.item_keys || []).join(', ');
   }
@@ -508,20 +679,20 @@ function editCourse(kind, id, parentId) {
     if (kind === 'item') $('#itPayload').value = JSON.stringify(record.payload, null, 2);
   }
   $('#' + fields[kind][key]).readOnly = Boolean(record);
-  const actions = (record ? panelAction('删除' + name, true) : '') + submitButton(form.id, '保存' + name);
-  openPanel((record ? '编辑' : '新增') + name, record?.title || record?.name || '公共课程', form.id, actions);
+  const actions = (record ? panelAction(L('删除' + name, 'Delete ' + name), true) : '') + submitButton(form.id, L('保存' + name, 'Save ' + name));
+  openPanel((record ? L('编辑', 'Edit ') : L('新增', 'New ')) + name, record?.title || record?.name || L('公共课程', 'Curriculum'), form.id, actions);
   const url = '/api/platform/cms/' + kind;
   if (record) $('#panelAction').onclick = async () => {
-    const detail = kind === 'island' ? `同时删除主题下的 ${record.nodes.length} 个关卡。` : '删除后无法直接恢复。';
-    if (await confirmAction('删除' + name + '「' + (record.name || record.title) + '」？', detail, '确认删除')) {
-      save(() => api(url + '/delete', {[key]:id}), name + '已删除', loadCms);
+    const detail = kind === 'island' ? L(`同时删除主题下的 ${record.nodes.length} 个关卡。`, `Also deletes ${record.nodes.length} lesson(s) inside.`) : L('删除后无法直接恢复。', 'This cannot be undone.');
+    if (await confirmAction(L(`删除${name}「${record.name || record.title}」？`, `Delete ${name} “${record.name || record.title}”?`), detail, L('确认删除', 'Delete'))) {
+      save(() => api(url + '/delete', {[key]:id}), L(name + '已删除', name + ' deleted'), loadCms);
     }
   };
   form.onsubmit = e => {
     e.preventDefault();
     save(() => {
       const payload = readFields(kind);
-      if (!record && records.some(x => x[key] === payload[key])) throw new Error('标识已存在，请从列表编辑原内容。');
+      if (!record && records.some(x => x[key] === payload[key])) throw new Error(L('标识已存在，请从列表编辑原内容。', 'ID/key already exists. Edit the existing item instead.'));
       if (kind === 'stage' && record) {
         payload.default_daily_goal_min = record.default_daily_goal_min;
         payload.standard_ref = record.standard_ref;
@@ -533,11 +704,11 @@ function editCourse(kind, id, parentId) {
       }
       if (kind === 'item') {
         try { payload.payload = JSON.parse($('#itPayload').value); }
-        catch { throw new Error('请检查条目 JSON 的引号、括号和逗号。'); }
-        if (!payload.payload || typeof payload.payload !== 'object') throw new Error('请输入有效的 JSON 对象。');
+        catch { throw new Error(L('请检查条目 JSON 的引号、括号和逗号。', 'Invalid JSON format. Check quotes, brackets, and commas.')); }
+        if (!payload.payload || typeof payload.payload !== 'object') throw new Error(L('请输入有效的 JSON 对象。', 'Please provide a valid JSON object.'));
       }
       return api(url, payload);
-    }, name + '已保存', loadCms);
+    }, L(name + '已保存', name + ' saved'), loadCms);
   };
 }
 
@@ -570,7 +741,7 @@ function bindCourses() {
   $('#itemSearch').oninput = $('#cmsItemFilter').onchange = renderCourses;
   $('#packBtn').onclick = () => {
     $('#packForm').reset();
-    openPanel('课程包', '导入与导出', 'packForm', submitButton('packForm', '导入课程包'));
+    openPanel(L('课程包', 'Curriculum Pack'), L('导入与导出', 'Import & Export'), 'packForm', submitButton('packForm', L('导入课程包', 'Import Pack')));
   };
   $('#exportPackBtn').onclick = async () => {
     try {
@@ -589,15 +760,20 @@ function bindCourses() {
   $('#packForm').onsubmit = async e => {
     e.preventDefault();
     let pack;
-    try { pack = JSON.parse($('#packText').value); } catch { return panelError(new Error('课程包 JSON 格式有误。')); }
-    if (!Array.isArray(pack?.islands)) return panelError(new Error('课程包缺少 islands 数组。'));
-    if (await confirmAction('确认导入课程包？', `即将导入 ${pack.islands.length} 个主题，相同标识的内容会被更新。`, '确认导入')) {
-      save(() => api('/api/platform/cms/import', pack), '课程包已导入', loadCms);
+    try { pack = JSON.parse($('#packText').value); } catch { return panelError(new Error(L('课程包 JSON 格式有误。', 'Invalid curriculum pack JSON.'))); }
+    if (!Array.isArray(pack?.islands)) return panelError(new Error(L('课程包缺少 islands 数组。', 'Pack is missing the islands array.')));
+    if (await confirmAction(L('确认导入课程包？', 'Import curriculum pack?'), L(`即将导入 ${pack.islands.length} 个主题，相同标识的内容会被更新。`, `Will import ${pack.islands.length} islands and update matching IDs.`), L('确认导入', 'Import'))) {
+      save(() => api('/api/platform/cms/import', pack), L('课程包已导入', 'Pack imported'), loadCms);
     }
   };
 }
 
-const statusText = {open:'待回复', replied:'已回复', resolved:'已解决', sent:'已发送', skipped:'已跳过', failed:'失败', pending:'待发送', queued:'已入队'};
+function getStatusText(s) {
+  const zh = {open:'待回复', replied:'已回复', resolved:'已解决', sent:'已发送', skipped:'已跳过', failed:'失败', pending:'待发送', queued:'已入队'};
+  const en = {open:'Open', replied:'Replied', resolved:'Resolved', sent:'Sent', skipped:'Skipped', failed:'Failed', pending:'Pending', queued:'Queued'};
+  return (I18N && I18N.isEn() ? en[s] : zh[s]) || s;
+}
+
 let inboxRequest = 0;
 async function loadFeedback() {
   const request = ++inboxRequest;
@@ -607,60 +783,60 @@ async function loadFeedback() {
   ]);
   if (request !== inboxRequest) return;
   $('#fbList').innerHTML = feedback.threads.map((t,i) => row(t.title,
-    [t.family_name, t.category, fmtTime(t.updated_at)].join(' · '), `data-thread="${i}"`, (statusText[t.status] || t.status) + ' ›'
-  )).join('') || empty('暂无符合条件的留言');
+    [t.family_name, I18N ? I18N.feedbackCategory(t.category) : t.category, fmtTime(t.updated_at)].join(' · '), `data-thread="${i}"`, getStatusText(t.status) + ' ›'
+  )).join('') || empty(L('暂无符合条件的留言', 'No matching messages'));
   $('#fbList').onclick = e => {
     const b = e.target.closest('[data-thread]');
     if (b) openThread(feedback.threads[b.dataset.thread]);
   };
   $('#mailList').innerHTML = mail.outbox.map(o => `
     <details class="mail">
-      <summary>${esc(statusText[o.status] || o.status)}　${esc(o.subject)}<small>${esc(o.family_name || o.family_id)} · ${esc(fmtTime(o.created_at))}</small></summary>
+      <summary>${esc(getStatusText(o.status))}　${esc(o.subject)}<small>${esc(o.family_name || o.family_id)} · ${esc(fmtTime(o.created_at))}</small></summary>
       <p>${esc(o.to_email)}　${esc(o.error_message || '')}</p>
-    </details>`).join('') || empty('还没有邮件通知记录');
+    </details>`).join('') || empty(L('还没有邮件通知记录', 'No email notifications yet'));
 }
 
 function openThread(t) {
-  const actions = (t.status === 'resolved' ? '' : panelAction('标为已解决')) + submitButton('reply', '发送回复');
-  openPanel(t.title, [t.family_name,t.family_email,t.category].filter(Boolean).join(' · '), 'dynamic', actions);
+  const actions = (t.status === 'resolved' ? '' : panelAction(L('标为已解决', 'Mark Resolved'))) + submitButton('reply', L('发送回复', 'Send Reply'));
+  openPanel(t.title, [t.family_name,t.family_email,I18N ? I18N.feedbackCategory(t.category) : t.category].filter(Boolean).join(' · '), 'dynamic', actions);
   $('#dynamic').innerHTML = t.messages.map(m => `
     <div class="message ${m.sender_role === 'platform' ? 'ours' : ''}">
       <small>${esc(m.sender_name)} · ${esc(fmtTime(m.created_at))}</small>${esc(m.content)}
     </div>`).join('') + `
     <form class="auth-form" id="reply">
-      <label>回复家长<textarea id="replyText" rows="4" maxlength="2000" required></textarea></label>
-      <small>邮件通知状态可到发件箱查看。</small>
+      <label>${L('回复家长', 'Reply to family')}<textarea id="replyText" rows="4" maxlength="2000" required></textarea></label>
+      <small>${L('邮件通知状态可到发件箱查看。', 'Check the Email Outbox tab for delivery status.')}</small>
     </form>`;
   $('#reply').onsubmit = e => {
     e.preventDefault();
     const content = $('#replyText').value.trim();
-    if (!content) return panelError(new Error('请先填写回复内容。'));
-    save(() => api('/api/platform/feedback/reply', {thread_id:t.id, content}), '已回复家长', loadFeedback);
+    if (!content) return panelError(new Error(L('请先填写回复内容。', 'Please enter a reply.')));
+    save(() => api('/api/platform/feedback/reply', {thread_id:t.id, content}), L('已回复家长', 'Reply sent'), loadFeedback);
   };
   if ($('#panelAction')) $('#panelAction').onclick = async () => {
-    if (await confirmAction('标为已解决？', dirty ? '当前草稿不会发送。' : t.title, '确认解决')) {
-      save(() => api('/api/platform/feedback/status', {thread_id:t.id, status:'resolved'}), '已标为解决', loadFeedback);
+    if (await confirmAction(L('标为已解决？', 'Mark as resolved?'), dirty ? L('当前草稿不会发送。', 'Unsaved draft will not be sent.') : t.title, L('确认解决', 'Resolve'))) {
+      save(() => api('/api/platform/feedback/status', {thread_id:t.id, status:'resolved'}), L('已标为解决', 'Marked resolved'), loadFeedback);
     }
   };
 }
 
 function renderAgent({config,guide}) {
-  $('#platTokenPreview').textContent = config.has_token ? config.token_preview : '未生成';
+  $('#platTokenPreview').textContent = config.has_token ? config.token_preview : L('未生成', 'Not generated');
   $('#platAgentGuide').textContent = guide?.prompt || '';
   $('#platNewTokenVal').textContent = config.new_token || '';
   toggle('#platNewTokenBox', Boolean(config.new_token));
 }
 
 async function changeToken(clear) {
-  const action = clear ? '清空' : '生成或重置';
-  if (!await confirmAction(action + '平台 Token？', '旧 Token 将立即失效。使用它的工具需重新配置。', action)) return;
+  const action = clear ? L('清空', 'Clear') : L('生成或重置', 'Generate / Reset');
+  if (!await confirmAction(L(`${action}平台 Token？`, `${action} platform token?`), L('旧 Token 将立即失效。使用它的工具需重新配置。', 'The previous token will stop working immediately.'), action)) return;
   if (saving) return;
   saving = true;
   try {
     toggle('#panelError', false);
     const res = await api('/api/platform/agent-api', clear ? {clear_token:true} : {regenerate_token:true});
     renderAgent(res);
-    $('#agentStatus').textContent = res.config.has_token ? '已生成 ›' : '未生成 ›';
+    $('#agentStatus').textContent = (res.config.has_token ? L('已生成', 'Generated') : L('未生成', 'Not generated')) + ' ›';
   } catch (err) { panelError(err); }
   finally { saving = false; }
 }
@@ -668,11 +844,11 @@ async function changeToken(clear) {
 async function loadSettings() {
   const [{settings:s}, agent] = await Promise.all([api('/api/platform/settings'), api('/api/platform/agent-api')]);
   const groups = {
-    registration:['家庭注册','自助注册开关与提示语', s.registration.enabled ? '开放中' : '已关闭'],
-    site_profile:['站点信息','站点标题、副标题与开源说明', s.site_profile.site_title],
-    donation:['自愿捐赠','捐赠展示、标题与链接', s.donation.enabled ? '已启用' : '已关闭'],
-    smtp:['邮件通知','家长留言回复通知与 SMTP 配置', s.smtp.enabled ? '已启用' : '已关闭'],
-    agent:['平台 Agent API','访问令牌与接入说明', agent.config.has_token ? '已生成' : '未生成'],
+    registration:[L('家庭注册', 'Registration'), L('自助注册开关与提示语', 'Self-registration switch & notice'), s.registration.enabled ? L('开放中', 'Open') : L('已关闭', 'Closed')],
+    site_profile:[L('站点信息', 'Site Profile'), L('站点标题、副标题与开源说明', 'Title, tagline & open-source note'), s.site_profile.site_title],
+    donation:[L('自愿捐赠', 'Voluntary Support'), L('捐赠展示、标题与链接', 'Donation toggle, title & link'), s.donation.enabled ? L('已启用', 'Enabled') : L('已关闭', 'Disabled')],
+    smtp:[L('邮件通知', 'Email (SMTP)'), L('家长留言回复通知与 SMTP 配置', 'Reply alerts & SMTP server settings'), s.smtp.enabled ? L('已启用', 'Enabled') : L('已关闭', 'Disabled')],
+    agent:[L('平台 Agent API', 'Platform Agent API'), L('访问令牌与接入说明', 'Access token & integration guide'), agent.config.has_token ? L('已生成', 'Generated') : L('未生成', 'Not generated')],
   };
   $('#configList').innerHTML = Object.entries(groups).map(([kind,[name,desc,status]]) =>
     row(name, desc, `data-group="${kind}"`, status + ' ›')).join('');
@@ -684,13 +860,13 @@ async function loadSettings() {
     if (kind === 'agent') return openPanel(title,sub,'agent');
     const form = $('#' + kind + 'Form');
     fillFields(kind, s[kind]);
-    $('#smtpPw').placeholder = s.smtp.has_password ? '已设置，留空保留原密码' : '输入 SMTP 密码或授权码';
-    openPanel(title, sub, form.id, submitButton(form.id, '保存设置'));
+    $('#smtpPw').placeholder = s.smtp.has_password ? L('已设置，留空保留原密码', 'Saved — leave blank to keep') : L('输入 SMTP 密码或授权码', 'Enter SMTP password');
+    openPanel(title, sub, form.id, submitButton(form.id, L('保存设置', 'Save')));
     form.onsubmit = e => {
       e.preventDefault();
       const data = readFields(kind);
       if (kind === 'smtp' && $('#smtpPw').value) data.password = $('#smtpPw').value;
-      save(() => api('/api/platform/settings', {[kind]:data}), title + '已保存', loadSettings);
+      save(() => api('/api/platform/settings', {[kind]:data}), L(title + '已保存', title + ' saved'), loadSettings);
     };
   };
   renderAgent(agent);
@@ -699,19 +875,32 @@ async function loadSettings() {
 
 async function loadLogs() {
   const el = $('#opsLogsList');
-  el.innerHTML = empty('正在加载最近 50 条记录…');
+  el.innerHTML = empty(L('正在加载最近 50 条记录…', 'Loading latest 50 events…'));
   try {
     const {logs} = await api('/api/platform/ops-logs?limit=50');
     el.innerHTML = logs.map(l => `<div class="entry"><span><b>${esc(l.action)}</b>
       <small>${esc(l.scope || 'family')} · ${esc(l.actor)} → ${esc(l.target_type)} · ${esc(l.target_id)}</small></span>
-      <small>${esc(fmtTime(l.created_at))}</small></div>`).join('') || empty('暂无日志');
+      <small>${esc(fmtTime(l.created_at))}</small></div>`).join('') || empty(L('暂无日志', 'No logs yet'));
   } catch (err) { el.textContent = err.message; }
 }
 
+function renderAdminSub() {
+  if (!state.admin) return;
+  const name = state.admin.display_name || state.admin.username;
+  $('#adminSub').textContent = L(`管理员：${name}`, `Admin: ${name}`);
+}
+
+function renderAuthTitle() {
+  $('#authTitle').textContent = state.needsSetup
+    ? L('初始化首个平台管理员', 'Set Up First Admin')
+    : L('平台管理员登录', 'Platform Admin Sign In');
+}
+
 async function enterApp(admin) {
+  state.admin = admin;
   $('#authScreen').classList.add('hidden');
   $('#appShell').classList.remove('hidden');
-  $('#adminSub').textContent = `管理员：${admin.display_name || admin.username}`;
+  renderAdminSub();
   await switchTab('families');
 }
 
@@ -722,14 +911,14 @@ async function boot() {
       await enterApp(me.admin);
       return;
     }
+    state.needsSetup = Boolean(me.needs_setup);
     $('#authScreen').classList.remove('hidden');
     $('#appShell').classList.add('hidden');
+    renderAuthTitle();
     if (me.needs_setup) {
-      $('#authTitle').textContent = '初始化首个平台管理员';
       $('#setupForm').classList.remove('hidden');
       $('#loginForm').classList.add('hidden');
     } else {
-      $('#authTitle').textContent = '平台管理员登录';
       $('#setupForm').classList.add('hidden');
       $('#loginForm').classList.remove('hidden');
     }
@@ -750,7 +939,7 @@ function bindEvents() {
         password: $('#setupPw').value,
       });
       await enterApp(res.admin);
-      showToast('平台管理员已初始化');
+      showToast(L('平台管理员已初始化', 'Platform admin created'));
     } catch (err) { $('#authError').textContent = err.message; $('#authError').classList.remove('hidden'); }
   };
   $('#loginForm').onsubmit = async (e) => {
@@ -772,7 +961,7 @@ function bindEvents() {
   panel.onclick = e => { if (e.target === panel && e.clientX < panel.getBoundingClientRect().left) dismissPanel(); };
   $('#closePanel').onclick = dismissPanel;
   $('#statsBtn').onclick = () => {
-    openPanel('全站数据', '家庭概览');
+    openPanel(L('全站数据', 'Overview'), L('家庭概览', 'Families'));
     const copy = $('#kpiStrip').cloneNode(true);
     copy.removeAttribute('id');
     $('#dynamic').append(copy);
@@ -811,6 +1000,26 @@ function bindEvents() {
   };
   $('#platRegenTokBtn').onclick = () => changeToken(false);
   $('#platClearTokBtn').onclick = () => changeToken(true);
+
+  window.addEventListener('mma:langchange', () => {
+    if (!state.admin) {
+      renderAuthTitle();
+      return;
+    }
+    renderAdminSub();
+    if (state.lastOverview) renderOverview(state.lastOverview);
+    // Clear cached detail rows so re-expanded families render in the new language
+    for (const det of document.querySelectorAll('#familiesBody tr.family-detail td')) {
+      det.replaceChildren();
+    }
+    renderFamilies();
+    if (state.stages.length || state.islands.length || state.items.length) {
+      renderCourseCounts();
+      renderCourses();
+    }
+    if (state.activeTab === 'feedback') loadFeedback().catch(() => {});
+    if (state.activeTab === 'settings') loadSettings().catch(() => {});
+  });
 }
 
 bindEvents();
