@@ -155,15 +155,45 @@ export async function updateLearnerPrefs(
 
 export function estimateMinutes(attempts: Array<Record<string, unknown>>): number {
   if (!attempts.length) return 0;
-  let totalSec = 0;
-  for (const row of attempts) {
+  const parsed = attempts.map((row, idx) => {
+    const rawTs = String(row.created_at || '').trim();
+    const ts = rawTs ? Date.parse(rawTs) : NaN;
     const ms = Number(row.response_ms ?? 0) || 0;
-    if (ms > 0) {
-      totalSec += Math.max(10, Math.min(180, ms / 1000));
-    } else {
-      totalSec += row.module === 'rongbao' ? 20 : 35;
+    const isToy = row.module === 'rongbao';
+    return { idx, ts, responseSec: ms > 0 ? ms / 1000 : 0, isToy };
+  });
+
+  const hasAllTimestamps = parsed.every((p) => Number.isFinite(p.ts));
+  let totalSec = 0;
+
+  if (hasAllTimestamps) {
+    const ordered = [...parsed].sort((a, b) => a.ts - b.ts || a.idx - b.idx);
+    for (let i = 0; i < ordered.length; i += 1) {
+      const cur = ordered[i];
+      const leadIn = cur.isToy ? 5 : Math.min(45, Math.max(4, cur.responseSec || 12));
+      if (i === 0) {
+        totalSec += leadIn;
+        continue;
+      }
+      const gapSec = (cur.ts - ordered[i - 1].ts) / 1000;
+      if (gapSec <= 0) {
+        totalSec += 0.5;
+      } else if (gapSec <= 90) {
+        totalSec += gapSec;
+      } else {
+        totalSec += cur.isToy ? 5 : Math.min(45, Math.max(5, cur.responseSec || 12));
+      }
+    }
+  } else {
+    for (const cur of parsed) {
+      if (cur.responseSec > 0) {
+        totalSec += Math.max(2, Math.min(60, cur.responseSec));
+      } else {
+        totalSec += cur.isToy ? 4 : 15;
+      }
     }
   }
+
   return Math.round((totalSec / 60) * 10) / 10;
 }
 
@@ -343,13 +373,15 @@ export async function recordNote(
 
 export async function getAllAttemptsSummary(db: DbAdapter, learnerId: string) {
   return db.all<{
+    id: number;
     module: string;
     item_key: string;
     is_correct: number;
     independence: string;
     mistakes_count: number;
+    created_at: string;
   }>(
-    'SELECT module, item_key, is_correct, independence, mistakes_count FROM attempts WHERE learner_id = ?',
+    'SELECT id, module, item_key, is_correct, independence, mistakes_count, created_at FROM attempts WHERE learner_id = ? ORDER BY created_at ASC, id ASC',
     [learnerId],
   );
 }

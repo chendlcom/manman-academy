@@ -46,6 +46,8 @@ manman-academy/
 │   ├── scripts/       # cf_init_d1.sh, run_local.sh, backup_db.sh, restore_db.sh, healthcheck.sh, build_assets.py
 │   ├── deploy/        # wrangler.toml.example, Dockerfile, docker-compose.yml, nginx.conf.example, systemd & launchd 示例
 │   └── .env.example   # 运行环境变量模板
+├── docs/
+│   └── LEVEL_SYSTEM.md # 等级与获星机制说明（Lv.1–Lv.20、防刷分、选错扣星与时长口径）
 └── README.md
 ```
 
@@ -61,6 +63,10 @@ manman-academy/
 | 6 | `/api/edu/health` | 公开 | 服务健康检查（含音频数量与模式状态） |
 
 > 默认以**公网安全模式**运行（`MANMAN_ALLOW_UNCLAIMED_DEFAULT=0`），未登录访问受保护 API 一律返回 `401`。
+
+## 产品与机制文档
+
+- [等级与获星机制说明（Lv.1–Lv.20）](docs/LEVEL_SYSTEM.md)：累计星星、防重复刷分、分阶段日上限（S1:6 / S2:15 / S3+:30）、选错扣星、陪学时长估算口径与 20 级成长阶梯表。
 
 ## 本地启动与测试
 
@@ -105,6 +111,7 @@ npm test
 | 4 | 2026-12-29 | 补充在线访问地址 `https://mma.devinchen.cc/`、更新 `/home` 路由说明，并新增作者德文陈介绍。 |
 | 5 | 2026-12-29 | 修正标语为「把世界真的弄懂」，并新增学生端、家庭管理端、平台管理端三张脱敏演示截图。 |
 | 6 | 2026-12-29 | 更新双 Worker 部署入口。 |
+| 7 | 2026-12-30 | 新增 [docs/LEVEL_SYSTEM.md](docs/LEVEL_SYSTEM.md)，完整记录 Lv.1–Lv.20 等级阶梯、获星防刷、选错扣星与时长估算口径并链接至 README。 |
 
 ## 关于作者
 

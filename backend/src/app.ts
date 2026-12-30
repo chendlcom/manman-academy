@@ -298,7 +298,7 @@ export function createApp(rt: AppRuntime) {
     const allAttempts = await learning.getAllAttemptsSummary(rt.db, viewLearnerId);
     const stageIslands = await familySvc.getEffectiveThemesForLearner(rt.db, familyId, viewLearnerId, activeStageId);
     const allCmsIslands = await platform.getCmsIslands(rt.db, true);
-    const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, activeStageId, learnerToday.stars);
+    const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, activeStageId);
 
     const customItems = await platform.listCmsItems(rt.db, { module: 'custom', includeDisabled: false });
     const aiItems = await platform.listCmsItems(rt.db, { module: 'ai', includeDisabled: false });
@@ -423,7 +423,7 @@ export function createApp(rt: AppRuntime) {
     const stageIslands = await familySvc.getEffectiveThemesForLearner(rt.db, familyId, lid, lrStage);
     const allCmsIslands = await platform.getCmsIslands(rt.db, true);
     const liveStages = await platform.listCmsStages(rt.db, false);
-    const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, lrStage, learnerToday.stars);
+    const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, lrStage);
     return jsonWithCookies(
       {
         ok: true,
@@ -521,7 +521,7 @@ export function createApp(rt: AppRuntime) {
     const stageIslands = await familySvc.getEffectiveThemesForLearner(rt.db, familyId, lid, lrStage);
     const allCmsIslands = await platform.getCmsIslands(rt.db, true);
     const liveStages = await platform.listCmsStages(rt.db, false);
-    const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, lrStage, learnerToday.stars);
+    const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, lrStage);
     return jsonWithCookies({
       ok: true,
       ...resetInfo,

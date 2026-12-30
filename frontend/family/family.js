@@ -80,6 +80,7 @@ const state = {
   ageStages: [],
   visualStyles: [],
   companions: [],
+  levelRules: null,
   activeTab: 'family',
   showArchived: false,
 
@@ -498,6 +499,7 @@ async function enterApp(preserveTab = false) {
   state.ageStages = ov.age_stages || [];
   state.visualStyles = ov.visual_styles || [];
   state.companions = ov.companions || [];
+  state.levelRules = ov.level_rules || null;
 
   renderBrandAndBadge();
   renderFamilySummary();
@@ -645,7 +647,7 @@ function renderLearnersGrid() {
             <div class="learner-card-name-row">
               <strong>${esc(l.name)}</strong>
               <span class="stage-pill">${esc(st.code)} ${esc(st.name)}</span>
-              <span class="level-pill" title="累计 ${Number(l.total_stars || 0)} ⭐ · ${esc(l.level_title || '星星萌芽')}（距下一级还差 ${Number(l.stars_to_next ?? 10)} ⭐）">${esc(l.level_icon || '🌱')} Lv.${Number(l.level || 1)} · ⭐ ${Number(l.total_stars || 0)}</span>
+              <span class="level-pill" title="${l.is_max_level ? `累计 ${Number(l.total_stars || 0)} ⭐ · ${esc(l.level_title || '银河筑梦师')}（已达满级殿堂）` : `累计 ${Number(l.total_stars || 0)} ⭐ · ${esc(l.level_title || '小芽芽')}（距下一级还差 ${Number(l.stars_to_next ?? 10)} ⭐）`}">${esc(l.level_icon || '🌱')} Lv.${Number(l.level || 1)} · ⭐ ${Number(l.total_stars || 0)}</span>
               ${l.archived ? '<span class="stage-pill archived">已归档</span>' : ''}
             </div>
             <div class="learner-card-meta">${metaParts.join(' · ')}</div>
@@ -1465,23 +1467,26 @@ function renderAiAnalyticsView() {
   const prog = data.progression || null;
   const progStripHtml = prog
     ? `<section class="analytics-level-strip" aria-label="跨阶段累计星星与成长等级">
-        <div class="level-strip-main">
-          <div class="level-strip-badge">
-            <span class="level-strip-ico">${esc(prog.icon || '🌱')}</span>
-            <strong>Lv.${Number(prog.level || 1)} ${esc(prog.title || '星星萌芽')}</strong>
+        <div class="level-strip-row-top">
+          <div class="level-strip-identity">
+            <span class="level-strip-badge">
+              <span class="level-strip-ico">${esc(prog.icon || '🌱')}</span>
+              <strong>Lv.${Number(prog.level || 1)} ${esc(prog.title || '小芽芽')}</strong>
+            </span>
+            <span class="level-strip-total">累计 <b>⭐ ${Number(prog.total_stars || 0)}</b></span>
           </div>
-          <span class="level-strip-total">累计 <b>⭐ ${Number(prog.total_stars || 0)}</b></span>
-          <div class="level-strip-prog">
-            <div class="level-strip-track"><div class="level-strip-fill" style="width:${Math.min(100, Math.max(0, Number(prog.progress_pct || 0)))}%"></div></div>
-            <small>再得 ${Number(prog.stars_to_next ?? 10)} ⭐ 升至 Lv.${Number(prog.level || 1) + 1}${prog.today_stars > 0 ? ` · 今日 +${Number(prog.today_stars)}` : ''}</small>
+          <div class="level-strip-stages">
+            ${(prog.stage_breakdown || []).map((st) => `
+              <span class="stage-star-chip ${st.stars > 0 ? 'has-stars' : ''} ${st.is_current ? 'is-current' : ''}" title="${esc(st.code)} ${esc(st.name)}：累计 ${Number(st.stars || 0)} ⭐ / ${Number(st.attempts || 0)} 次练习">
+                ${esc(st.code)} ⭐${Number(st.stars || 0)}
+              </span>
+            `).join('')}
           </div>
         </div>
-        <div class="level-strip-stages">
-          ${(prog.stage_breakdown || []).map((st) => `
-            <span class="stage-star-chip ${st.stars > 0 ? 'has-stars' : ''} ${st.is_current ? 'is-current' : ''}" title="${esc(st.code)} ${esc(st.name)}：累计 ${Number(st.stars || 0)} ⭐ / ${Number(st.attempts || 0)} 次练习">
-              ${esc(st.code)} ⭐${Number(st.stars || 0)}
-            </span>
-          `).join('')}
+        <div class="level-strip-prog">
+          <div class="level-strip-track"><div class="level-strip-fill" style="width:${Math.min(100, Math.max(0, Number(prog.progress_pct || 0)))}%"></div></div>
+          <small>${prog.is_max_level ? `已达满级 Lv.${Number(prog.level || 20)}（继续累计）` : `再得 ${Number(prog.stars_to_next ?? 10)} ⭐ 升至 Lv.${Number(prog.level || 1) + 1}`}${prog.today_stars > 0 ? ` · 今日 +${Number(prog.today_stars)}` : ''}${prog.today_deducted > 0 ? ` · 选错扣 ${Number(prog.today_deducted)}` : ''}</small>
+          <button class="level-rules-link" id="openLevelRulesInlineBtn" type="button">规则说明</button>
         </div>
       </section>`
     : '';
@@ -1636,6 +1641,9 @@ function renderAiAnalyticsView() {
   });
 
   // Bind module quick jump to filtered records
+  const inlineRulesBtn = $('#openLevelRulesInlineBtn', body);
+  if (inlineRulesBtn) inlineRulesBtn.onclick = openLevelRulesModal;
+
   $$('[data-jump-mod]', body).forEach((btn) => {
     btn.onclick = () => {
       state.aiSubTab = 'records';
@@ -2432,6 +2440,95 @@ function openFeedbackDrawer(threadId) {
   });
 }
 
+/* ========= 等级与获星机制说明弹窗 ========= */
+function openLevelRulesModal() {
+  const rules = state.levelRules || {};
+  const tiers = Array.isArray(rules.tiers) ? rules.tiers : [];
+  const caps = rules.stage_daily_caps || {
+    sprout_1_3: 6,
+    preschool_3_6: 15,
+    primary_low_6_8: 30,
+    primary_high_9_12: 30,
+    teen_12_15: 30,
+  };
+  const maxWrong = Number(rules.max_wrong_penalty_per_item_day ?? 2);
+  const maxLv = Number(rules.max_level ?? (tiers.length || 20));
+
+  const tierRowsHtml = tiers.length
+    ? tiers.map((t, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>Lv.${Number(t.level)}</strong></td>
+          <td>${esc(t.phase || '')}</td>
+          <td>${esc(t.icon || '⭐')} ${esc(t.title || '')}</td>
+          <td>${Number(t.min_stars || 0)} ⭐</td>
+          <td>${Number(t.step_stars || 0) > 0 ? `+${Number(t.step_stars)} ⭐` : '起步'}</td>
+        </tr>`).join('')
+    : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">暂无等级配置，请刷新后重试。</td></tr>`;
+
+  openModal({
+    title: '等级与获星机制说明',
+    subtitle: `Lv.1–Lv.${maxLv} 成长体系 · 鼓励认真思考、反对乱点穷举`,
+    size: 'lg',
+    bodyHtml: `
+      <div class="rules-modal-section">
+        <h3>一、获星与防乱点规则</h3>
+        <div class="rules-grid">
+          <div class="rules-card">
+            <strong>首次答对 +1 ⭐</strong>
+            <p>同一张卡片或同一道题，当天最多计 1 颗星（隔天温故可再 +1 ⭐）。重复点击依旧正常发声互动。</p>
+          </div>
+          <div class="rules-card">
+            <strong>选错 -1 ⭐（防穷举）</strong>
+            <p>非 S1 答题/互动选错扣 1 ⭐，总星最低为 0 不会变负。同一题当天最多扣 ${maxWrong} ⭐，避免误触影响心态。</p>
+          </div>
+          <div class="rules-card">
+            <strong>分阶段单日上限</strong>
+            <p>S1 声音玩具箱 ${Number(caps.sprout_1_3 ?? 6)} ⭐/天（不扣星）、S2 ${Number(caps.preschool_3_6 ?? 15)} ⭐/天、S3–S5 各 ${Number(caps.primary_low_6_8 ?? 30)} ⭐/天。</p>
+          </div>
+          <div class="rules-card">
+            <strong>跨阶段永续累计</strong>
+            <p>星星与等级跨天不清零、切换阶段不丢失；汉字描红过程不扣星，小游戏总结行不重复记星。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-modal-section">
+        <h3>二、孩子端左上角显示说明</h3>
+        <ul class="rules-list">
+          <li><strong>升级进度环 + L1–L${maxLv} + ⭐：</strong>圆环转满一圈即升一级，右侧为跨阶段有效累计总星；加星金色上浮 +1，扣星红色下浮 -1。</li>
+          <li><strong>👀 护眼倒计时：</strong>按真实挂钟计时，与陪学时长互相独立；今日学习时长收纳在勋章弹窗与本后台中，按相邻真实时间差估算，杜绝狂点虚高。</li>
+          <li><strong>地图岛屿 ★ X/Y：</strong>仍表示该岛当前阶段各关卡的掌握星级（每关 0–3 ⭐），与个人等级互不冲突。</li>
+        </ul>
+      </div>
+
+      <div class="rules-modal-section">
+        <h3>三、Lv.1–Lv.${maxLv} 成长阶梯表</h3>
+        <p class="rules-hint">分为「萌芽启程 / 群岛航行 / 智慧远航 / 星海筑梦」4 个阶段，Lv.${maxLv} 为满级殿堂，满级后星星仍将继续永久累计。</p>
+        <div class="rules-table-wrap">
+          <table class="rules-tier-table">
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>等级</th>
+                <th>成长阶段</th>
+                <th>称号</th>
+                <th>累计门槛</th>
+                <th>本级所需</th>
+              </tr>
+            </thead>
+            <tbody>${tierRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `,
+    footerHtml: `<button class="btn primary sm" type="button" id="rulesModalCloseBtn">知道了</button>`,
+    onMount(_body, foot) {
+      $('#rulesModalCloseBtn', foot).onclick = closeModal;
+    },
+  });
+}
+
 /* ========= Tab 5: 关于 ========= */
 function renderDonate(pubSettings) {
   const sp = pubSettings.site_profile || {};
@@ -2481,7 +2578,13 @@ function renderDonate(pubSettings) {
         <li><strong>免费服务与数据留存说明：</strong>平台按家庭严格隔离存储数据，但受网络环境、浏览器及第三方云服务运行条件限制，不承诺服务永不中断。重要观察记录与分析内容建议家长定期导出留存。</li>
       </ol>
     </div>
+    <div class="about-quiet-row">
+      <span class="about-quiet-label">规则与说明：</span>
+      <button class="level-rules-link" id="openLevelRulesAboutBtn" type="button">查看等级与获星机制（Lv.1–Lv.20）→</button>
+    </div>
   `;
+  const aboutRulesBtn = $('#openLevelRulesAboutBtn');
+  if (aboutRulesBtn) aboutRulesBtn.onclick = openLevelRulesModal;
 }
 
 /* ========= 初始化与事件绑定 ========= */

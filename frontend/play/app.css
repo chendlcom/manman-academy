@@ -186,8 +186,8 @@ body[data-style="candy"][data-companion="truck"] .scene-veil {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px 6px 6px;
+  gap: 7px;
+  padding: 3px 11px 3px 4px;
   border: 1.5px solid rgba(245, 158, 11, 0.35);
   border-radius: 999px;
   background: linear-gradient(180deg, #fffdf4 0%, #fef3c7 100%);
@@ -195,7 +195,7 @@ body[data-style="candy"][data-companion="truck"] .scene-veil {
   font: inherit;
   font-weight: 800;
   cursor: pointer;
-  overflow: hidden;
+  overflow: visible;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 .pill-level-btn:hover {
@@ -203,41 +203,87 @@ body[data-style="candy"][data-companion="truck"] .scene-veil {
 }
 .pill-level-btn:active { transform: scale(0.94); }
 .pill-level-btn.star-pop { animation: starPop 0.42s ease; }
-.pill-lv-tag {
+.pill-level-btn.star-loss { animation: starLossShake 0.42s ease; border-color: rgba(244, 63, 94, 0.65); }
+.lv-ring-wrap {
+  position: relative;
+  width: 30px;
+  height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+.lv-ring {
+  width: 30px;
+  height: 30px;
+  transform: rotate(-90deg);
+}
+.lv-ring-bg { fill: #fff; stroke: rgba(180, 83, 9, 0.16); stroke-width: 3.5; }
+.lv-ring-fg {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease;
+}
+.lv-ring-num {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #b45309;
+  letter-spacing: -0.3px;
+}
+.star-delta-float {
+  position: absolute;
+  right: 4px;
+  top: -14px;
+  font-size: 13px;
+  font-weight: 900;
   padding: 1px 6px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f59e0b, #ea580c);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 900;
-  line-height: 1.3;
-  letter-spacing: 0.2px;
-}
-.pill-lv-bar {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 2px;
-  height: 2.5px;
-  border-radius: 999px;
-  background: rgba(180, 83, 9, 0.16);
-  overflow: hidden;
   pointer-events: none;
+  white-space: nowrap;
+  z-index: 5;
 }
-.pill-lv-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #f59e0b, #f97316);
-  transition: width 0.35s ease;
+.star-delta-float.gain {
+  color: #b45309;
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  animation: deltaGainUp 0.9s ease forwards;
+}
+.star-delta-float.loss {
+  color: #be123c;
+  background: #ffe4e6;
+  border: 1.5px solid #fb7185;
+  animation: deltaLossDown 0.95s ease forwards;
+}
+@keyframes deltaGainUp {
+  0% { opacity: 0; transform: translateY(6px) scale(0.85); }
+  20% { opacity: 1; transform: translateY(-2px) scale(1.08); }
+  80% { opacity: 1; transform: translateY(-10px) scale(1); }
+  100% { opacity: 0; transform: translateY(-18px) scale(0.95); }
+}
+@keyframes deltaLossDown {
+  0% { opacity: 0; transform: translateY(-4px) scale(0.9); }
+  20% { opacity: 1; transform: translateY(4px) scale(1.08); }
+  80% { opacity: 1; transform: translateY(10px) scale(1); }
+  100% { opacity: 0; transform: translateY(16px) scale(0.95); }
 }
 @keyframes starPop {
   0% { transform: scale(1); }
   40% { transform: scale(1.14); }
   100% { transform: scale(1); }
+}
+@keyframes starLossShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-3px); }
+  90% { transform: translateX(2px); }
 }
 .pill-star, .pill-egg { display: inline-flex; align-items: center; gap: 3px; }
 .pill-egg { color: var(--egg); }
@@ -1392,9 +1438,10 @@ body[data-style="candy"] .ans-btn { box-shadow: 0 5px 0 rgba(236, 72, 153, 0.22)
   .station-emoji { font-size: 34px; }
   .mascot-sticker { width: 66px; height: 66px; }
   .mascot-bubble { font-size: 13.5px; max-width: 220px; }
-  .corner-tl-pill { height: 42px; padding: 0 8px 0 6px; gap: 6px; font-size: 13px; max-width: calc(100vw - 208px); }
-  .pill-level-btn { padding: 3px 8px 5px 4px; gap: 4px; }
-  .pill-lv-tag { font-size: 10.5px; padding: 1px 5px; }
+  .corner-tl-pill { height: 42px; padding: 0 8px 0 5px; gap: 7px; font-size: 13px; max-width: calc(100vw - 208px); }
+  .pill-level-btn { padding: 2px 9px 2px 3px; gap: 5px; }
+  .lv-ring-wrap, .lv-ring { width: 26px; height: 26px; }
+  .lv-ring-num { font-size: 10px; }
 }
 
 /* ==================== v3 四岛世界大地图 & 岛屿子地图 & 节点闯关 ==================== */
@@ -3694,6 +3741,14 @@ button.ten-slot {
 }
 .stage-star-row:not(.has-stars) .stage-star-val { color: #a8a29e; }
 
+.level-phase-group + .level-phase-group { margin-top: 12px; }
+.level-phase-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #92400e;
+  margin-bottom: 6px;
+  padding-left: 2px;
+}
 .level-roadmap-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3750,6 +3805,34 @@ button.ten-slot {
   line-height: 1.5;
   text-align: center;
 }
+.level-deduct-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffe4e6;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+  font-size: 12px;
+}
+.level-time-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #e7e5e4;
+  color: #57534e;
+  font-size: 12px;
+}
+.level-rule-box {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.09);
+  border: 1px dashed rgba(217, 119, 6, 0.35);
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
 @media (max-width: 520px) {
   .stage-stars-grid, .level-roadmap-grid { grid-template-columns: 1fr; }
 }
@@ -3768,8 +3851,9 @@ button.ten-slot {
     gap: 8px;
     font-size: 12.5px;
   }
-  .pill-level-btn { padding: 3px 8px 5px 4px; gap: 4px; }
-  .pill-lv-tag { font-size: 10.5px; padding: 1px 5px; }
+  .pill-level-btn { padding: 2px 9px 2px 3px; gap: 5px; }
+  .lv-ring-wrap, .lv-ring { width: 26px; height: 26px; }
+  .lv-ring-num { font-size: 10px; }
   .pill-ring-wrap { font-size: 12px; gap: 4px; }
   .energy-ring { width: 20px; height: 20px; }
   .rest-chip { font-size: 11px; padding: 1px 6px; }

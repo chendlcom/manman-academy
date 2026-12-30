@@ -1,6 +1,6 @@
 import type { DbAdapter } from '../db/types';
 import { getAgeStage, recommendAgeStage, type IslandDef } from '../lib/content';
-import { buildLearnerProgression, computeLevelFromStars } from '../lib/progression';
+import { buildLearnerProgression, getLevelSystemRules } from '../lib/progression';
 import { hashPassword, hashPin, hashToken, randomHex, verifyPassword } from '../lib/crypto';
 import { BadRequestError, ConflictError, ForbiddenError } from '../lib/errors';
 import { daysAgoIso, nowIso, recentDateStrs, todayStr, weekdayLabel } from '../lib/time';
@@ -164,14 +164,17 @@ export async function listLearnersFull(
   if (clauses.length > 0) sql += ` WHERE ${clauses.join(' AND ')}`;
   sql += ' ORDER BY COALESCE(sort_order, 10) ASC, is_primary DESC, id ASC';
   const rows = await db.all<Record<string, unknown>>(sql, params);
+  const allCmsIslands = await getCmsIslands(db, true);
+  const liveStages = await listCmsStages(db, false);
   const sevenDayStart = recentDateStrs(7, 0)[0];
   const out: Array<Record<string, unknown>> = [];
   for (const r of rows) {
     const lid = String(r.id);
-    const att = await db.first<{ cnt: number; ok_cnt: number | null; last_at: string | null }>(
-      'SELECT COUNT(*) AS cnt, SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS ok_cnt, MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?',
+    const attRows = await db.all<{ id: number; module: string; item_key: string; is_correct: number; created_at: string }>(
+      'SELECT id, module, item_key, is_correct, created_at FROM attempts WHERE learner_id = ? ORDER BY created_at ASC, id ASC',
       [lid],
     );
+    const lastAtt = attRows.length > 0 ? String(attRows[attRows.length - 1].created_at || '') : '';
     const evt = await db.first<{ cnt: number; last_at: string | null }>(
       'SELECT COUNT(*) AS cnt, MAX(created_at) AS last_at FROM activity_events WHERE learner_id = ?',
       [lid],
@@ -187,14 +190,12 @@ export async function listLearnersFull(
       if (d) recentDates.add(d);
       if (String(rr.independence || '') === 'independent') recentInd += 1;
     }
-    const lastAtt = String(att?.last_at || '');
     const lastEvt = String(evt?.last_at || '');
     const lastActiveAt = lastAtt >= lastEvt ? lastAtt : lastEvt;
     const role = String(r.role || 'child');
     const expMode = String(r.experience_mode || 'islands');
     const ageStage = String(r.age_stage || '').trim() || recommendAgeStage(String(r.birth_ym || ''), expMode, String(r.grade || ''));
-    const totalStars = Number(att?.ok_cnt ?? 0);
-    const prog = computeLevelFromStars(totalStars);
+    const prog = buildLearnerProgression(attRows, allCmsIslands, liveStages, ageStage);
     out.push({
       ...r,
       role,
@@ -203,13 +204,14 @@ export async function listLearnersFull(
       archived: Boolean(r.archived),
       is_primary: Boolean(r.is_primary),
       avatar_text: String(r.avatar_text || String(r.name || '').slice(0, 1)).slice(0, 2),
-      attempts_count: Number(att?.cnt ?? 0),
+      attempts_count: attRows.length,
       total_stars: prog.total_stars,
       level: prog.level,
       level_title: prog.title,
       level_icon: prog.icon,
       level_progress_pct: prog.progress_pct,
       stars_to_next: prog.stars_to_next,
+      is_max_level: prog.is_max_level,
       events_count: Number(evt?.cnt ?? 0),
       recent_7d_attempts: recentRows.length,
       recent_7d_minutes: estimateMinutes(recentRows),
@@ -963,11 +965,14 @@ export async function getLearnerAnalytics(
   });
 
   // Siblings overview in the same family for the same period (exclude guardian test profile)
+  const allCmsIslands = await getCmsIslands(db, true);
+  const liveStages = await listCmsStages(db, false);
   const sibRows = await db.all<Record<string, unknown>>(
     "SELECT id, name, role, age_stage, experience_mode, birth_ym, grade FROM learners WHERE COALESCE(family_id, 'default_family') = ? AND COALESCE(archived, 0) = 0 AND COALESCE(role, 'child') != 'guardian' AND id != 'guardian' ORDER BY COALESCE(sort_order, 10) ASC, is_primary DESC, id ASC",
     [opts.familyId],
   );
   const siblingsOverview: Array<Record<string, unknown>> = [];
+  let learnerAllAttempts: Array<{ id: number; module: string; item_key: string; is_correct: number; created_at: string }> | null = null;
   for (const sr of sibRows) {
     const sid = String(sr.id);
     const sAttRows = sid === learnerId
@@ -983,18 +988,20 @@ export async function getLearnerAnalytics(
       if (d) sDates.add(d);
       if (String(rr.independence || 'independent') === 'independent') sInd += 1;
     }
-    const sAllStats = await db.first<{ ok_cnt: number | null; last_at: string | null }>(
-      'SELECT SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END) AS ok_cnt, MAX(created_at) AS last_at FROM attempts WHERE learner_id = ?',
+    const sAllRows = await db.all<{ id: number; module: string; item_key: string; is_correct: number; created_at: string }>(
+      'SELECT id, module, item_key, is_correct, created_at FROM attempts WHERE learner_id = ? ORDER BY created_at ASC, id ASC',
       [sid],
     );
-    const sLast = sid === learnerId ? lastActiveAt : String(sAllStats?.last_at || '');
-    const sProg = computeLevelFromStars(Number(sAllStats?.ok_cnt ?? 0));
+    if (sid === learnerId) learnerAllAttempts = sAllRows;
+    const sLast = sid === learnerId ? lastActiveAt : (sAllRows.length > 0 ? String(sAllRows[sAllRows.length - 1].created_at || '') : '');
     const sExp = String(sr.experience_mode || 'islands');
+    const sStage = String(sr.age_stage || '').trim() || recommendAgeStage(String(sr.birth_ym || ''), sExp, String(sr.grade || ''));
+    const sProg = buildLearnerProgression(sAllRows, allCmsIslands, liveStages, sStage);
     siblingsOverview.push({
       id: sid,
       name: String(sr.name || sid),
       role: String(sr.role || 'child'),
-      age_stage: String(sr.age_stage || '').trim() || recommendAgeStage(String(sr.birth_ym || ''), sExp, String(sr.grade || '')),
+      age_stage: sStage,
       attempts: sAttRows.length,
       minutes: estimateMinutes(sAttRows),
       active_days: sDates.size,
@@ -1009,14 +1016,11 @@ export async function getLearnerAnalytics(
 
   const stageId = String(learner.age_stage || '').trim()
     || recommendAgeStage(String(learner.birth_ym || ''), String(learner.experience_mode || 'islands'), String(learner.grade || ''));
-  const allLearnerAttempts = await db.all<{ module: string; item_key: string; is_correct: number }>(
-    'SELECT module, item_key, is_correct FROM attempts WHERE learner_id = ?',
+  const allLearnerAttempts = learnerAllAttempts ?? await db.all<{ id: number; module: string; item_key: string; is_correct: number; created_at: string }>(
+    'SELECT id, module, item_key, is_correct, created_at FROM attempts WHERE learner_id = ? ORDER BY created_at ASC, id ASC',
     [learnerId],
   );
-  const allCmsIslands = await getCmsIslands(db, true);
-  const liveStages = await listCmsStages(db, false);
-  const todayCorrect = todayRows.filter((r) => Boolean(r.is_correct)).length;
-  const progression = buildLearnerProgression(allLearnerAttempts, allCmsIslands, liveStages, stageId, todayCorrect);
+  const progression = buildLearnerProgression(allLearnerAttempts, allCmsIslands, liveStages, stageId);
 
   return {
     progression,
@@ -1622,6 +1626,7 @@ export async function getFamilyOverview(db: DbAdapter, familyId: string, lanUrls
     guardian_mode_enabled: guardianModeEnabled,
     islands,
     public_settings: await getPublicSiteSettings(db),
+    level_rules: getLevelSystemRules(),
     counts: {
       learners: lids.length,
       enabled_islands: islands.filter((i) => i.family_enabled).length,

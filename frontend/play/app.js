@@ -119,6 +119,7 @@ const state = {
   eggs: 0,
   progression: null,
   lastNotifiedLevel: 1,
+  capNoticeShownStageDay: '',
   lastAudioKey: 'world_welcome',
   unlockedAudio: false,
   audioCtx: null,
@@ -510,8 +511,14 @@ function updateEnergyUI(today) {
   const mins = Number(today?.minutes || 0);
   const goal = Number(today?.goal_minutes || 15);
   const ratio = Math.min(1, mins / goal);
-  $('#energyText').textContent = `${mins.toFixed(mins >= 10 ? 0 : 1)}/${goal}分`;
-  $('#energyRingFg').style.strokeDashoffset = String(Math.round(88 * (1 - ratio)));
+  const txtEl = $('#energyText');
+  if (txtEl) txtEl.textContent = `${mins.toFixed(mins >= 10 ? 0 : 1)}/${goal}分`;
+  const ringEl = $('#energyRingFg');
+  if (ringEl) ringEl.style.strokeDashoffset = String(Math.round(88 * (1 - ratio)));
+  const scrim = $('#levelModalScrim');
+  if (scrim && !scrim.classList.contains('hidden')) {
+    renderLevelModal();
+  }
 }
 
 /* ==================== 儿童护眼休息锁定（20 分钟使用 → 5 分钟休息） ==================== */
@@ -740,8 +747,28 @@ function initEyeRestForCurrentLearner() {
   state.eyeRestTimer = setInterval(eyeRestTick, 1000);
 }
 
+function showStarDeltaBadge(delta) {
+  const el = $('#starDeltaFloat');
+  if (!el || !delta) return;
+  el.classList.remove('hidden', 'gain', 'loss');
+  void el.offsetWidth;
+  if (delta > 0) {
+    el.textContent = `+${delta}`;
+    el.classList.add('gain');
+  } else {
+    el.textContent = `${delta}`;
+    el.classList.add('loss');
+  }
+  clearTimeout(showStarDeltaBadge._t);
+  showStarDeltaBadge._t = setTimeout(() => {
+    el.classList.add('hidden');
+    el.classList.remove('gain', 'loss');
+  }, 980);
+}
+
 function updateProgressionUI(prog, opts = {}) {
   const allowCelebrate = Boolean(opts.allowCelebrate);
+  const showDelta = Boolean(opts.showDelta);
   if (!prog || typeof prog !== 'object') return;
   const totalStars = Math.max(0, Number(prog.total_stars ?? state.stars ?? 0));
   const level = Math.max(1, Number(prog.level ?? 1));
@@ -754,12 +781,41 @@ function updateProgressionUI(prog, opts = {}) {
   const starEl = $('#starCount');
   if (starEl) starEl.textContent = String(totalStars);
   const lvEl = $('#levelBadge');
-  if (lvEl) lvEl.textContent = `Lv.${level}`;
-  const barEl = $('#levelMiniBar');
-  if (barEl) barEl.style.width = `${progressPct}%`;
+  if (lvEl) lvEl.textContent = `L${level}`;
+  const ringEl = $('#levelRingFg');
+  if (ringEl) ringEl.style.strokeDashoffset = String(Math.round(88 * (1 - progressPct / 100)));
   const btnEl = $('#levelModalBtn');
   if (btnEl) {
-    btnEl.title = `Lv.${level} ${prog.title || '星星萌芽'} · 累计 ${totalStars} ⭐（距下一级还差 ${prog.stars_to_next ?? 0} ⭐）`;
+    btnEl.title = prog.is_max_level
+      ? `Lv.${level} ${prog.title || '银河筑梦师'} · 累计 ${totalStars} ⭐（已达满级殿堂）`
+      : `Lv.${level} ${prog.title || '小芽芽'} · 累计 ${totalStars} ⭐（距下一级还差 ${prog.stars_to_next ?? 0} ⭐）`;
+  }
+
+  if (showDelta && !isSimulatingChild()) {
+    const delta = Number(prog.last_star_delta || 0);
+    if (delta > 0) {
+      showStarDeltaBadge(delta);
+      if (btnEl) {
+        btnEl.classList.remove('star-pop', 'star-loss');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('star-pop');
+      }
+    } else if (delta < 0) {
+      showStarDeltaBadge(delta);
+      if (btnEl) {
+        btnEl.classList.remove('star-pop', 'star-loss');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('star-loss');
+      }
+      setMascot('encourage', '想一想再选哦，扣掉 1 颗小星星啦～', '');
+    } else if (prog.last_star_reason === 'daily_cap') {
+      const stageId = getEffectiveLearner()?.age_stage || state.data?.active_stage?.id || '';
+      const todayKey = `${new Date().toISOString().slice(0, 10)}|${stageId}`;
+      if (state.capNoticeShownStageDay !== todayKey) {
+        state.capNoticeShownStageDay = todayKey;
+        showToast('今天这个阶段的探索星星拿满啦，继续自由玩吧！');
+      }
+    }
   }
 
   const scrim = $('#levelModalScrim');
@@ -770,6 +826,8 @@ function updateProgressionUI(prog, opts = {}) {
   if (allowCelebrate && !isSimulatingChild() && level > prevLevel) {
     state.lastNotifiedLevel = level;
     openLevelUpModal(prog);
+  } else if (level < prevLevel) {
+    state.lastNotifiedLevel = level;
   }
 }
 
@@ -779,18 +837,24 @@ function renderLevelModal() {
   const prog = state.progression || {
     total_stars: state.stars,
     level: 1,
-    title: '星星萌芽',
+    title: '小芽芽',
     icon: '🌱',
     progress_pct: 0,
     stars_in_level: 0,
     stars_needed_in_level: 10,
     stars_to_next: 10,
-    next_title: '闪亮小芽',
+    next_title: '亮晶晶',
     next_icon: '✨',
-    today_stars: Number(state.data?.today?.stars || 0),
+    today_stars: 0,
+    today_deducted: 0,
+    daily_cap: 30,
     stage_breakdown: [],
     levels_preview: [],
   };
+  const todayObj = state.data?.today || {};
+  const todayMins = Number(todayObj.minutes || 0);
+  const goalMins = Number(todayObj.goal_minutes || 15);
+  const todayDeducted = Number(prog.today_deducted || 0);
   const nextLv = Number(prog.level || 1) + 1;
   const stages = Array.isArray(prog.stage_breakdown) ? prog.stage_breakdown : [];
   const levels = Array.isArray(prog.levels_preview) ? prog.levels_preview : [];
@@ -800,21 +864,34 @@ function renderLevelModal() {
           <div class="stage-star-left">
             <span class="stage-star-ico" aria-hidden="true">${esc(st.icon || '🏝️')}</span>
             <span class="stage-star-name">${esc(st.code)} ${esc(st.name)}</span>
-            ${st.is_current ? '<span class="stage-star-tag">当前</span>' : ''}
+            ${st.is_current ? `<span class="stage-star-tag">今日 ${Number(st.today_stars || 0)}/${Number(st.daily_cap || 30)}</span>` : ''}
           </div>
           <span class="stage-star-val">⭐ ${Number(st.stars || 0)}</span>
         </div>`).join('')}</div>`
     : '<div class="note-item">暂时还没有分阶段记录，快去点亮第一颗小星星吧！</div>';
 
   const roadmapHtml = levels.length
-    ? `<div class="level-roadmap-grid">${levels.map((lv) => `
-        <div class="level-step-chip ${lv.is_current ? 'current' : (lv.unlocked ? 'unlocked' : '')}">
-          <div class="level-step-left">
-            <span aria-hidden="true">${esc(lv.icon || '⭐')}</span>
-            <span>Lv.${Number(lv.level)} ${esc(lv.title)}</span>
-          </div>
-          <span class="level-step-req">${lv.is_current ? '当前' : (lv.unlocked ? '✓' : `⭐ ${Number(lv.min_stars)}`)}</span>
-        </div>`).join('')}</div>`
+    ? (() => {
+        const groups = [];
+        for (const lv of levels) {
+          const ph = String(lv.phase || '成长路线');
+          let grp = groups.find((g) => g.phase === ph);
+          if (!grp) { grp = { phase: ph, items: [] }; groups.push(grp); }
+          grp.items.push(lv);
+        }
+        return groups.map((g) => `
+          <div class="level-phase-group">
+            <div class="level-phase-label">${esc(g.phase)}</div>
+            <div class="level-roadmap-grid">${g.items.map((lv) => `
+              <div class="level-step-chip ${lv.is_current ? 'current' : (lv.unlocked ? 'unlocked' : '')}">
+                <div class="level-step-left">
+                  <span aria-hidden="true">${esc(lv.icon || '⭐')}</span>
+                  <span>Lv.${Number(lv.level)} ${esc(lv.title)}</span>
+                </div>
+                <span class="level-step-req">${lv.is_current ? '当前' : (lv.unlocked ? '✓' : `⭐ ${Number(lv.min_stars)}`)}</span>
+              </div>`).join('')}</div>
+          </div>`).join('');
+      })()
     : '';
 
   body.innerHTML = `
@@ -824,11 +901,13 @@ function renderLevelModal() {
         <div class="level-hero-main">
           <div class="level-hero-title-row">
             <span class="level-hero-lv">Lv.${Number(prog.level || 1)}</span>
-            <span class="level-hero-name">${esc(prog.title || '星星萌芽')}</span>
+            <span class="level-hero-name">${esc(prog.title || '小芽芽')}</span>
           </div>
           <div class="level-hero-stats">
             <span>累计 ⭐ ${Number(prog.total_stars || 0)}</span>
             <span class="level-today-chip">今日 +${Number(prog.today_stars || 0)} ⭐</span>
+            ${todayDeducted > 0 ? `<span class="level-deduct-chip">今日扣 ${todayDeducted} ⭐</span>` : ''}
+            <span class="level-time-chip">今日陪学 ${todayMins.toFixed(todayMins >= 10 ? 0 : 1)} / ${goalMins} 分</span>
           </div>
         </div>
       </div>
@@ -837,17 +916,19 @@ function renderLevelModal() {
           <div class="level-progress-fill" style="width:${Math.min(100, Math.max(0, Number(prog.progress_pct || 0)))}%"></div>
         </div>
         <div class="level-progress-meta">
-          <span>当前进度 ${Number(prog.stars_in_level || 0)} / ${Number(prog.stars_needed_in_level || 10)}</span>
-          <span>再得 ${Number(prog.stars_to_next ?? 10)} ⭐ 升至 Lv.${nextLv} ${esc(prog.next_title || '')}</span>
+          ${prog.is_max_level
+            ? `<span>已达满级殿堂 Lv.${Number(prog.level || 20)} · 累计 ⭐ ${Number(prog.total_stars || 0)}</span><span>星星将继续永久累计！</span>`
+            : `<span>当前进度 ${Number(prog.stars_in_level || 0)} / ${Number(prog.stars_needed_in_level || 10)}</span><span>再得 ${Number(prog.stars_to_next ?? 10)} ⭐ 升至 Lv.${nextLv} ${esc(prog.next_title || '')}</span>`}
         </div>
       </div>
     </div>
+    <div class="level-rule-box">获星规则：选对 +1 ⭐ · 选错 -1 ⭐（最低 0）· 同题当天不重复加星 · 每日上限 S1:6 / S2:15 / S3+:30</div>
     <div class="level-section">
       <h3>各阶段累计星星</h3>
       ${stagesHtml}
     </div>
-    ${roadmapHtml ? `<div class="level-section"><h3>升级勋章路线</h3>${roadmapHtml}</div>` : ''}
-    <p class="level-note">跨天不清零、切换阶段不丢失，每一颗小星星都在陪你长大！</p>
+    ${roadmapHtml ? `<div class="level-section"><h3>升级勋章路线（共 20 级）</h3>${roadmapHtml}</div>` : ''}
+    <p class="level-note">跨天不清零、切换阶段不丢失，认真想一想再选，每一颗星星都算数！</p>
   `;
 }
 
@@ -867,10 +948,16 @@ function openLevelUpModal(prog) {
   if (!scrim || !prog) return;
   if (iconEl) iconEl.textContent = prog.icon || '✨';
   if (badgeEl) badgeEl.textContent = `Lv.${Number(prog.level || 1)}`;
-  if (titleEl) titleEl.textContent = `升级成「${prog.title || '新等级'}」啦！`;
+  if (titleEl) {
+    titleEl.textContent = prog.is_max_level
+      ? `登上最高殿堂「${prog.title || '银河筑梦师'}」啦！`
+      : `升级成「${prog.title || '新等级'}」啦！`;
+  }
   if (subEl) subEl.textContent = `累计收集到 ${Number(prog.total_stars || 0)} 颗闪亮星星，继续加油！`;
   if (nextEl) {
-    nextEl.textContent = `下一站：Lv.${Number(prog.level || 1) + 1} ${prog.next_icon || '🌟'} ${prog.next_title || ''}（还差 ${Number(prog.stars_to_next ?? 10)} ⭐）`;
+    nextEl.textContent = prog.is_max_level
+      ? '恭喜达到 Lv.20 满级殿堂！继续自由探索，星星会一直陪你成长！'
+      : `下一站：Lv.${Number(prog.level || 1) + 1} ${prog.next_icon || '🌟'} ${prog.next_title || ''}（还差 ${Number(prog.stars_to_next ?? 10)} ⭐）`;
   }
   scrim.classList.remove('hidden');
   playVictoryChord();
@@ -879,14 +966,16 @@ function openLevelUpModal(prog) {
 }
 
 function addStar(isEgg = false, fxX, fxY) {
-  state.stars += 1;
-  const starEl = $('#starCount');
-  if (starEl) starEl.textContent = String(state.stars);
-  const btnEl = $('#levelModalBtn');
-  if (btnEl) {
-    btnEl.classList.remove('star-pop');
-    void btnEl.offsetWidth;
-    btnEl.classList.add('star-pop');
+  if (isSimulatingChild()) {
+    state.stars += 1;
+    const starEl = $('#starCount');
+    if (starEl) starEl.textContent = String(state.stars);
+    const btnEl = $('#levelModalBtn');
+    if (btnEl) {
+      btnEl.classList.remove('star-pop');
+      void btnEl.offsetWidth;
+      btnEl.classList.add('star-pop');
+    }
   }
   if (isEgg) {
     state.eggs += 1;
@@ -911,7 +1000,7 @@ async function reportAttempt(payload) {
     if (res.world_map && state.data) state.data.world_map = res.world_map;
     if (res.progression && state.data) {
       state.data.progression = res.progression;
-      updateProgressionUI(res.progression, { allowCelebrate: true });
+      updateProgressionUI(res.progression, { allowCelebrate: true, showDelta: true });
     }
   } catch (_) {
     showToast('答题保存结果未确认，请稍后查看学习记录');
@@ -1514,6 +1603,7 @@ function renderEnglish() {
           }, 1250);
         }
       } else {
+        if (btn.classList.contains('gentle')) return;
         state.streak = 0;
         btn.classList.add('gentle');
         setMascot('encourage', '再听一遍单词，一定找得到', target.audio_key);
@@ -2686,10 +2776,20 @@ function renderCustomNode() {
         });
         markSessionItemDone(state.sessionIdx, state.customMistakes === 0);
       } else {
+        if (state.customWrongIndices.has(idx)) return;
         state.customMistakes += 1;
         state.customWrongIndices.add(idx);
         playXylophone(1);
         setMascot('encourage', '再想一想哦！');
+        reportAttempt({
+          module: node?.module || 'custom',
+          item_key: item.item_key || item.key || node?.id || 'custom_1',
+          item_label: item.title || node?.title || '互动探索',
+          is_correct: false,
+          independence: 'hinted',
+          mistakes_count: 1,
+          response_ms: Date.now() - (state.customStartMs || Date.now()),
+        });
         trackEvent('mistake', {
           item_key: item.item_key || item.key,
           payload: { display_idx: idx, orig_idx: picked.origIdx, answer_orig_idx: answerOrigIdx, label: picked.label },
@@ -3008,6 +3108,15 @@ function renderDirection() {
           }
           state.dirTipTone = 'warn';
           setMascot('encourage', state.dirTipText, item.audio_key || 'guide_direction');
+          reportAttempt({
+            module: 'direction',
+            item_key: item.key,
+            item_label: item.title,
+            is_correct: false,
+            independence: 'hinted',
+            mistakes_count: 1,
+            response_ms: Date.now() - state.dirStartMs,
+          });
           renderDirection();
         }
         return;
@@ -3028,6 +3137,15 @@ function renderDirection() {
           state.dirArrow = { fromCol: anchorItem.col, fromRow: anchorItem.row, toCol: col, toRow: row, color: 'bad', dashed: true };
           state.dirTipText = `这里是别的方向哦，再找找「${parts.anchor}」的「${parts.blank}」空格`;
           state.dirTipTone = 'warn';
+          reportAttempt({
+            module: 'direction',
+            item_key: item.key,
+            item_label: item.title,
+            is_correct: false,
+            independence: 'hinted',
+            mistakes_count: 1,
+            response_ms: Date.now() - state.dirStartMs,
+          });
           trackEvent('direction_mistake', {
             island_id: state.islandId, node_id: state.nodeId, module: 'direction', item_key: item.key,
             payload: { reason: 'wrong_place_cell', col, row, target_col: item.target_col, target_row: item.target_row },
@@ -3066,6 +3184,15 @@ function renderDirection() {
         state.dirTipTone = 'warn';
         btn.classList.add('wrong');
         setTimeout(() => btn.classList.remove('wrong'), 420);
+        reportAttempt({
+          module: 'direction',
+          item_key: item.key,
+          item_label: item.title,
+          is_correct: false,
+          independence: 'hinted',
+          mistakes_count: 1,
+          response_ms: Date.now() - state.dirStartMs,
+        });
         trackEvent('direction_mistake', {
           island_id: state.islandId, node_id: state.nodeId, module: 'direction', item_key: item.key,
           payload: { reason: 'wrong_dir', chosen, answer: item.answer, reversed: DIR_OPPOSITE[item.answer] === chosen },
@@ -3119,6 +3246,15 @@ function gameRoundWrong(gs, node, key, detail = {}) {
   gs.roundMistakes += 1;
   gs.totalMistakes += 1;
   state.streak = 0;
+  reportAttempt({
+    module: 'game',
+    item_key: `${node.id}:${key}`,
+    item_label: `${node.title}·${key}`,
+    is_correct: false,
+    independence: gs.roundHinted ? 'guided' : 'hinted',
+    mistakes_count: 1,
+    response_ms: Date.now() - gs.roundStartMs,
+  });
   trackEvent('mistake', {
     module: 'game',
     item_key: `${node.id}:${key}`,
@@ -4047,18 +4183,19 @@ function renderParentResetList(counts) {
           updateProgressionUI(res.progression || {
             total_stars: 0,
             level: 1,
-            title: '星星萌芽',
+            title: '小芽芽',
             icon: '🌱',
             progress_pct: 0,
             stars_in_level: 0,
             stars_needed_in_level: 10,
             stars_to_next: 10,
-            next_title: '闪亮小芽',
+            next_title: '亮晶晶',
             next_icon: '✨',
             today_stars: 0,
-            stage_breakdown: state.progression?.stage_breakdown?.map((s) => ({ ...s, stars: 0, attempts: 0 })) || [],
+            today_deducted: 0,
+            stage_breakdown: state.progression?.stage_breakdown?.map((s) => ({ ...s, stars: 0, attempts: 0, today_stars: 0 })) || [],
             levels_preview: state.progression?.levels_preview?.map((lv) => ({ ...lv, unlocked: lv.level === 1, is_current: lv.level === 1 })) || [],
-          }, { allowCelebrate: false });
+          }, { allowCelebrate: false, showDelta: false });
           updateEnergyUI(res.today);
           initEyeRestForCurrentLearner();
           renderActiveStage();

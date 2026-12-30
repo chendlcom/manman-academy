@@ -26,20 +26,19 @@
     <span class="avatar-circle avatar-child" id="cornerAvatarText">宝</span>
   </button>
 
-  <div class="corner-badge corner-tl-pill" id="energyPill" title="成长等级、星星与今日能量">
+  <div class="corner-badge corner-tl-pill" id="energyPill">
     <button class="pill-level-btn" id="levelModalBtn" type="button" aria-label="查看成长等级与各阶段星星">
-      <span class="pill-lv-tag" id="levelBadge">Lv.1</span>
+      <span class="lv-ring-wrap" aria-hidden="true">
+        <svg class="lv-ring" viewBox="0 0 36 36">
+          <circle class="lv-ring-bg" cx="18" cy="18" r="14"/>
+          <circle class="lv-ring-fg" id="levelRingFg" cx="18" cy="18" r="14" stroke-dasharray="88" stroke-dashoffset="88"/>
+        </svg>
+        <span class="lv-ring-num" id="levelBadge">L1</span>
+      </span>
       <span class="pill-star">⭐ <b id="starCount">0</b></span>
-      <span class="pill-lv-bar" aria-hidden="true"><i id="levelMiniBar" style="width:0%"></i></span>
+      <span class="star-delta-float hidden" id="starDeltaFloat"></span>
     </button>
     <span class="pill-egg hidden" id="eggPill">🥚 <b id="eggCount">0</b></span>
-    <span class="pill-ring-wrap">
-      <svg class="energy-ring" viewBox="0 0 36 36" aria-hidden="true">
-        <circle class="ring-bg" cx="18" cy="18" r="14"/>
-        <circle class="ring-fg" id="energyRingFg" cx="18" cy="18" r="14" stroke-dasharray="88" stroke-dashoffset="88"/>
-      </svg>
-      <span id="energyText">0/15分</span>
-    </span>
     <span class="rest-chip hidden" id="restBadge">护眼休息</span>
   </div>
 
