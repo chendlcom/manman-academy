@@ -199,6 +199,9 @@ const state = {
   learnerUnlocked: false,
   gameTimers: [],
   gameState: null,
+  gameHanziScope: 'all',
+  gameHanziStats: {},
+  gameHanziLastBatch: [],
   unlockTarget: null,
   idleTimer: null,
   celebrateNextNode: null,
@@ -270,11 +273,22 @@ function playVictoryChord() {
   [0, 2, 4, 7].forEach((idx, i) => setTimeout(() => playXylophone(idx), i * 110));
 }
 
-function playAudio(key) {
-  if (!key) return;
-  state.lastAudioKey = key;
-  const url = state.data?.audio?.[key];
-  if (!url) return;
+function playAudio(key, fallbackText = '') {
+  if (!key && !fallbackText) return;
+  if (key) state.lastAudioKey = key;
+  const url = key ? state.data?.audio?.[key] : '';
+  if (!url) {
+    if (fallbackText && typeof window.speechSynthesis !== 'undefined') {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(fallbackText));
+        u.lang = 'zh-CN';
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+    return;
+  }
   try {
     sharedAudio.pause();
     sharedAudio.src = url;
@@ -3375,6 +3389,15 @@ function gameRoundRight(gs, node, key, label, fxRect) {
     const fxY = fxRect ? fxRect.top + fxRect.height / 2 : undefined;
     addStar(false, fxX, fxY);
   }
+  if (node.id === 'gm_n4' && key && !isSimulatingChild()) {
+    const prev = state.gameHanziStats[key] || { attempts: 0, ok: 0, ind_ok: 0, mistakes: 0 };
+    state.gameHanziStats[key] = {
+      attempts: prev.attempts + 1,
+      ok: prev.ok + (firstTry ? 1 : 0),
+      ind_ok: prev.ind_ok + (firstTry ? 1 : 0),
+      mistakes: prev.mistakes + gs.roundMistakes,
+    };
+  }
   reportAttempt({
     module: 'game',
     item_key: `${node.id}:${key}`,
@@ -3386,7 +3409,166 @@ function gameRoundRight(gs, node, key, label, fxRect) {
   });
 }
 
-function initMiniGame(node) {
+function getGameHanziPool(scope = 'all') {
+  const raw = state.data?.modules?.game_hanzi;
+  let all = Array.isArray(raw) && raw.length ? raw : [];
+  if (!all.length) {
+    const lookup = buildItemLookup('hanzi');
+    all = [
+      { char: '火', term: 'g1s1', term_label: '一上', word: '火山', clue_word: '□山', emoji: '🔥', svg: 'hz_fire' },
+      { char: '水', term: 'g1s1', term_label: '一上', word: '喝水', clue_word: '喝□', emoji: '💧', svg: 'hz_water' },
+      { char: '山', term: 'g1s1', term_label: '一上', word: '高山', clue_word: '高□', emoji: '⛰️', svg: 'mountain' },
+      { char: '云', term: 'g1s1', term_label: '一上', word: '白云', clue_word: '白□', emoji: '☁️', svg: 'hz_cloud' },
+    ].map((m) => {
+      const hz = lookup.get(m.char);
+      return {
+        ...m,
+        pinyin: hz?.pinyin || '',
+        read_audio_key: hz?.read_audio_key || hz?.audio_key || '',
+        read_tts_text: hz?.read_tts_text || `${m.word}的${m.char}，${m.char}！`,
+      };
+    });
+  }
+  if (scope === 'g1s1') return all.filter((it) => it.term === 'g1s1');
+  if (scope === 'g1s2') return all.filter((it) => it.term === 'g1s2');
+  return all;
+}
+
+function getGameHanziMasteredCount(pool) {
+  let count = 0;
+  for (const it of pool) {
+    if ((state.gameHanziStats?.[it.char]?.ok || 0) > 0) count += 1;
+  }
+  return count;
+}
+
+function pickHanziGameBatch(scope = 'all', lastChars = []) {
+  const pool = getGameHanziPool(scope);
+  if (pool.length <= 4) return pool.slice(0, 4);
+  const lastSet = new Set(lastChars);
+  const weak = [];
+  const fresh = [];
+  const mastered = [];
+  for (const it of pool) {
+    const st = state.gameHanziStats?.[it.char];
+    if (st && st.attempts > 0 && (st.ind_ok === 0 || st.mistakes > st.ok)) weak.push(it);
+    else if (!st || st.attempts === 0) fresh.push(it);
+    else mastered.push(it);
+  }
+  const splitLast = (arr) => {
+    const shuf = shuffleArr(arr);
+    const keep = [];
+    const defer = [];
+    for (const x of shuf) {
+      if (lastSet.has(x.char)) defer.push(x);
+      else keep.push(x);
+    }
+    return [...keep, ...defer];
+  };
+  const wList = splitLast(weak);
+  const fList = splitLast(fresh);
+  const mList = splitLast(mastered);
+
+  const ordered = [
+    ...wList.slice(0, 2),
+    ...fList,
+    ...mList,
+    ...wList.slice(2),
+  ];
+
+  const trySelect = (checkCrossChar, checkPinyin) => {
+    const picked = [];
+    const seenChars = new Set();
+    const seenPinyin = new Set();
+    const seenClues = new Set();
+    for (const cand of ordered) {
+      if (picked.length >= 4) break;
+      if (seenChars.has(cand.char)) continue;
+      if (checkPinyin && cand.pinyin && seenPinyin.has(cand.pinyin)) continue;
+      if (cand.clue_word && seenClues.has(cand.clue_word)) continue;
+      if (checkCrossChar) {
+        const clash = picked.some((p) => (
+          (cand.clue_word && cand.clue_word.includes(p.char))
+          || (p.clue_word && p.clue_word.includes(cand.char))
+        ));
+        if (clash) continue;
+      }
+      picked.push(cand);
+      seenChars.add(cand.char);
+      if (cand.pinyin) seenPinyin.add(cand.pinyin);
+      if (cand.clue_word) seenClues.add(cand.clue_word);
+    }
+    return picked;
+  };
+
+  let batch = trySelect(true, true);
+  if (batch.length < 4) batch = trySelect(false, true);
+  if (batch.length < 4) batch = trySelect(false, false);
+  return batch.slice(0, 4);
+}
+
+function renderClueWordHTML(item, isMatched) {
+  const word = String(item.word || item.char || '');
+  const ch = String(item.char || '');
+  const idx = ch ? word.indexOf(ch) : -1;
+  if (idx < 0) return esc(item.clue_word || word);
+  const before = esc(word.slice(0, idx));
+  const after = esc(word.slice(idx + ch.length));
+  const slot = isMatched
+    ? `<span class="mem-filled">${esc(ch)}</span>`
+    : '<span class="mem-blank" aria-hidden="true"></span>';
+  return `${before}${slot}${after}`;
+}
+
+function gameHanziControlsHTML(gs, showShuffle) {
+  const allCnt = getGameHanziPool('all').length;
+  const s1Cnt = getGameHanziPool('g1s1').length;
+  const s2Cnt = getGameHanziPool('g1s2').length;
+  const curScope = gs.scope || state.gameHanziScope || 'all';
+  const curPool = getGameHanziPool(curScope);
+  const mastered = getGameHanziMasteredCount(curPool);
+  const tabs = [
+    { id: 'all', label: L(`全部(${allCnt})`, `All(${allCnt})`) },
+    { id: 'g1s1', label: L(`一上(${s1Cnt})`, `G1A(${s1Cnt})`) },
+    { id: 'g1s2', label: L(`一下(${s2Cnt})`, `G1B(${s2Cnt})`) },
+  ].filter((t) => (t.id === 'all' ? allCnt > 0 : getGameHanziPool(t.id).length > 0));
+  const actionBtn = showShuffle
+    ? `<button class="big-btn compact-btn gm-hz-action" id="gmShuffleBtn" type="button">🔀 ${L('换一组', 'New 4')}</button>`
+    : `<button class="big-btn primary compact-btn gm-hz-action" id="gmCheckPlayBtn" type="button">🔊 ${L('再听一次', 'Replay')}</button>`;
+  return `
+    <div class="gm-hanzi-controls">
+      ${tabs.length > 1 ? `<div class="gm-scope-tabs" role="tablist" aria-label="${esc(L('字库范围', 'Word bank'))}">
+        ${tabs.map((t) => `<button class="gm-scope-tab ${curScope === t.id ? 'active' : ''}" data-hz-scope="${t.id}" type="button">${esc(t.label)}</button>`).join('')}
+      </div>` : ''}
+      <span class="gm-progress-pill">${L(`已认 ${mastered}/${curPool.length}`, `${mastered}/${curPool.length}`)}</span>
+      ${actionBtn}
+    </div>`;
+}
+
+function bindGameHanziControls(node) {
+  document.querySelectorAll('[data-hz-scope]').forEach((btn) => {
+    btn.onclick = () => {
+      unlockAudio();
+      const nextScope = btn.dataset.hzScope || 'all';
+      if (state.gameHanziScope === nextScope) return;
+      state.gameHanziScope = nextScope;
+      clearGameTimers();
+      initMiniGame(node);
+      renderMiniGame();
+    };
+  });
+  const shuffleBtn = $('#gmShuffleBtn');
+  if (shuffleBtn) {
+    shuffleBtn.onclick = () => {
+      unlockAudio();
+      clearGameTimers();
+      initMiniGame(node);
+      renderMiniGame();
+    };
+  }
+}
+
+function initMiniGame(node, opts = {}) {
   const gType = node.game_type;
   state.sessionDone = new Set();
   state.sessionFinished = false;
@@ -3481,29 +3663,43 @@ function initMiniGame(node) {
     setMascot('guide', '给小火箭充能量，凑满 10 起飞！', 'guide_game_play');
     playAudio('guide_game_play');
   } else if (gType === 'memory_hanzi') {
-    const lookup = buildItemLookup('hanzi');
-    const meta = [
-      { char: '火', svg: 'hz_fire' },
-      { char: '水', svg: 'hz_water' },
-      { char: '山', svg: 'mountain' },
-      { char: '云', svg: 'hz_cloud' },
-    ].map((m) => {
-      const hz = lookup.get(m.char);
-      return {
-        ...m,
-        pinyin: hz?.pinyin || '',
-        read_audio_key: hz?.read_audio_key || hz?.audio_key || '',
-      };
-    });
+    const scope = state.gameHanziScope || 'all';
+    const reuse = Array.isArray(opts.reuseBatch) && opts.reuseBatch.length === 4 ? opts.reuseBatch : null;
+    const meta = (reuse || pickHanziGameBatch(scope, state.gameHanziLastBatch)).map((m) => ({ ...m }));
+    state.gameHanziLastBatch = meta.map((m) => m.char);
     const deck = [];
     for (const m of meta) {
-      deck.push({ uid: `${m.char}_t`, pairKey: m.char, kind: 'text', char: m.char, pinyin: m.pinyin, read_audio_key: m.read_audio_key });
-      deck.push({ uid: `${m.char}_p`, pairKey: m.char, kind: 'pic', svg: m.svg, char: m.char, pinyin: m.pinyin, read_audio_key: m.read_audio_key });
+      deck.push({
+        uid: `${m.char}_t`,
+        pairKey: m.char,
+        kind: 'text',
+        char: m.char,
+        pinyin: m.pinyin || '',
+        word: m.word || '',
+        clue_word: m.clue_word || '',
+        read_audio_key: m.read_audio_key || '',
+        read_tts_text: m.read_tts_text || '',
+      });
+      deck.push({
+        uid: `${m.char}_c`,
+        pairKey: m.char,
+        kind: 'clue',
+        char: m.char,
+        pinyin: m.pinyin || '',
+        word: m.word || '',
+        clue_word: m.clue_word || '',
+        emoji: m.emoji || '✨',
+        svg: m.svg || '',
+        read_audio_key: m.read_audio_key || '',
+        read_tts_text: m.read_tts_text || '',
+      });
     }
     const rounds = shuffleArr(meta);
     state.sessionItems = rounds;
     state.gameState = {
       type: gType,
+      scope,
+      batch: meta,
       deck: shuffleArr(deck),
       flipped: [],
       matched: new Set(),
@@ -3522,7 +3718,7 @@ function initMiniGame(node) {
       report: null,
       reportPlayed: false,
     };
-    setMascot('guide', '翻开卡片，把汉字和图片配成好朋友！', 'game_hanzi_memory');
+    setMascot('guide', '翻开卡片，把汉字和词语线索配成好朋友！', 'game_hanzi_memory');
     playAudio('game_hanzi_memory');
   }
 }
@@ -3573,12 +3769,28 @@ function renderMiniGame() {
            <button class="btn-action secondary compact-btn" id="gmReviewReqBtn" type="button">去复习「${esc(req.label)}」</button>
          </div>`
       : '';
+    const isHanziMem = gs.type === 'memory_hanzi';
+    const scopePool = isHanziMem ? getGameHanziPool(gs.scope || 'all') : [];
+    const scopeMastered = isHanziMem ? getGameHanziMasteredCount(scopePool) : 0;
+    const scopeName = gs.scope === 'g1s1'
+      ? L('一年级上册', 'Grade 1A')
+      : (gs.scope === 'g1s2' ? L('一年级下册', 'Grade 1B') : L('一年级汉字', 'Grade 1 Hanzi'));
+    const hanziProgressHTML = isHanziMem
+      ? `<div class="gm-report-progress">${L(`${scopeName}已点亮 ${scopeMastered}/${scopePool.length} 字`, `${scopeName}: ${scopeMastered}/${scopePool.length} mastered`)}</div>`
+      : '';
+    const reportActionsHTML = isHanziMem
+      ? `<button class="btn-action primary" id="gmNextBatchBtn" type="button">${L('下一组新字 →', 'Next 4 Words →')}</button>
+         <button class="btn-action secondary" id="gmReplayBtn" type="button">${L('再玩这组', 'Replay Set')}</button>
+         <button class="btn-action secondary" id="gmBackGamesBtn" type="button">${L('回游戏岛', 'Back to Games')}</button>`
+      : `<button class="btn-action primary" id="gmReplayBtn" type="button">${L('再玩一次', 'Play Again')}</button>
+         <button class="btn-action secondary" id="gmBackGamesBtn" type="button">${L('回游戏岛', 'Back to Games')}</button>`;
     $('#stage').innerHTML = `
       <div class="game-panel">
         ${playMergedBarHTML('')}
         <div class="game-report">
           <h2 class="game-report-title">${r.passed ? `闯关成功 ${starIcons(r.stars, 3)}` : '差一点点！'}</h2>
           <p class="game-report-sub">一次答对 ${r.ft}/${r.n} 题</p>
+          ${hanziProgressHTML}
           <div class="report-chips">
             ${gs.results.map((it) => (
               `<span class="report-chip ${it.firstTry ? 'ok' : 'retry'}">${it.firstTry ? '✓' : '🔁'} ${esc(it.label)}</span>`
@@ -3586,8 +3798,7 @@ function renderMiniGame() {
           </div>
           ${weakHTML}
           <div class="report-actions">
-            <button class="btn-action primary" id="gmReplayBtn" type="button">再玩一次</button>
-            <button class="btn-action secondary" id="gmBackGamesBtn" type="button">回游戏岛</button>
+            ${reportActionsHTML}
           </div>
         </div>
       </div>`;
@@ -3612,10 +3823,19 @@ function renderMiniGame() {
         openNode(req.island_id, req.node_id);
       };
     }
+    const nextBatchBtn = $('#gmNextBatchBtn');
+    if (nextBatchBtn) {
+      nextBatchBtn.onclick = () => {
+        unlockAudio();
+        clearGameTimers();
+        initMiniGame(node);
+        renderMiniGame();
+      };
+    }
     $('#gmReplayBtn').onclick = () => {
       unlockAudio();
       clearGameTimers();
-      initMiniGame(node);
+      initMiniGame(node, isHanziMem ? { reuseBatch: gs.batch } : {});
       renderMiniGame();
     };
     $('#gmBackGamesBtn').onclick = () => {
@@ -3842,9 +4062,9 @@ function renderMiniGame() {
       const target = gs.rounds[gs.round] || gs.rounds[gs.rounds.length - 1];
       $('#stage').innerHTML = `
         <div class="game-panel">
-          ${playMergedBarHTML(`<button class="big-btn primary compact-btn" id="gmCheckPlayBtn" type="button">🔊 再听一次</button>`)}
+          ${playMergedBarHTML(gameHanziControlsHTML(gs, false))}
           <div class="check-hanzi-wrap">
-            <div class="check-hanzi-prompt">听一听，点出你听到的那个字！</div>
+            <div class="check-hanzi-prompt">${L('听一听，点出你听到的那个字！', 'Listen and tap the character you hear!')}</div>
             <div class="check-hanzi-grid">
               ${gs.checkChoices.map((m) => {
                 const isPickedOk = gs.locked && gs.checkPickedKey === m.char;
@@ -3859,11 +4079,12 @@ function renderMiniGame() {
           </div>
         </div>`;
       bindPlayBack();
+      bindGameHanziControls(node);
       state.lastAudioKey = target.read_audio_key || 'game_hanzi_check';
       $('#gmCheckPlayBtn').onclick = () => {
         unlockAudio();
         state.lastAudioKey = target.read_audio_key;
-        playAudio(target.read_audio_key);
+        playAudio(target.read_audio_key, target.read_tts_text);
       };
       document.querySelectorAll('[data-check-hz]').forEach((btn) => {
         btn.onclick = () => {
@@ -3888,12 +4109,13 @@ function renderMiniGame() {
                 gs.checkChoices = shuffleArr(gs.rounds);
                 gameRoundStart(gs);
                 renderMiniGame();
-                playAudio(gs.rounds[gs.round].read_audio_key);
+                const nextT = gs.rounds[gs.round];
+                playAudio(nextT.read_audio_key, nextT.read_tts_text);
               }
             }, 700);
           } else {
             const justHinted = gameRoundWrong(gs, node, target.char, { clicked: ch, target: target.char });
-            if (!justHinted) playAudio(target.read_audio_key);
+            if (!justHinted) playAudio(target.read_audio_key, target.read_tts_text);
             setMascot('encourage', gs.roundHinted ? '别着急，看看发光的那一个！' : '再听一遍，点出听到的那个字哦！', justHinted ? 'game_hint' : target.read_audio_key);
             renderMiniGame();
             const badBtn = document.querySelector(`[data-check-hz="${CSS.escape(ch)}"]`);
@@ -3908,27 +4130,33 @@ function renderMiniGame() {
       return;
     }
 
-    // 阶段 play：翻翻配对热身（字卡不显示拼音，翻牌不播该字读音，配对成功后才播 read_audio_key 并露出拼音）
+    // 阶段 play：翻翻配对热身（字卡不显示拼音，线索卡挖空藏字；配对成功后露拼音、补全词语并播 read_audio_key）
     $('#stage').innerHTML = `
       <div class="game-panel">
-        ${playMergedBarHTML('')}
+        ${playMergedBarHTML(gameHanziControlsHTML(gs, true))}
         <div class="memory-grid">
           ${gs.deck.map((card, idx) => {
             const isMatched = gs.matched.has(card.pairKey);
             const isFlipped = gs.flipped.includes(idx);
             const showFace = isMatched || isFlipped;
-            const cls = `mem-card ${showFace ? 'revealed' : ''} ${isMatched ? 'matched' : ''}`;
+            const cls = `mem-card ${showFace ? 'revealed' : ''} ${card.kind === 'clue' && showFace ? 'is-clue' : ''} ${isMatched ? 'matched' : ''}`;
             let inner = '<span>❓</span>';
             if (showFace) {
-              inner = card.kind === 'text'
-                ? `<span class="mem-char">${esc(card.char)}</span>${isMatched ? `<span class="mem-py">${esc(card.pinyin)}</span>` : ''}`
-                : `<div class="mem-pic">${SVG_ICONS[card.svg] || SVG_ICONS.star}</div>`;
+              if (card.kind === 'text') {
+                inner = `<span class="mem-char">${esc(card.char)}</span>${isMatched ? `<span class="mem-py">${esc(card.pinyin)}</span>` : ''}`;
+              } else {
+                const visual = card.svg && SVG_ICONS[card.svg]
+                  ? `<div class="mem-pic">${SVG_ICONS[card.svg]}</div>`
+                  : `<div class="mem-emoji">${esc(card.emoji || '✨')}</div>`;
+                inner = `${visual}<div class="mem-clue-word">${renderClueWordHTML(card, isMatched)}</div>`;
+              }
             }
             return `<button class="${cls}" data-mem="${idx}" type="button">${inner}</button>`;
           }).join('')}
         </div>
       </div>`;
     bindPlayBack();
+    bindGameHanziControls(node);
     state.lastAudioKey = 'game_hanzi_memory';
     document.querySelectorAll('[data-mem]').forEach((btn) => {
       btn.onclick = () => {
@@ -3948,10 +4176,10 @@ function renderMiniGame() {
             gs.matched.add(c1.pairKey);
             gs.flipped = [];
             playVictoryChord();
-            if (c1.read_audio_key) playAudio(c1.read_audio_key);
-            setMascot('happy', `「${c1.char} ${c1.pinyin}」配对成功！`, c1.read_audio_key);
+            if (c1.read_audio_key || c1.read_tts_text) playAudio(c1.read_audio_key, c1.read_tts_text);
+            setMascot('happy', `「${c1.char} (${c1.pinyin}) · ${c1.word}」配对成功！`, c1.read_audio_key);
             renderMiniGame();
-            if (gs.matched.size >= 4) {
+            if (gs.matched.size >= gs.rounds.length) {
               gs.busy = true;
               scheduleGameTimer(() => {
                 if (state.view !== 'play' || state.nodeId !== node.id) return;
@@ -3966,7 +4194,7 @@ function renderMiniGame() {
                 renderMiniGame();
                 scheduleGameTimer(() => {
                   if (state.view === 'play' && state.nodeId === node.id && gs.phase === 'check') {
-                    playAudio(gs.rounds[0]?.read_audio_key);
+                    playAudio(gs.rounds[0]?.read_audio_key, gs.rounds[0]?.read_tts_text);
                   }
                 }, 2600);
               }, 750);
@@ -4265,6 +4493,8 @@ function renderParentResetList(counts) {
           state.eggs = 0;
           state.lastNotifiedLevel = 1;
           state.hanziDone = new Set();
+          state.gameHanziStats = {};
+          state.gameHanziLastBatch = [];
           state.sessionDone = new Set();
           state.restNotified = false;
           $('#starCount').textContent = '0';
@@ -4749,6 +4979,8 @@ async function loadBootstrap(learnerId = '', simulateId = '') {
   if (simulateId) params.set('simulate', simulateId);
   const qs = params.toString() ? `?${params.toString()}` : '';
   state.data = await apiJson(`/api/edu/bootstrap${qs}`);
+  state.gameHanziStats = { ...(state.data.game_hanzi_stats || {}) };
+  state.gameHanziLastBatch = [];
   setChromeVisible(true);
   state.learnerId = state.data?.learner?.id || learnerId || '';
   state.simulateLearnerId = state.data?.simulating?.id || '';

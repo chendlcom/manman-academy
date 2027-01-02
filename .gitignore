@@ -1,7 +1,7 @@
 # 慢慢学院 (manman-academy) Git 忽略清单
 
 # 1. 本地运行数据与日志（严禁提交任何家庭数据库、备份和日志）
-data/
+/data/
 backups/
 logs/
 *.db

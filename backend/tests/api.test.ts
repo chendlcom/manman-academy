@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { verifyPassword } from '../src/lib/crypto';
+import { GRADE1_GAME_HANZI } from '../src/lib/content';
 import { buildLearnerProgression, computeLevelFromStars } from '../src/lib/progression';
 import { estimateMinutes } from '../src/services/learning';
 import { daysAgoIso } from '../src/lib/time';
@@ -61,7 +62,7 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal(h.json?.ok, true);
     assert.equal(h.json?.service, 'manman_academy');
     assert.equal(h.json?.runtime, 'node');
-    assert.equal(h.json?.audio_count, 311);
+    assert.equal(h.json?.audio_count, 568);
     assert.equal(h.json?.allow_unclaimed_default, false);
 
     // Unauthenticated `/` returns landing page; `/api/edu/bootstrap` returns 401
@@ -1066,5 +1067,73 @@ describe('Manman Academy TypeScript Backend API', () => {
     }, { Cookie: ck });
     assert.equal((wZero.json?.progression as Record<string, unknown>).total_stars, 0);
     assert.equal((wZero.json?.progression as Record<string, unknown>).last_star_reason, 'wrong_at_zero');
+  });
+
+  it('ships 300 unique Grade 1 writing-table hanzi for gm_n4 with stats and audio', async () => {
+    assert.equal(GRADE1_GAME_HANZI.length, 300);
+    const s1 = GRADE1_GAME_HANZI.filter((h) => h.term === 'g1s1');
+    const s2 = GRADE1_GAME_HANZI.filter((h) => h.term === 'g1s2');
+    assert.equal(s1.length, 100);
+    assert.equal(s2.length, 200);
+
+    const chars = new Set<string>();
+    const clues = new Set<string>();
+    const repoRoot = path.resolve(process.cwd());
+    const manifestPath = path.join(repoRoot, 'backend/src/data/audio-manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as { files: Record<string, string> };
+
+    for (const item of GRADE1_GAME_HANZI) {
+      assert.equal(chars.has(item.char), false, `duplicate char: ${item.char}`);
+      chars.add(item.char);
+      assert.equal(item.word.split(item.char).length - 1, 1, `word must contain char once: ${item.char} -> ${item.word}`);
+      assert.equal(item.clue_word, item.word.replace(item.char, '□'));
+      assert.equal(item.clue_word.includes(item.char), false);
+      assert.equal(clues.has(item.clue_word), false, `duplicate clue_word: ${item.clue_word}`);
+      clues.add(item.clue_word);
+      assert.ok(manifest.files[item.read_audio_key], `missing manifest key: ${item.read_audio_key}`);
+      const mp3Path = path.join(repoRoot, 'frontend/assets/audio', `${item.read_audio_key}.mp3`);
+      assert.ok(fs.existsSync(mp3Path), `missing mp3: ${mp3Path}`);
+      assert.ok(fs.statSync(mp3Path).size > 1500, `mp3 too small: ${mp3Path}`);
+    }
+
+    const reg = await req('POST', '/api/family/auth/register', {
+      name: '汉字体检家庭',
+      email: 'hanzi300@example.test',
+      password: 'password123',
+      child_name: '小豆子',
+      age_stage: 'primary_low_6_8',
+    });
+    assert.equal(reg.status, 201);
+    const ck = (reg.headers.get('set-cookie') || '').split(';')[0];
+
+    const b1 = await req('GET', '/api/edu/bootstrap', undefined, { Cookie: ck });
+    assert.equal(b1.status, 200);
+    const lid = String((b1.json?.learner as Record<string, unknown>).id);
+    const mods = b1.json?.modules as Record<string, unknown>;
+    assert.equal((mods?.game_hanzi as unknown[])?.length, 300);
+    const wm = b1.json?.world_map as { islands: Array<{ id: string; nodes: Array<{ id: string; preview?: string }> }> };
+    assert.equal(wm.islands.length, 5);
+    const totalNodes = wm.islands.reduce((acc, isl) => acc + isl.nodes.length, 0);
+    assert.equal(totalNodes, 56);
+    const gamesIsl = wm.islands.find((i) => i.id === 'games');
+    const gm4 = gamesIsl?.nodes.find((n) => n.id === 'gm_n4');
+    assert.equal(gm4?.preview, '一年级 300 字');
+
+    // Report an attempt for gm_n4:雪 and confirm bootstrap returns aggregated stats
+    const att = await req('POST', '/api/edu/attempt', {
+      learner_id: lid,
+      module: 'game',
+      item_key: 'gm_n4:雪',
+      item_label: '汉字翻翻乐·雪',
+      is_correct: true,
+      independence: 'independent',
+      mistakes_count: 0,
+      response_ms: 2100,
+    }, { Cookie: ck });
+    assert.equal(att.status, 201);
+
+    const b2 = await req('GET', `/api/edu/bootstrap?learner=${encodeURIComponent(lid)}`, undefined, { Cookie: ck });
+    const stats = b2.json?.game_hanzi_stats as Record<string, { attempts: number; ok: number; ind_ok: number; mistakes: number }>;
+    assert.deepEqual(stats?.['雪'], { attempts: 1, ok: 1, ind_ok: 1, mistakes: 0 });
   });
 });

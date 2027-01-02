@@ -1,5 +1,22 @@
 import curriculumRaw from '../data/curriculum.json';
+import grade1HanziRaw from '../data/grade1-hanzi.json';
 import { monthsOldFromBirthYm, parseBirthYm } from './time';
+
+export interface GameHanziItem {
+  char: string;
+  pinyin: string;
+  term: 'g1s1' | 'g1s2';
+  term_label: string;
+  unit: number;
+  word: string;
+  clue_word: string;
+  emoji: string;
+  svg: string;
+  read_audio_key: string;
+  read_tts_text: string;
+}
+
+export const GRADE1_GAME_HANZI = grade1HanziRaw as unknown as GameHanziItem[];
 
 export interface AgeStageMeta {
   id: string;

@@ -18,13 +18,24 @@ VENDOR_DIR = STATIC_DIR / "vendor"
 HANZI_DATA_DIR = VENDOR_DIR / "hanzi-data"
 AUDIO_DIR = STATIC_DIR / "audio"
 MANIFEST_PATH = AUDIO_DIR / "manifest.json"
+BACKEND_MANIFEST_PATH = REPO_ROOT / "backend" / "src" / "data" / "audio-manifest.json"
 
 CURRICULUM_JSON = REPO_ROOT / "backend" / "src" / "data" / "curriculum.json"
+GRADE1_HANZI_JSON = REPO_ROOT / "backend" / "src" / "data" / "grade1-hanzi.json"
 
 
 def _load_audio_specs() -> list[dict[str, str]]:
     data = json.loads(CURRICULUM_JSON.read_text(encoding="utf-8"))
-    return list(data.get("ALL_AUDIO_SPECS") or [])
+    specs = list(data.get("ALL_AUDIO_SPECS") or [])
+    seen_keys = {str(s.get("key") or "") for s in specs}
+    if GRADE1_HANZI_JSON.is_file():
+        for item in json.loads(GRADE1_HANZI_JSON.read_text(encoding="utf-8")):
+            key = str(item.get("read_audio_key") or "").strip()
+            text = str(item.get("read_tts_text") or "").strip()
+            if key and text and key not in seen_keys:
+                specs.append({"key": key, "lang": "zh", "text": text})
+                seen_keys.add(key)
+    return specs
 
 
 def _load_hanzi_chars() -> list[str]:
@@ -172,7 +183,7 @@ def _synth_say_ffmpeg(text: str, lang: str, dest: Path) -> bool:
 def build_audio_assets(force_en: bool = False, force_prompts: bool = False) -> tuple[str, dict[str, str], list[str], int]:
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     curriculum_data = json.loads(CURRICULUM_JSON.read_text(encoding="utf-8"))
-    specs = list(curriculum_data.get("ALL_AUDIO_SPECS") or [])
+    specs = _load_audio_specs()
     prompt_keys = {p["key"] for p in curriculum_data.get("UI_PROMPTS") or []}
 
     # Check if all files already exist and are valid
@@ -251,7 +262,9 @@ def build_audio_assets(force_en: bool = False, force_prompts: bool = False) -> t
         "failed": sorted(failed),
         "files": ordered_files,
     }
-    MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    manifest_text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+    MANIFEST_PATH.write_text(manifest_text, encoding="utf-8")
+    BACKEND_MANIFEST_PATH.write_text(manifest_text, encoding="utf-8")
     return engine_label, ordered_files, sorted(failed), generated
 
 

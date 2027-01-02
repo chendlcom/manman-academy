@@ -5,6 +5,7 @@ import {
   buildDailyQuest,
   buildWorldMap,
   curriculum,
+  GRADE1_GAME_HANZI,
   orderItemsAdaptive,
   recommendAgeStage,
 } from './lib/content';
@@ -302,6 +303,21 @@ export function createApp(rt: AppRuntime) {
     const todayByModule = await learning.getTodayCountsByModule(rt.db, viewLearnerId);
     const learnerToday = await learning.getLearnerToday(rt.db, viewLearnerId);
     const allAttempts = await learning.getAllAttemptsSummary(rt.db, viewLearnerId);
+    const gameHanziStats: Record<string, { attempts: number; ok: number; ind_ok: number; mistakes: number }> = {};
+    for (const a of allAttempts) {
+      if (a.module === 'game' && String(a.item_key || '').startsWith('gm_n4:')) {
+        const ch = String(a.item_key).slice('gm_n4:'.length);
+        if (!ch) continue;
+        const st = gameHanziStats[ch] ?? { attempts: 0, ok: 0, ind_ok: 0, mistakes: 0 };
+        st.attempts += 1;
+        if (Boolean(a.is_correct)) {
+          st.ok += 1;
+          if (a.independence === 'independent') st.ind_ok += 1;
+        }
+        st.mistakes += Number(a.mistakes_count ?? 0) || 0;
+        gameHanziStats[ch] = st;
+      }
+    }
     const stageIslands = await familySvc.getEffectiveThemesForLearner(rt.db, familyId, viewLearnerId, activeStageId);
     const allCmsIslands = await platform.getCmsIslands(rt.db, true);
     const progression = buildLearnerProgression(allAttempts, allCmsIslands, liveStages, activeStageId);
@@ -366,6 +382,7 @@ export function createApp(rt: AppRuntime) {
       },
       modules: {
         hanzi: orderItemsAdaptive(curriculum.HANZI_ITEMS as Array<Record<string, unknown>>, hanziAttempts, 'key'),
+        game_hanzi: GRADE1_GAME_HANZI,
         pinyin: orderItemsAdaptive(curriculum.PINYIN_PAIRS, pinyinAttempts, 'id'),
         math: orderItemsAdaptive(curriculum.MATH_ITEMS, mathAttempts, 'key', curriculum.MATH_CHALLENGES, 5),
         break10: orderItemsAdaptive(curriculum.BREAK10_ITEMS, break10Attempts, 'key'),
@@ -375,6 +392,7 @@ export function createApp(rt: AppRuntime) {
         custom: customItems,
         ai: aiItems,
       },
+      game_hanzi_stats: gameHanziStats,
       direction_scenes: curriculum.DIRECTION_SCENES,
       parent_cheatsheet: curriculum.PARENT_CHEATSHEET,
       audio: audioManifest.files || {},
