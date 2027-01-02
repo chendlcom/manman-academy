@@ -1206,6 +1206,84 @@ body[data-style="candy"] .ans-btn { box-shadow: 0 5px 0 rgba(236, 72, 153, 0.22)
 .choice-title { font-size: 18px; font-weight: 900; }
 .choice-desc { font-size: 13px; color: var(--ink-soft); }
 
+.hz-group-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: rgba(255, 251, 235, 0.92);
+  border: 1.5px solid #fde68a;
+}
+.hz-group-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #92400e;
+  white-space: nowrap;
+}
+.hz-group-btns {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.hz-group-btn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1.5px solid #fcd34d;
+  background: #fff;
+  color: #92400e;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.hz-group-btn.done {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+.hz-group-btn.active {
+  background: #f59e0b;
+  border-color: #d97706;
+  color: #fff;
+}
+.char-picker-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.char-picker-tab-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.char-picker-tab {
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.char-picker-tab.active {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #fff;
+}
+.char-picker-stat {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #047857;
+  white-space: nowrap;
+}
 .char-picker-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
@@ -2726,6 +2804,10 @@ body[data-style="candy"] .ans-btn { box-shadow: 0 5px 0 rgba(236, 72, 153, 0.22)
   color: #fff;
   box-shadow: 0 2px 6px rgba(245, 158, 11, 0.35);
 }
+.gm-scope-tab.is-locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .gm-progress-pill {
   padding: 4px 9px;
   border-radius: 999px;
@@ -3192,6 +3274,19 @@ body[data-style="candy"] .ans-btn { box-shadow: 0 5px 0 rgba(236, 72, 153, 0.22)
   font-size: 14px;
   font-weight: 700;
   color: #92400e;
+}
+.report-weak-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.report-weak-btns .btn-action {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 .report-actions {
   display: flex;

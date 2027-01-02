@@ -317,6 +317,20 @@
     hz_n11: 'Body',
     hz_n12: 'Heaven & Earth',
     hz_n13: 'Growth',
+    hz_s1_u1: 'G1A Unit 1',
+    hz_s1_u2: 'G1A Unit 2',
+    hz_s1_u3: 'G1A Unit 3',
+    hz_s1_u4: 'G1A Unit 4',
+    hz_s1_u5: 'G1A Unit 5',
+    hz_s1_u6: 'G1A Unit 6',
+    hz_s2_u1: 'G1B Unit 1',
+    hz_s2_u2: 'G1B Unit 2',
+    hz_s2_u3: 'G1B Unit 3',
+    hz_s2_u4: 'G1B Unit 4',
+    hz_s2_u5: 'G1B Unit 5',
+    hz_s2_u6: 'G1B Unit 6',
+    hz_s2_u7: 'G1B Unit 7',
+    hz_s2_u8: 'G1B Unit 8',
     // Math
     ns_n1: 'Count 1–5',
     ns_n2: 'Count 6–10',
@@ -355,7 +369,9 @@
   };
 
   const MODULES_EN = {
-    hanzi: 'Chinese · Hanzi Writing',
+    hanzi: 'Featured Writing',
+    hanzi_g1s1: 'Grade 1A Writing',
+    hanzi_g1s2: 'Grade 1B Writing',
     pinyin: 'Chinese · Pinyin Listening',
     math: 'Math · Make-10',
     break10: 'Math · Break-10',

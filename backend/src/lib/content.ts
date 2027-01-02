@@ -5,18 +5,26 @@ import { monthsOldFromBirthYm, parseBirthYm } from './time';
 export interface GameHanziItem {
   char: string;
   pinyin: string;
-  term: 'g1s1' | 'g1s2';
+  pinyin_parts: string[];
+  is_whole_syllable: boolean;
+  tone_label: string;
+  stroke_count: number;
+  term: 'g1s1' | 'g1s2' | 'extra';
   term_label: string;
   unit: number;
   word: string;
   clue_word: string;
   emoji: string;
   svg: string;
+  tip: string;
+  parent_hint: string;
+  audio_key: string;
   read_audio_key: string;
   read_tts_text: string;
 }
 
-export const GRADE1_GAME_HANZI = grade1HanziRaw as unknown as GameHanziItem[];
+export const ALL_GAME_HANZI = grade1HanziRaw as unknown as GameHanziItem[];
+export const GRADE1_GAME_HANZI = ALL_GAME_HANZI;
 
 export interface AgeStageMeta {
   id: string;
@@ -84,6 +92,29 @@ export interface CurriculumData {
 
 export const curriculum = curriculumRaw as unknown as CurriculumData;
 
+const EXISTING_HANZI_CHAR_SET = new Set(curriculum.HANZI_ITEMS.map((h) => h.char));
+export const ALL_HANZI_ITEMS: HanziItem[] = [
+  ...curriculum.HANZI_ITEMS,
+  ...ALL_GAME_HANZI
+    .filter((h) => !EXISTING_HANZI_CHAR_SET.has(h.char))
+    .map((h): HanziItem => ({
+      char: h.char,
+      key: h.char,
+      pinyin: h.pinyin,
+      pinyin_parts: h.pinyin_parts,
+      is_whole_syllable: h.is_whole_syllable,
+      tone_label: h.tone_label,
+      stroke_count: h.stroke_count,
+      word: h.word,
+      tip: h.tip,
+      parent_hint: h.parent_hint,
+      audio_key: h.audio_key,
+      tts_text: `${h.read_tts_text}${h.tip}`,
+      read_audio_key: h.read_audio_key,
+      read_tts_text: h.read_tts_text,
+    })),
+];
+
 export const AGE_STAGE_MAP: Record<string, AgeStageMeta> = Object.fromEntries(
   curriculum.AGE_STAGES.map((s) => [s.id, s]),
 );
@@ -113,7 +144,7 @@ export function recommendAgeStage(birthYm = '', experienceMode = 'islands', grad
 export { parseBirthYm };
 
 export function getHanziByChar(ch: string): HanziItem | null {
-  return curriculum.HANZI_ITEMS.find((h) => h.char === ch) ?? null;
+  return ALL_HANZI_ITEMS.find((h) => h.char === ch) ?? null;
 }
 
 export function buildDailyQuest(attemptsByModule: Record<string, number> = {}) {
@@ -202,6 +233,13 @@ export function buildWorldMap(attempts: AttemptSummaryRow[] = [], islandsDef?: I
     bestByItem.set(k, prev);
   }
 
+  let learnedHanziCount = 0;
+  for (const [k, v] of bestByItem.entries()) {
+    if (v.ok && k.startsWith('hanzi:') && k.length === 'hanzi:'.length + 1) {
+      learnedHanziCount += 1;
+    }
+  }
+
   // First pass: calculate stars per node
   const starsByNodeId = new Map<string, number>();
   const nodeCalcMap = new Map<string, { mastered: number; total: number; stars: number; maxStars: number }>();
@@ -276,7 +314,13 @@ export function buildWorldMap(attempts: AttemptSummaryRow[] = [], islandsDef?: I
       if (req.node_id) {
         const have = starsByNodeId.get(String(req.node_id)) ?? 0;
         const need = Number(req.min_stars ?? 1) || 1;
-        if (have < need) {
+        const isHanziMem = nd.id === 'gm_n4' || nd.game_type === 'memory_hanzi';
+        if (isHanziMem) {
+          if (have < need && learnedHanziCount < 4) {
+            unlocked = false;
+            lockReason = '先在语文岛写字学会至少 4 个字即可解锁';
+          }
+        } else if (have < need) {
           unlocked = false;
           lockReason = `先完成前置关卡（需 ${need} 星）`;
         }

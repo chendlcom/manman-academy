@@ -2,6 +2,12 @@
   {
     "char": "一",
     "pinyin": "yī",
+    "pinyin_parts": [
+      "yī"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "一声",
+    "stroke_count": 1,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -9,12 +15,21 @@
     "clue_word": "□个",
     "emoji": "1️⃣",
     "svg": "",
+    "tip": "共 1 笔，轻轻从左往右把这一笔写稳写直。",
+    "parent_hint": "「一」只有 1 笔，带孩子先空手画一次，再落笔慢慢拉平。",
+    "audio_key": "hanzi_read_一",
     "read_audio_key": "hanzi_read_一",
     "read_tts_text": "一个的一，一！"
   },
   {
     "char": "二",
     "pinyin": "èr",
+    "pinyin_parts": [
+      "èr"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -22,12 +37,22 @@
     "clue_word": "□月",
     "emoji": "2️⃣",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「二」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_二",
     "read_audio_key": "hanzi_read_二",
     "read_tts_text": "二月的二，二！"
   },
   {
     "char": "三",
     "pinyin": "sān",
+    "pinyin_parts": [
+      "s",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -35,12 +60,22 @@
     "clue_word": "□颗糖",
     "emoji": "3️⃣",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「三」的起笔顺序。",
+    "audio_key": "hanzi_read_三",
     "read_audio_key": "hanzi_read_三",
     "read_tts_text": "三颗糖的三，三！"
   },
   {
     "char": "上",
     "pinyin": "shàng",
+    "pinyin_parts": [
+      "sh",
+      "àng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -48,12 +83,22 @@
     "clue_word": "□升",
     "emoji": "⬆️",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「上」的起笔顺序。",
+    "audio_key": "hanzi_read_上",
     "read_audio_key": "hanzi_read_上",
     "read_tts_text": "上升的上，上！"
   },
   {
     "char": "口",
     "pinyin": "kǒu",
+    "pinyin_parts": [
+      "k",
+      "ǒu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -61,12 +106,22 @@
     "clue_word": "□袋",
     "emoji": "👄",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「口」的起笔顺序。",
+    "audio_key": "hanzi_read_口",
     "read_audio_key": "hanzi_read_口",
     "read_tts_text": "口袋的口，口！"
   },
   {
     "char": "目",
     "pinyin": "mù",
+    "pinyin_parts": [
+      "m",
+      "ù"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -74,12 +129,21 @@
     "clue_word": "节□",
     "emoji": "👁️",
     "svg": "eye",
+    "tip": "先左竖，再横折，再里面两短横，最后封底横。",
+    "parent_hint": "口诀“先里面后封口”：两道横眼皮画好，最后才关底门。",
+    "audio_key": "hanzi_目",
     "read_audio_key": "hanzi_read_目",
-    "read_tts_text": "节目的目，目！"
+    "read_tts_text": "摸，物，目！四声目，目光的目。"
   },
   {
     "char": "耳",
     "pinyin": "ěr",
+    "pinyin_parts": [
+      "ěr"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -87,12 +151,22 @@
     "clue_word": "□朵",
     "emoji": "👂",
     "svg": "",
+    "tip": "先横，再左竖，再右竖，里面两短横，最后一长横穿过去。",
+    "parent_hint": "容易漏掉中间短横或倒笔，数清楚里面两短横后再封底长横。",
+    "audio_key": "hanzi_耳",
     "read_audio_key": "hanzi_read_耳",
-    "read_tts_text": "耳朵的耳，耳！"
+    "read_tts_text": "耳！三声耳，耳朵的耳。"
   },
   {
     "char": "手",
     "pinyin": "shǒu",
+    "pinyin_parts": [
+      "sh",
+      "ǒu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -100,12 +174,21 @@
     "clue_word": "拍□",
     "emoji": "✋",
     "svg": "hand",
+    "tip": "第一笔先写短平撇，再写两横，最后一笔写弯钩。",
+    "parent_hint": "第一笔平撇别写成横！轻轻向左下方斜着滑下来。",
+    "audio_key": "hanzi_手",
     "read_audio_key": "hanzi_read_手",
-    "read_tts_text": "拍手的手，手！"
+    "read_tts_text": "诗，偶，手！三声手，小手的手。"
   },
   {
     "char": "日",
     "pinyin": "rì",
+    "pinyin_parts": [
+      "rì"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -113,12 +196,23 @@
     "clue_word": "□出",
     "emoji": "☀️",
     "svg": "sun",
+    "tip": "先左竖，再横折，再中间短横，最后封底横。",
+    "parent_hint": "和“目”一样，记住关门横永远排最后。",
+    "audio_key": "hanzi_日",
     "read_audio_key": "hanzi_read_日",
-    "read_tts_text": "日出的日，日！"
+    "read_tts_text": "整体认读，日！四声日，红日的日。"
   },
   {
     "char": "田",
     "pinyin": "tián",
+    "pinyin_parts": [
+      "t",
+      "i",
+      "án"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -126,12 +220,22 @@
     "clue_word": "□野",
     "emoji": "🌾",
     "svg": "",
+    "tip": "先左竖、横折，再里面先横后竖，最后封底横。",
+    "parent_hint": "常错成先封底再写十字！记住最后一步才是关底门横。",
+    "audio_key": "hanzi_田",
     "read_audio_key": "hanzi_read_田",
-    "read_tts_text": "田野的田，田！"
+    "read_tts_text": "特，衣，安，田！二声田，田野的田。"
   },
   {
     "char": "禾",
     "pinyin": "hé",
+    "pinyin_parts": [
+      "h",
+      "é"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -139,12 +243,23 @@
     "clue_word": "□苗",
     "emoji": "🌱",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「禾」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_禾",
     "read_audio_key": "hanzi_read_禾",
     "read_tts_text": "禾苗的禾，禾！"
   },
   {
     "char": "火",
     "pinyin": "huǒ",
+    "pinyin_parts": [
+      "h",
+      "u",
+      "ǒ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -152,12 +267,22 @@
     "clue_word": "□焰",
     "emoji": "🔥",
     "svg": "hz_fire",
+    "tip": "先写两点像小火星，再写中间的撇和捺。",
+    "parent_hint": "先问：两个小火星先蹦出来，再站住中间的人吗？",
+    "audio_key": "hanzi_火",
     "read_audio_key": "hanzi_read_火",
-    "read_tts_text": "火焰的火，火！"
+    "read_tts_text": "喝，乌，哦，火！三声火，火山的火。"
   },
   {
     "char": "虫",
     "pinyin": "chóng",
+    "pinyin_parts": [
+      "ch",
+      "óng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -165,12 +290,21 @@
     "clue_word": "□儿",
     "emoji": "🐛",
     "svg": "",
+    "tip": "先写口，再一竖从上往下穿过去，再提，最后一点。",
+    "parent_hint": "小虫先鼓起小肚子（口），最后尾巴翘一点。",
+    "audio_key": "hanzi_虫",
     "read_audio_key": "hanzi_read_虫",
-    "read_tts_text": "虫儿的虫，虫！"
+    "read_tts_text": "吃，翁，虫！二声虫，小虫的虫。"
   },
   {
     "char": "云",
     "pinyin": "yún",
+    "pinyin_parts": [
+      "yún"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -178,12 +312,22 @@
     "clue_word": "白□",
     "emoji": "☁️",
     "svg": "hz_cloud",
+    "tip": "先短横，再长横，再撇折，最后小点收尾。",
+    "parent_hint": "天上两朵横横云，下面一个撇折加小点。",
+    "audio_key": "hanzi_云",
     "read_audio_key": "hanzi_read_云",
-    "read_tts_text": "白云的云，云！"
+    "read_tts_text": "整体认读，云！二声云，白云的云。"
   },
   {
     "char": "山",
     "pinyin": "shān",
+    "pinyin_parts": [
+      "sh",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -191,12 +335,22 @@
     "clue_word": "□峰",
     "emoji": "⛰️",
     "svg": "mountain",
+    "tip": "第一笔先写中间最高的竖，再写左下竖折，最后右竖。",
+    "parent_hint": "最高的中峰要先站起来，不要从左边一笔涂过去。",
+    "audio_key": "hanzi_山",
     "read_audio_key": "hanzi_read_山",
-    "read_tts_text": "山峰的山，山！"
+    "read_tts_text": "诗，安，山！一声山，高山的山。"
   },
   {
     "char": "八",
     "pinyin": "bā",
+    "pinyin_parts": [
+      "b",
+      "ā"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -204,12 +358,21 @@
     "clue_word": "□十",
     "emoji": "8️⃣",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「八」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_八",
     "read_audio_key": "hanzi_read_八",
     "read_tts_text": "八十的八，八！"
   },
   {
     "char": "十",
     "pinyin": "shí",
+    "pinyin_parts": [
+      "shí"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "二声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 1,
@@ -217,12 +380,22 @@
     "clue_word": "□分",
     "emoji": "🔟",
     "svg": "num_ten",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「十」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_十",
     "read_audio_key": "hanzi_read_十",
     "read_tts_text": "十分的十，十！"
   },
   {
     "char": "了",
     "pinyin": "le",
+    "pinyin_parts": [
+      "l",
+      "e"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "轻声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -230,12 +403,21 @@
     "clue_word": "下雨□",
     "emoji": "🌧️",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「了」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_了",
     "read_audio_key": "hanzi_read_了",
     "read_tts_text": "下雨了，轻声，了。"
   },
   {
     "char": "子",
     "pinyin": "zǐ",
+    "pinyin_parts": [
+      "zǐ"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -243,12 +425,22 @@
     "clue_word": "孩□",
     "emoji": "🧒",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「子」的起笔顺序。",
+    "audio_key": "hanzi_read_子",
     "read_audio_key": "hanzi_read_子",
     "read_tts_text": "孩子的子，子！"
   },
   {
     "char": "人",
     "pinyin": "rén",
+    "pinyin_parts": [
+      "r",
+      "én"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -256,12 +448,22 @@
     "clue_word": "□类",
     "emoji": "🧑",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「人」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_人",
     "read_audio_key": "hanzi_read_人",
     "read_tts_text": "人类的人，人！"
   },
   {
     "char": "大",
     "pinyin": "dà",
+    "pinyin_parts": [
+      "d",
+      "à"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -269,12 +471,21 @@
     "clue_word": "□海",
     "emoji": "🌊",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「大」的起笔顺序。",
+    "audio_key": "hanzi_read_大",
     "read_audio_key": "hanzi_read_大",
     "read_tts_text": "大海的大，大！"
   },
   {
     "char": "月",
     "pinyin": "yuè",
+    "pinyin_parts": [
+      "yuè"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -282,12 +493,21 @@
     "clue_word": "□牙",
     "emoji": "🌙",
     "svg": "",
+    "tip": "先竖撇，再横折钩，最后里面两短横从上往下写。",
+    "parent_hint": "左边是弯弯的竖撇，右边带钩子，两道小短横轻靠左边。",
+    "audio_key": "hanzi_月",
     "read_audio_key": "hanzi_read_月",
-    "read_tts_text": "月牙的月，月！"
+    "read_tts_text": "整体认读，月！四声月，月亮的月。"
   },
   {
     "char": "儿",
     "pinyin": "ér",
+    "pinyin_parts": [
+      "ér"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -295,12 +515,22 @@
     "clue_word": "□童",
     "emoji": "👧",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「儿」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_儿",
     "read_audio_key": "hanzi_read_儿",
     "read_tts_text": "儿童的儿，儿！"
   },
   {
     "char": "头",
     "pinyin": "tóu",
+    "pinyin_parts": [
+      "t",
+      "óu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -308,12 +538,22 @@
     "clue_word": "低□",
     "emoji": "🙆",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「头」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_头",
     "read_audio_key": "hanzi_read_头",
     "read_tts_text": "低头的头，头！"
   },
   {
     "char": "里",
     "pinyin": "lǐ",
+    "pinyin_parts": [
+      "l",
+      "ǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -321,12 +561,22 @@
     "clue_word": "□外",
     "emoji": "📦",
     "svg": "",
+    "tip": "先写日和里面的横，中间一竖穿下来，最后两横收尾。",
+    "parent_hint": "口诀：中间长竖像柱子，等日写完再立柱子。",
+    "audio_key": "hanzi_里",
     "read_audio_key": "hanzi_read_里",
-    "read_tts_text": "里外的里，里！"
+    "read_tts_text": "乐，倚，里！三声里，里面的里。"
   },
   {
     "char": "可",
     "pinyin": "kě",
+    "pinyin_parts": [
+      "k",
+      "ě"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -334,12 +584,22 @@
     "clue_word": "□以",
     "emoji": "👌",
     "svg": "",
+    "tip": "先顶上一横，再写中间的口，最后一笔才是竖钩。",
+    "parent_hint": "容易抢着先写竖钩！把小口藏好了，最后才拉长竖钩。",
+    "audio_key": "hanzi_可",
     "read_audio_key": "hanzi_read_可",
-    "read_tts_text": "可以的可，可！"
+    "read_tts_text": "科，鹅，可！三声可，可爱的可。"
   },
   {
     "char": "东",
     "pinyin": "dōng",
+    "pinyin_parts": [
+      "d",
+      "ōng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -347,12 +607,22 @@
     "clue_word": "□南",
     "emoji": "🌅",
     "svg": "",
+    "tip": "先横，再撇折，再竖钩，最后左点右点。",
+    "parent_hint": "先画屋顶和中间柱子，最后两只小翅膀点在两边。",
+    "audio_key": "hanzi_东",
     "read_audio_key": "hanzi_read_东",
-    "read_tts_text": "东南的东，东！"
+    "read_tts_text": "得，翁，东！一声东，东方的东。"
   },
   {
     "char": "西",
     "pinyin": "xī",
+    "pinyin_parts": [
+      "x",
+      "ī"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -360,12 +630,23 @@
     "clue_word": "□瓜",
     "emoji": "🍉",
     "svg": "",
+    "tip": "先横，再竖、横折、撇、竖弯，最后封底横。",
+    "parent_hint": "记住“先关门再封底”：最后一步才是下面那条横。",
+    "audio_key": "hanzi_西",
     "read_audio_key": "hanzi_read_西",
-    "read_tts_text": "西瓜的西，西！"
+    "read_tts_text": "希，衣，西！一声西，西瓜的西。"
   },
   {
     "char": "天",
     "pinyin": "tiān",
+    "pinyin_parts": [
+      "t",
+      "i",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -373,12 +654,21 @@
     "clue_word": "蓝□",
     "emoji": "🌤️",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「天」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_天",
     "read_audio_key": "hanzi_read_天",
     "read_tts_text": "蓝天的天，天！"
   },
   {
     "char": "四",
     "pinyin": "sì",
+    "pinyin_parts": [
+      "sì"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -386,12 +676,21 @@
     "clue_word": "□周",
     "emoji": "4️⃣",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「四」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_四",
     "read_audio_key": "hanzi_read_四",
     "read_tts_text": "四周的四，四！"
   },
   {
     "char": "是",
     "pinyin": "shì",
+    "pinyin_parts": [
+      "shì"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 9,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -399,12 +698,22 @@
     "clue_word": "□的",
     "emoji": "✅",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「是」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_是",
     "read_audio_key": "hanzi_read_是",
     "read_tts_text": "是的的是，是！"
   },
   {
     "char": "女",
     "pinyin": "nǚ",
+    "pinyin_parts": [
+      "n",
+      "ǚ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -412,12 +721,22 @@
     "clue_word": "□孩",
     "emoji": "👧",
     "svg": "",
+    "tip": "先撇点，再写右撇，最后一长横平平托住。",
+    "parent_hint": "长横是最后一步，像张开双臂跳舞一样。",
+    "audio_key": "hanzi_女",
     "read_audio_key": "hanzi_read_女",
-    "read_tts_text": "女孩的女，女！"
+    "read_tts_text": "呢，雨，女！三声女，女孩的女。"
   },
   {
     "char": "开",
     "pinyin": "kāi",
+    "pinyin_parts": [
+      "k",
+      "āi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 2,
@@ -425,12 +744,22 @@
     "clue_word": "□始",
     "emoji": "▶️",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「开」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_开",
     "read_audio_key": "hanzi_read_开",
     "read_tts_text": "开始的开，开！"
   },
   {
     "char": "水",
     "pinyin": "shuǐ",
+    "pinyin_parts": [
+      "sh",
+      "uǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -438,12 +767,22 @@
     "clue_word": "喝□",
     "emoji": "💧",
     "svg": "hz_water",
+    "tip": "先中间竖钩，再左横撇，最后右撇和捺。",
+    "parent_hint": "中间的大柱子要先立稳，再往两边溅水花。",
+    "audio_key": "hanzi_水",
     "read_audio_key": "hanzi_read_水",
-    "read_tts_text": "喝水的水，水！"
+    "read_tts_text": "诗，委，水！三声水，喝水的水。"
   },
   {
     "char": "去",
     "pinyin": "qù",
+    "pinyin_parts": [
+      "q",
+      "ù"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -451,12 +790,22 @@
     "clue_word": "出□",
     "emoji": "🚶",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「去」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_去",
     "read_audio_key": "hanzi_read_去",
     "read_tts_text": "出去的去，去！"
   },
   {
     "char": "来",
     "pinyin": "lái",
+    "pinyin_parts": [
+      "l",
+      "ái"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 7,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -464,12 +813,22 @@
     "clue_word": "□到",
     "emoji": "👋",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「来」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_来",
     "read_audio_key": "hanzi_read_来",
     "read_tts_text": "来到的来，来！"
   },
   {
     "char": "不",
     "pinyin": "bù",
+    "pinyin_parts": [
+      "b",
+      "ù"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -477,12 +836,23 @@
     "clue_word": "□用",
     "emoji": "🙅",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「不」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_不",
     "read_audio_key": "hanzi_read_不",
     "read_tts_text": "不用的不，不！"
   },
   {
     "char": "小",
     "pinyin": "xiǎo",
+    "pinyin_parts": [
+      "x",
+      "i",
+      "ǎo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -490,12 +860,22 @@
     "clue_word": "□猫",
     "emoji": "🐱",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「小」的起笔顺序。",
+    "audio_key": "hanzi_read_小",
     "read_audio_key": "hanzi_read_小",
     "read_tts_text": "小猫的小，小！"
   },
   {
     "char": "少",
     "pinyin": "shǎo",
+    "pinyin_parts": [
+      "sh",
+      "ǎo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -503,12 +883,22 @@
     "clue_word": "□见",
     "emoji": "🤏",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「少」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_少",
     "read_audio_key": "hanzi_read_少",
     "read_tts_text": "少见的少，少！"
   },
   {
     "char": "牛",
     "pinyin": "niú",
+    "pinyin_parts": [
+      "n",
+      "iú"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -516,12 +906,23 @@
     "clue_word": "黄□",
     "emoji": "🐮",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「牛」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_牛",
     "read_audio_key": "hanzi_read_牛",
     "read_tts_text": "黄牛的牛，牛！"
   },
   {
     "char": "果",
     "pinyin": "guǒ",
+    "pinyin_parts": [
+      "g",
+      "u",
+      "ǒ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 8,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -529,12 +930,23 @@
     "clue_word": "苹□",
     "emoji": "🍎",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「果」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_果",
     "read_audio_key": "hanzi_read_果",
     "read_tts_text": "苹果的果，果！"
   },
   {
     "char": "鸟",
     "pinyin": "niǎo",
+    "pinyin_parts": [
+      "n",
+      "i",
+      "ǎo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -542,12 +954,22 @@
     "clue_word": "小□",
     "emoji": "🐦",
     "svg": "",
+    "tip": "先撇和横折钩，点是小眼睛，竖折折钩后最后画横。",
+    "parent_hint": "最后那条长横是小树枝，小鸟站稳了再画树枝。",
+    "audio_key": "hanzi_鸟",
     "read_audio_key": "hanzi_read_鸟",
-    "read_tts_text": "小鸟的鸟，鸟！"
+    "read_tts_text": "呢，衣，袄，鸟！三声鸟，小鸟的鸟。"
   },
   {
     "char": "早",
     "pinyin": "zǎo",
+    "pinyin_parts": [
+      "z",
+      "ǎo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -555,12 +977,22 @@
     "clue_word": "□晨",
     "emoji": "🌄",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「早」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_早",
     "read_audio_key": "hanzi_read_早",
     "read_tts_text": "早晨的早，早！"
   },
   {
     "char": "书",
     "pinyin": "shū",
+    "pinyin_parts": [
+      "sh",
+      "ū"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -568,12 +1000,22 @@
     "clue_word": "□本",
     "emoji": "📖",
     "svg": "book",
+    "tip": "先横折，再横折钩，中间一竖，最后右上一点。",
+    "parent_hint": "书本写好了，右上角那颗小书签（点）最后放。",
+    "audio_key": "hanzi_书",
     "read_audio_key": "hanzi_read_书",
-    "read_tts_text": "书本的书，书！"
+    "read_tts_text": "诗，乌，书！一声书，看书的书。"
   },
   {
     "char": "刀",
     "pinyin": "dāo",
+    "pinyin_parts": [
+      "d",
+      "āo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -581,12 +1023,21 @@
     "clue_word": "菜□",
     "emoji": "🔪",
     "svg": "",
+    "tip": "先写横折钩，再从横里写撇。",
+    "parent_hint": "和“力”很像，只是小撇不出头，停在横下面。",
+    "audio_key": "hanzi_刀",
     "read_audio_key": "hanzi_read_刀",
-    "read_tts_text": "菜刀的刀，刀！"
+    "read_tts_text": "得，凹，刀！一声刀，小刀的刀。"
   },
   {
     "char": "尺",
     "pinyin": "chǐ",
+    "pinyin_parts": [
+      "chǐ"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -594,12 +1045,22 @@
     "clue_word": "□子",
     "emoji": "📏",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「尺」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_尺",
     "read_audio_key": "hanzi_read_尺",
     "read_tts_text": "尺子的尺，尺！"
   },
   {
     "char": "本",
     "pinyin": "běn",
+    "pinyin_parts": [
+      "b",
+      "ěn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -607,12 +1068,22 @@
     "clue_word": "课□",
     "emoji": "📓",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「本」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_本",
     "read_audio_key": "hanzi_read_本",
     "read_tts_text": "课本的本，本！"
   },
   {
     "char": "木",
     "pinyin": "mù",
+    "pinyin_parts": [
+      "m",
+      "ù"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -620,12 +1091,22 @@
     "clue_word": "□偶",
     "emoji": "🪵",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「木」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_木",
     "read_audio_key": "hanzi_read_木",
     "read_tts_text": "木偶的木，木！"
   },
   {
     "char": "林",
     "pinyin": "lín",
+    "pinyin_parts": [
+      "l",
+      "ín"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -633,12 +1114,22 @@
     "clue_word": "森□",
     "emoji": "🌲",
     "svg": "forest",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「林」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_林",
     "read_audio_key": "hanzi_read_林",
     "read_tts_text": "森林的林，林！"
   },
   {
     "char": "土",
     "pinyin": "tǔ",
+    "pinyin_parts": [
+      "t",
+      "ǔ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -646,12 +1137,22 @@
     "clue_word": "泥□",
     "emoji": "🪨",
     "svg": "",
+    "tip": "先短横，再中间长竖，最后底部长横稳稳托住。",
+    "parent_hint": "第一笔是上短横，不是先写竖哦。",
+    "audio_key": "hanzi_土",
     "read_audio_key": "hanzi_read_土",
-    "read_tts_text": "泥土的土，土！"
+    "read_tts_text": "特，五，土！三声土，泥土的土。"
   },
   {
     "char": "力",
     "pinyin": "lì",
+    "pinyin_parts": [
+      "l",
+      "ì"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -659,12 +1160,22 @@
     "clue_word": "□量",
     "emoji": "💪",
     "svg": "",
+    "tip": "先写横折钩，再一撇斜着穿出去。",
+    "parent_hint": "只有两笔，拐个弯带钩子，再一撇滑下来。",
+    "audio_key": "hanzi_力",
     "read_audio_key": "hanzi_read_力",
-    "read_tts_text": "力量的力，力！"
+    "read_tts_text": "乐，易，力！四声力，力气的力。"
   },
   {
     "char": "心",
     "pinyin": "xīn",
+    "pinyin_parts": [
+      "x",
+      "īn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -672,12 +1183,22 @@
     "clue_word": "爱□",
     "emoji": "❤️",
     "svg": "heart",
+    "tip": "先左点，再卧钩像小碗，中间一点，最后右点。",
+    "parent_hint": "小碗（卧钩）接住里面的小点点，最后放右边那颗。",
+    "audio_key": "hanzi_心",
     "read_audio_key": "hanzi_read_心",
-    "read_tts_text": "爱心的心，心！"
+    "read_tts_text": "希，因，心！一声心，开心的心。"
   },
   {
     "char": "中",
     "pinyin": "zhōng",
+    "pinyin_parts": [
+      "zh",
+      "ōng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -685,12 +1206,21 @@
     "clue_word": "□央",
     "emoji": "🎯",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「中」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_中",
     "read_audio_key": "hanzi_read_中",
     "read_tts_text": "中央的中，中！"
   },
   {
     "char": "五",
     "pinyin": "wǔ",
+    "pinyin_parts": [
+      "wǔ"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -698,12 +1228,22 @@
     "clue_word": "□颗",
     "emoji": "5️⃣",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「五」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_五",
     "read_audio_key": "hanzi_read_五",
     "read_tts_text": "五颗的五，五！"
   },
   {
     "char": "立",
     "pinyin": "lì",
+    "pinyin_parts": [
+      "l",
+      "ì"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -711,12 +1251,22 @@
     "clue_word": "起□",
     "emoji": "🧍",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「立」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_立",
     "read_audio_key": "hanzi_read_立",
     "read_tts_text": "起立的立，立！"
   },
   {
     "char": "正",
     "pinyin": "zhèng",
+    "pinyin_parts": [
+      "zh",
+      "èng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 3,
@@ -724,12 +1274,22 @@
     "clue_word": "立□",
     "emoji": "🫡",
     "svg": "",
+    "tip": "先顶上一横，再写中竖、短横，再左短竖，最后底长横。",
+    "parent_hint": "注意中间竖先写下来，左边的短竖排第四笔。",
+    "audio_key": "hanzi_正",
     "read_audio_key": "hanzi_read_正",
-    "read_tts_text": "立正的正，正！"
+    "read_tts_text": "知，翁，正！四声正，端正的正。"
   },
   {
     "char": "在",
     "pinyin": "zài",
+    "pinyin_parts": [
+      "z",
+      "ài"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -737,12 +1297,22 @@
     "clue_word": "正□",
     "emoji": "🏡",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「在」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_在",
     "read_audio_key": "hanzi_read_在",
     "read_tts_text": "正在的在，在！"
   },
   {
     "char": "后",
     "pinyin": "hòu",
+    "pinyin_parts": [
+      "h",
+      "òu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -750,12 +1320,22 @@
     "clue_word": "□来",
     "emoji": "⬅️",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「后」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_后",
     "read_audio_key": "hanzi_read_后",
     "read_tts_text": "后来的后，后！"
   },
   {
     "char": "我",
     "pinyin": "wǒ",
+    "pinyin_parts": [
+      "w",
+      "ǒ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -763,12 +1343,22 @@
     "clue_word": "□家",
     "emoji": "🙋",
     "svg": "",
+    "tip": "先短撇、横，再竖钩、提，然后斜钩、撇，最后右上点。",
+    "parent_hint": "最难的字分两拍：先写左边“找的半边”，再挥斜钩加小撇和点。",
+    "audio_key": "hanzi_我",
     "read_audio_key": "hanzi_read_我",
-    "read_tts_text": "我家的我，我！"
+    "read_tts_text": "乌，哦，我！三声我，我们的我。"
   },
   {
     "char": "好",
     "pinyin": "hǎo",
+    "pinyin_parts": [
+      "h",
+      "ǎo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -776,12 +1366,22 @@
     "clue_word": "□朋友",
     "emoji": "🤝",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「好」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_好",
     "read_audio_key": "hanzi_read_好",
     "read_tts_text": "好朋友的好，好！"
   },
   {
     "char": "长",
     "pinyin": "cháng",
+    "pinyin_parts": [
+      "ch",
+      "áng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -789,12 +1389,22 @@
     "clue_word": "□颈鹿",
     "emoji": "🦒",
     "svg": "",
+    "tip": "先写撇，再写横，然后竖提，最后一捺。",
+    "parent_hint": "常错成先横后撇，先让小朋友摸一摸左上角的短撇。",
+    "audio_key": "hanzi_长",
     "read_audio_key": "hanzi_read_长",
-    "read_tts_text": "长颈鹿的长，长！"
+    "read_tts_text": "吃，昂，长！二声长，长大的长。"
   },
   {
     "char": "比",
     "pinyin": "bǐ",
+    "pinyin_parts": [
+      "b",
+      "ǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -802,12 +1412,22 @@
     "clue_word": "□赛",
     "emoji": "🏁",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「比」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_比",
     "read_audio_key": "hanzi_read_比",
     "read_tts_text": "比赛的比，比！"
   },
   {
     "char": "巴",
     "pinyin": "bā",
+    "pinyin_parts": [
+      "b",
+      "ā"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -815,12 +1435,22 @@
     "clue_word": "尾□",
     "emoji": "🦊",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「巴」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_巴",
     "read_audio_key": "hanzi_read_巴",
     "read_tts_text": "尾巴的巴，巴！"
   },
   {
     "char": "把",
     "pinyin": "bǎ",
+    "pinyin_parts": [
+      "b",
+      "ǎ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -828,12 +1458,23 @@
     "clue_word": "一□伞",
     "emoji": "☂️",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「把」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_把",
     "read_audio_key": "hanzi_read_把",
     "read_tts_text": "一把伞的把，把！"
   },
   {
     "char": "下",
     "pinyin": "xià",
+    "pinyin_parts": [
+      "x",
+      "i",
+      "à"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -841,12 +1482,22 @@
     "clue_word": "□坡",
     "emoji": "⬇️",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「下」的起笔顺序。",
+    "audio_key": "hanzi_read_下",
     "read_audio_key": "hanzi_read_下",
     "read_tts_text": "下坡的下，下！"
   },
   {
     "char": "个",
     "pinyin": "gè",
+    "pinyin_parts": [
+      "g",
+      "è"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -854,12 +1505,21 @@
     "clue_word": "□头",
     "emoji": "📏",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「个」的起笔顺序。",
+    "audio_key": "hanzi_read_个",
     "read_audio_key": "hanzi_read_个",
     "read_tts_text": "个头的个，个！"
   },
   {
     "char": "雨",
     "pinyin": "yǔ",
+    "pinyin_parts": [
+      "yǔ"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 8,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -867,12 +1527,22 @@
     "clue_word": "□滴",
     "emoji": "🌧️",
     "svg": "",
+    "tip": "先横、竖、横折钩、中竖，最后里面点四颗小雨滴。",
+    "parent_hint": "窗户搭好了，雨滴从左边先落两颗、右边再落两颗。",
+    "audio_key": "hanzi_雨",
     "read_audio_key": "hanzi_read_雨",
-    "read_tts_text": "雨滴的雨，雨！"
+    "read_tts_text": "整体认读，雨！三声雨，下雨的雨。"
   },
   {
     "char": "们",
     "pinyin": "men",
+    "pinyin_parts": [
+      "m",
+      "en"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "轻声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -880,12 +1550,22 @@
     "clue_word": "伙伴□",
     "emoji": "👥",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「们」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_们",
     "read_audio_key": "hanzi_read_们",
     "read_tts_text": "伙伴们，轻声，们。"
   },
   {
     "char": "问",
     "pinyin": "wèn",
+    "pinyin_parts": [
+      "w",
+      "èn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -893,12 +1573,22 @@
     "clue_word": "提□",
     "emoji": "❓",
     "svg": "",
+    "tip": "先写外面的门（点、竖、横折钩），再写里面的口。",
+    "parent_hint": "先把门框打开，再请小嘴巴（口）走进里面提问。",
+    "audio_key": "hanzi_问",
     "read_audio_key": "hanzi_read_问",
-    "read_tts_text": "提问的问，问！"
+    "read_tts_text": "乌，摁，问！四声问，问题的问。"
   },
   {
     "char": "有",
     "pinyin": "yǒu",
+    "pinyin_parts": [
+      "y",
+      "ǒu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -906,12 +1596,22 @@
     "clue_word": "拥□",
     "emoji": "🎁",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「有」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_有",
     "read_audio_key": "hanzi_read_有",
     "read_tts_text": "拥有的有，有！"
   },
   {
     "char": "半",
     "pinyin": "bàn",
+    "pinyin_parts": [
+      "b",
+      "àn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -919,12 +1619,22 @@
     "clue_word": "□夜",
     "emoji": "🌓",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「半」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_半",
     "read_audio_key": "hanzi_read_半",
     "read_tts_text": "半夜的半，半！"
   },
   {
     "char": "从",
     "pinyin": "cóng",
+    "pinyin_parts": [
+      "c",
+      "óng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -932,12 +1642,22 @@
     "clue_word": "服□",
     "emoji": "📜",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「从」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_从",
     "read_audio_key": "hanzi_read_从",
     "read_tts_text": "服从的从，从！"
   },
   {
     "char": "你",
     "pinyin": "nǐ",
+    "pinyin_parts": [
+      "n",
+      "ǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 4,
@@ -945,12 +1665,22 @@
     "clue_word": "□好",
     "emoji": "😊",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「你」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_你",
     "read_audio_key": "hanzi_read_你",
     "read_tts_text": "你好的你，你！"
   },
   {
     "char": "才",
     "pinyin": "cái",
+    "pinyin_parts": [
+      "c",
+      "ái"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -958,12 +1688,22 @@
     "clue_word": "刚□",
     "emoji": "⏱️",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「才」的起笔顺序。",
+    "audio_key": "hanzi_read_才",
     "read_audio_key": "hanzi_read_才",
     "read_tts_text": "刚才的才，才！"
   },
   {
     "char": "明",
     "pinyin": "míng",
+    "pinyin_parts": [
+      "m",
+      "íng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -971,12 +1711,22 @@
     "clue_word": "□亮",
     "emoji": "💡",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「明」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_明",
     "read_audio_key": "hanzi_read_明",
     "read_tts_text": "明亮的明，明！"
   },
   {
     "char": "同",
     "pinyin": "tóng",
+    "pinyin_parts": [
+      "t",
+      "óng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -984,12 +1734,22 @@
     "clue_word": "共□",
     "emoji": "🧑‍🤝‍🧑",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「同」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_同",
     "read_audio_key": "hanzi_read_同",
     "read_tts_text": "共同的同，同！"
   },
   {
     "char": "学",
     "pinyin": "xué",
+    "pinyin_parts": [
+      "x",
+      "ué"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -997,12 +1757,21 @@
     "clue_word": "□习",
     "emoji": "✏️",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「学」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_学",
     "read_audio_key": "hanzi_read_学",
     "read_tts_text": "学习的学，学！"
   },
   {
     "char": "自",
     "pinyin": "zì",
+    "pinyin_parts": [
+      "zì"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -1010,12 +1779,22 @@
     "clue_word": "□然",
     "emoji": "🌿",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「自」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_自",
     "read_audio_key": "hanzi_read_自",
     "read_tts_text": "自然的自，自！"
   },
   {
     "char": "己",
     "pinyin": "jǐ",
+    "pinyin_parts": [
+      "j",
+      "ǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -1023,12 +1802,21 @@
     "clue_word": "自□",
     "emoji": "🪞",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「己」的起笔顺序。",
+    "audio_key": "hanzi_read_己",
     "read_audio_key": "hanzi_read_己",
     "read_tts_text": "自己的己，己！"
   },
   {
     "char": "衣",
     "pinyin": "yī",
+    "pinyin_parts": [
+      "yī"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -1036,12 +1824,22 @@
     "clue_word": "□服",
     "emoji": "👕",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「衣」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_衣",
     "read_audio_key": "hanzi_read_衣",
     "read_tts_text": "衣服的衣，衣！"
   },
   {
     "char": "白",
     "pinyin": "bái",
+    "pinyin_parts": [
+      "b",
+      "ái"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -1049,12 +1847,22 @@
     "clue_word": "雪□",
     "emoji": "⚪",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「白」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_白",
     "read_audio_key": "hanzi_read_白",
     "read_tts_text": "雪白的白，白！"
   },
   {
     "char": "的",
     "pinyin": "de",
+    "pinyin_parts": [
+      "d",
+      "e"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "轻声",
+    "stroke_count": 8,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -1062,12 +1870,22 @@
     "clue_word": "我□书",
     "emoji": "📘",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「的」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_的",
     "read_audio_key": "hanzi_read_的",
     "read_tts_text": "我的书，轻声，的。"
   },
   {
     "char": "又",
     "pinyin": "yòu",
+    "pinyin_parts": [
+      "y",
+      "òu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -1075,12 +1893,22 @@
     "clue_word": "□来了",
     "emoji": "🔁",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「又」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_又",
     "read_audio_key": "hanzi_read_又",
     "read_tts_text": "又来了的又，又！"
   },
   {
     "char": "和",
     "pinyin": "hé",
+    "pinyin_parts": [
+      "h",
+      "é"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 5,
@@ -1088,12 +1916,22 @@
     "clue_word": "平□",
     "emoji": "🤗",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「和」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_和",
     "read_audio_key": "hanzi_read_和",
     "read_tts_text": "平和的和，和！"
   },
   {
     "char": "竹",
     "pinyin": "zhú",
+    "pinyin_parts": [
+      "zh",
+      "ú"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1101,12 +1939,22 @@
     "clue_word": "□笋",
     "emoji": "🎋",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「竹」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_竹",
     "read_audio_key": "hanzi_read_竹",
     "read_tts_text": "竹笋的竹，竹！"
   },
   {
     "char": "牙",
     "pinyin": "yá",
+    "pinyin_parts": [
+      "y",
+      "á"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1114,12 +1962,22 @@
     "clue_word": "刷□",
     "emoji": "🪥",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「牙」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_牙",
     "read_audio_key": "hanzi_read_牙",
     "read_tts_text": "刷牙的牙，牙！"
   },
   {
     "char": "马",
     "pinyin": "mǎ",
+    "pinyin_parts": [
+      "m",
+      "ǎ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1127,12 +1985,22 @@
     "clue_word": "骑□",
     "emoji": "🐴",
     "svg": "",
+    "tip": "先横折，再竖折折钩，最后长横像平地。",
+    "parent_hint": "小马最后才踩到地面（长横），不要先画地板哦。",
+    "audio_key": "hanzi_马",
     "read_audio_key": "hanzi_read_马",
-    "read_tts_text": "骑马的马，马！"
+    "read_tts_text": "摸，啊，马！三声马，小马的马。"
   },
   {
     "char": "用",
     "pinyin": "yòng",
+    "pinyin_parts": [
+      "y",
+      "òng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1140,12 +2008,22 @@
     "clue_word": "□品",
     "emoji": "🧠",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「用」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_用",
     "read_audio_key": "hanzi_read_用",
     "read_tts_text": "用品的用，用！"
   },
   {
     "char": "几",
     "pinyin": "jǐ",
+    "pinyin_parts": [
+      "j",
+      "ǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1153,12 +2031,21 @@
     "clue_word": "□本书",
     "emoji": "🔢",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「几」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_几",
     "read_audio_key": "hanzi_read_几",
     "read_tts_text": "几本书的几，几！"
   },
   {
     "char": "只",
     "pinyin": "zhī",
+    "pinyin_parts": [
+      "zhī"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1166,12 +2053,21 @@
     "clue_word": "一□鸟",
     "emoji": "🐤",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「只」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_只",
     "read_audio_key": "hanzi_read_只",
     "read_tts_text": "一只鸟的只，只！"
   },
   {
     "char": "石",
     "pinyin": "shí",
+    "pinyin_parts": [
+      "shí"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "二声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1179,12 +2075,23 @@
     "clue_word": "□桥",
     "emoji": "🪨",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「石」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_石",
     "read_audio_key": "hanzi_read_石",
     "read_tts_text": "石桥的石，石！"
   },
   {
     "char": "多",
     "pinyin": "duō",
+    "pinyin_parts": [
+      "d",
+      "u",
+      "ō"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1192,12 +2099,22 @@
     "clue_word": "□数",
     "emoji": "🧺",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「多」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_多",
     "read_audio_key": "hanzi_read_多",
     "read_tts_text": "多数的多，多！"
   },
   {
     "char": "出",
     "pinyin": "chū",
+    "pinyin_parts": [
+      "ch",
+      "ū"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1205,12 +2122,23 @@
     "clue_word": "□发",
     "emoji": "🚪",
     "svg": "",
+    "tip": "先竖折再短竖，第三笔中间长竖穿顶，下面再竖折竖。",
+    "parent_hint": "问一问：先搭小盆子，再立中间的旗杆，对不对？",
+    "audio_key": "hanzi_出",
     "read_audio_key": "hanzi_read_出",
-    "read_tts_text": "出发的出，出！"
+    "read_tts_text": "吃，乌，出！一声出，出发的出。"
   },
   {
     "char": "见",
     "pinyin": "jiàn",
+    "pinyin_parts": [
+      "j",
+      "i",
+      "àn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 4,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1218,12 +2146,22 @@
     "clue_word": "遇□",
     "emoji": "👀",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「见」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_见",
     "read_audio_key": "hanzi_read_见",
     "read_tts_text": "遇见的见，见！"
   },
   {
     "char": "对",
     "pinyin": "duì",
+    "pinyin_parts": [
+      "d",
+      "uì"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1231,12 +2169,22 @@
     "clue_word": "回答□",
     "emoji": "⭕",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「对」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_对",
     "read_audio_key": "hanzi_read_对",
     "read_tts_text": "回答对的对，对！"
   },
   {
     "char": "妈",
     "pinyin": "mā",
+    "pinyin_parts": [
+      "m",
+      "ā"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1244,12 +2192,23 @@
     "clue_word": "宝□",
     "emoji": "👩",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「妈」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_妈",
     "read_audio_key": "hanzi_read_妈",
     "read_tts_text": "宝妈的妈，妈！"
   },
   {
     "char": "全",
     "pinyin": "quán",
+    "pinyin_parts": [
+      "q",
+      "u",
+      "án"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1257,12 +2216,22 @@
     "clue_word": "□部",
     "emoji": "💯",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「全」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_全",
     "read_audio_key": "hanzi_read_全",
     "read_tts_text": "全部的全，全！"
   },
   {
     "char": "回",
     "pinyin": "huí",
+    "pinyin_parts": [
+      "h",
+      "uí"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1270,12 +2239,22 @@
     "clue_word": "□答",
     "emoji": "💬",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「回」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_回",
     "read_audio_key": "hanzi_read_回",
     "read_tts_text": "回答的回，回！"
   },
   {
     "char": "工",
     "pinyin": "gōng",
+    "pinyin_parts": [
+      "g",
+      "ōng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 3,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1283,12 +2262,22 @@
     "clue_word": "□地",
     "emoji": "👷",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「工」的起笔顺序。",
+    "audio_key": "hanzi_read_工",
     "read_audio_key": "hanzi_read_工",
     "read_tts_text": "工地的工，工！"
   },
   {
     "char": "厂",
     "pinyin": "chǎng",
+    "pinyin_parts": [
+      "ch",
+      "ǎng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 2,
     "term": "g1s1",
     "term_label": "一上",
     "unit": 6,
@@ -1296,12 +2285,22 @@
     "clue_word": "工□",
     "emoji": "🏭",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「厂」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_厂",
     "read_audio_key": "hanzi_read_厂",
     "read_tts_text": "工厂的厂，厂！"
   },
   {
     "char": "春",
     "pinyin": "chūn",
+    "pinyin_parts": [
+      "ch",
+      "ūn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1309,12 +2308,22 @@
     "clue_word": "□天",
     "emoji": "🌸",
     "svg": "",
+    "tip": "上面三横从上往下写，再写长撇和捺，最后写下面的日。",
+    "parent_hint": "三横要写匀，撇捺像小伞撑开，最后再把日字放进伞底下。",
+    "audio_key": "hanzi_春",
     "read_audio_key": "hanzi_read_春",
-    "read_tts_text": "春天的春，春！"
+    "read_tts_text": "吃，温，春！一声春，春天的春。"
   },
   {
     "char": "风",
     "pinyin": "fēng",
+    "pinyin_parts": [
+      "f",
+      "ēng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1322,12 +2331,22 @@
     "clue_word": "刮□",
     "emoji": "💨",
     "svg": "wind",
+    "tip": "先写左撇，再写横斜钩，最后在里面写撇和点。",
+    "parent_hint": "先搭好风的外壳（撇和横斜钩），小风漩涡（撇点）最后进去。",
+    "audio_key": "hanzi_风",
     "read_audio_key": "hanzi_read_风",
-    "read_tts_text": "刮风的风，风！"
+    "read_tts_text": "佛，翁，风！一声风，大风的风。"
   },
   {
     "char": "冬",
     "pinyin": "dōng",
+    "pinyin_parts": [
+      "d",
+      "ōng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1335,12 +2354,22 @@
     "clue_word": "□眠",
     "emoji": "❄️",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「冬」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_冬",
     "read_audio_key": "hanzi_read_冬",
     "read_tts_text": "冬眠的冬，冬！"
   },
   {
     "char": "雪",
     "pinyin": "xuě",
+    "pinyin_parts": [
+      "x",
+      "uě"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 11,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1348,12 +2377,23 @@
     "clue_word": "积□",
     "emoji": "🌨️",
     "svg": "",
+    "tip": "共 11 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「雪」共 11 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_雪",
     "read_audio_key": "hanzi_read_雪",
     "read_tts_text": "积雪的雪，雪！"
   },
   {
     "char": "花",
     "pinyin": "huā",
+    "pinyin_parts": [
+      "h",
+      "u",
+      "ā"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1361,12 +2401,22 @@
     "clue_word": "鲜□",
     "emoji": "🌺",
     "svg": "",
+    "tip": "先写草字头（横、竖、竖），下面先写单人旁，再写撇和竖弯钩。",
+    "parent_hint": "记住草字头先横再两竖，右边化字是先撇再竖弯钩哦。",
+    "audio_key": "hanzi_花",
     "read_audio_key": "hanzi_read_花",
-    "read_tts_text": "鲜花的花，花！"
+    "read_tts_text": "喝，乌，啊，花！一声花，花朵的花。"
   },
   {
     "char": "飞",
     "pinyin": "fēi",
+    "pinyin_parts": [
+      "f",
+      "ēi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1374,12 +2424,22 @@
     "clue_word": "□机",
     "emoji": "✈️",
     "svg": "",
+    "tip": "先写横斜钩像大翅膀，再写撇和点像小羽毛。",
+    "parent_hint": "翅膀先飞出去，小羽毛（撇点）最后跟上。",
+    "audio_key": "hanzi_飞",
     "read_audio_key": "hanzi_read_飞",
-    "read_tts_text": "飞机的飞，飞！"
+    "read_tts_text": "佛，诶，飞！一声飞，飞机的飞。"
   },
   {
     "char": "入",
     "pinyin": "rù",
+    "pinyin_parts": [
+      "r",
+      "ù"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 2,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1387,12 +2447,22 @@
     "clue_word": "□口",
     "emoji": "🚪",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「入」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_入",
     "read_audio_key": "hanzi_read_入",
     "read_tts_text": "入口的入，入！"
   },
   {
     "char": "姓",
     "pinyin": "xìng",
+    "pinyin_parts": [
+      "x",
+      "ìng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1400,12 +2470,22 @@
     "clue_word": "□名",
     "emoji": "🪪",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「姓」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_姓",
     "read_audio_key": "hanzi_read_姓",
     "read_tts_text": "姓名的姓，姓！"
   },
   {
     "char": "什",
     "pinyin": "shén",
+    "pinyin_parts": [
+      "sh",
+      "én"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1413,12 +2493,22 @@
     "clue_word": "□么",
     "emoji": "🤷",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「什」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_什",
     "read_audio_key": "hanzi_read_什",
     "read_tts_text": "什么的什，什！"
   },
   {
     "char": "么",
     "pinyin": "me",
+    "pinyin_parts": [
+      "m",
+      "e"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "轻声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1426,12 +2516,23 @@
     "clue_word": "多□",
     "emoji": "✨",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「么」的起笔顺序。",
+    "audio_key": "hanzi_read_么",
     "read_audio_key": "hanzi_read_么",
     "read_tts_text": "多么，轻声，么。"
   },
   {
     "char": "双",
     "pinyin": "shuāng",
+    "pinyin_parts": [
+      "sh",
+      "u",
+      "āng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1439,12 +2540,23 @@
     "clue_word": "□胞胎",
     "emoji": "🙌",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「双」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_双",
     "read_audio_key": "hanzi_read_双",
     "read_tts_text": "双胞胎的双，双！"
   },
   {
     "char": "国",
     "pinyin": "guó",
+    "pinyin_parts": [
+      "g",
+      "u",
+      "ó"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1452,12 +2564,22 @@
     "clue_word": "□旗",
     "emoji": "🇨🇳",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「国」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_国",
     "read_audio_key": "hanzi_read_国",
     "read_tts_text": "国旗的国，国！"
   },
   {
     "char": "王",
     "pinyin": "wáng",
+    "pinyin_parts": [
+      "w",
+      "áng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1465,12 +2587,22 @@
     "clue_word": "国□",
     "emoji": "🤴",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「王」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_王",
     "read_audio_key": "hanzi_read_王",
     "read_tts_text": "国王的王，王！"
   },
   {
     "char": "方",
     "pinyin": "fāng",
+    "pinyin_parts": [
+      "f",
+      "āng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1478,12 +2610,22 @@
     "clue_word": "□向",
     "emoji": "🧭",
     "svg": "",
+    "tip": "点横写好后，先写横折钩，最后才写撇。",
+    "parent_hint": "提醒：横折钩像小椅子先搬好，撇再坐上去。",
+    "audio_key": "hanzi_方",
     "read_audio_key": "hanzi_read_方",
-    "read_tts_text": "方向的方，方！"
+    "read_tts_text": "佛，昂，方！一声方，方正的方。"
   },
   {
     "char": "青",
     "pinyin": "qīng",
+    "pinyin_parts": [
+      "q",
+      "īng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1491,12 +2633,22 @@
     "clue_word": "□蛙",
     "emoji": "🐸",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「青」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_青",
     "read_audio_key": "hanzi_read_青",
     "read_tts_text": "青蛙的青，青！"
   },
   {
     "char": "清",
     "pinyin": "qīng",
+    "pinyin_parts": [
+      "q",
+      "īng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 11,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1504,12 +2656,22 @@
     "clue_word": "□洁",
     "emoji": "🧼",
     "svg": "",
+    "tip": "共 11 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「清」共 11 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_清",
     "read_audio_key": "hanzi_read_清",
     "read_tts_text": "清洁的清，清！"
   },
   {
     "char": "气",
     "pinyin": "qì",
+    "pinyin_parts": [
+      "q",
+      "ì"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1517,12 +2679,22 @@
     "clue_word": "空□",
     "emoji": "🌬️",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「气」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_气",
     "read_audio_key": "hanzi_read_气",
     "read_tts_text": "空气的气，气！"
   },
   {
     "char": "晴",
     "pinyin": "qíng",
+    "pinyin_parts": [
+      "q",
+      "íng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 12,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1530,12 +2702,22 @@
     "clue_word": "□朗",
     "emoji": "☀️",
     "svg": "",
+    "tip": "共 12 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「晴」共 12 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_晴",
     "read_audio_key": "hanzi_read_晴",
     "read_tts_text": "晴朗的晴，晴！"
   },
   {
     "char": "情",
     "pinyin": "qíng",
+    "pinyin_parts": [
+      "q",
+      "íng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 11,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1543,12 +2725,22 @@
     "clue_word": "心□",
     "emoji": "😊",
     "svg": "",
+    "tip": "共 11 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「情」共 11 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_情",
     "read_audio_key": "hanzi_read_情",
     "read_tts_text": "心情的情，情！"
   },
   {
     "char": "请",
     "pinyin": "qǐng",
+    "pinyin_parts": [
+      "q",
+      "ǐng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1556,12 +2748,22 @@
     "clue_word": "□坐",
     "emoji": "🪑",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「请」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_请",
     "read_audio_key": "hanzi_read_请",
     "read_tts_text": "请坐的请，请！"
   },
   {
     "char": "生",
     "pinyin": "shēng",
+    "pinyin_parts": [
+      "sh",
+      "ēng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1569,12 +2771,21 @@
     "clue_word": "□日",
     "emoji": "🎂",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「生」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_生",
     "read_audio_key": "hanzi_read_生",
     "read_tts_text": "生日的生，生！"
   },
   {
     "char": "字",
     "pinyin": "zì",
+    "pinyin_parts": [
+      "zì"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1582,12 +2793,23 @@
     "clue_word": "写□",
     "emoji": "✍️",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「字」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_字",
     "read_audio_key": "hanzi_read_字",
     "read_tts_text": "写字的字，字！"
   },
   {
     "char": "左",
     "pinyin": "zuǒ",
+    "pinyin_parts": [
+      "z",
+      "u",
+      "ǒ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1595,12 +2817,22 @@
     "clue_word": "□转",
     "emoji": "👈",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「左」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_左",
     "read_audio_key": "hanzi_read_左",
     "read_tts_text": "左转的左，左！"
   },
   {
     "char": "右",
     "pinyin": "yòu",
+    "pinyin_parts": [
+      "y",
+      "òu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1608,12 +2840,22 @@
     "clue_word": "□耳",
     "emoji": "👉",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「右」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_右",
     "read_audio_key": "hanzi_read_右",
     "read_tts_text": "右耳的右，右！"
   },
   {
     "char": "红",
     "pinyin": "hóng",
+    "pinyin_parts": [
+      "h",
+      "óng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1621,12 +2863,21 @@
     "clue_word": "□彤彤",
     "emoji": "🔴",
     "svg": "color_red",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「红」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_红",
     "read_audio_key": "hanzi_read_红",
     "read_tts_text": "红彤彤的红，红！"
   },
   {
     "char": "时",
     "pinyin": "shí",
+    "pinyin_parts": [
+      "shí"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "二声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1634,12 +2885,22 @@
     "clue_word": "□钟",
     "emoji": "🕐",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「时」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_时",
     "read_audio_key": "hanzi_read_时",
     "read_tts_text": "时钟的时，时！"
   },
   {
     "char": "动",
     "pinyin": "dòng",
+    "pinyin_parts": [
+      "d",
+      "òng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1647,12 +2908,22 @@
     "clue_word": "运□",
     "emoji": "🏃",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「动」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_动",
     "read_audio_key": "hanzi_read_动",
     "read_tts_text": "运动的动，动！"
   },
   {
     "char": "万",
     "pinyin": "wàn",
+    "pinyin_parts": [
+      "w",
+      "àn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 1,
@@ -1660,12 +2931,21 @@
     "clue_word": "□岁",
     "emoji": "💰",
     "svg": "",
+    "tip": "一横之后先写横折钩，最后一笔才是撇。",
+    "parent_hint": "容易写反成先撇后钩，轻轻点一下右上拐弯处。",
+    "audio_key": "hanzi_万",
     "read_audio_key": "hanzi_read_万",
-    "read_tts_text": "万岁的万，万！"
+    "read_tts_text": "乌，岸，万！四声万，一万的万。"
   },
   {
     "char": "吃",
     "pinyin": "chī",
+    "pinyin_parts": [
+      "chī"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1673,12 +2953,23 @@
     "clue_word": "□糖",
     "emoji": "🍬",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「吃」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_吃",
     "read_audio_key": "hanzi_read_吃",
     "read_tts_text": "吃糖的吃，吃！"
   },
   {
     "char": "叫",
     "pinyin": "jiào",
+    "pinyin_parts": [
+      "j",
+      "i",
+      "ào"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1686,12 +2977,22 @@
     "clue_word": "□声",
     "emoji": "📢",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「叫」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_叫",
     "read_audio_key": "hanzi_read_叫",
     "read_tts_text": "叫声的叫，叫！"
   },
   {
     "char": "主",
     "pinyin": "zhǔ",
+    "pinyin_parts": [
+      "zh",
+      "ǔ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1699,12 +3000,23 @@
     "clue_word": "公□",
     "emoji": "👑",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「主」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_主",
     "read_audio_key": "hanzi_read_主",
     "read_tts_text": "公主的主，主！"
   },
   {
     "char": "江",
     "pinyin": "jiāng",
+    "pinyin_parts": [
+      "j",
+      "i",
+      "āng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1712,12 +3024,22 @@
     "clue_word": "长□",
     "emoji": "🌊",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「江」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_江",
     "read_audio_key": "hanzi_read_江",
     "read_tts_text": "长江的江，江！"
   },
   {
     "char": "住",
     "pinyin": "zhù",
+    "pinyin_parts": [
+      "zh",
+      "ù"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1725,12 +3047,22 @@
     "clue_word": "居□",
     "emoji": "🏘️",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「住」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_住",
     "read_audio_key": "hanzi_read_住",
     "read_tts_text": "居住的住，住！"
   },
   {
     "char": "没",
     "pinyin": "méi",
+    "pinyin_parts": [
+      "m",
+      "éi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1738,12 +3070,21 @@
     "clue_word": "□有",
     "emoji": "🪹",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「没」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_没",
     "read_audio_key": "hanzi_read_没",
     "read_tts_text": "没有的没，没！"
   },
   {
     "char": "以",
     "pinyin": "yǐ",
+    "pinyin_parts": [
+      "yǐ"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1751,12 +3092,22 @@
     "clue_word": "□前",
     "emoji": "⏭️",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「以」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_以",
     "read_audio_key": "hanzi_read_以",
     "read_tts_text": "以前的以，以！"
   },
   {
     "char": "会",
     "pinyin": "huì",
+    "pinyin_parts": [
+      "h",
+      "uì"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1764,12 +3115,22 @@
     "clue_word": "□议",
     "emoji": "🗣️",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「会」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_会",
     "read_audio_key": "hanzi_read_会",
     "read_tts_text": "会议的会，会！"
   },
   {
     "char": "走",
     "pinyin": "zǒu",
+    "pinyin_parts": [
+      "z",
+      "ǒu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1777,12 +3138,22 @@
     "clue_word": "□廊",
     "emoji": "🚶",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「走」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_走",
     "read_audio_key": "hanzi_read_走",
     "read_tts_text": "走廊的走，走！"
   },
   {
     "char": "北",
     "pinyin": "běi",
+    "pinyin_parts": [
+      "b",
+      "ěi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1790,12 +3161,22 @@
     "clue_word": "□极",
     "emoji": "🐻‍❄️",
     "svg": "",
+    "tip": "先左边竖、横、提，再右边短撇，最后竖弯钩。",
+    "parent_hint": "左边三笔从上往下先站好，右边是先撇再竖弯钩。",
+    "audio_key": "hanzi_北",
     "read_audio_key": "hanzi_read_北",
-    "read_tts_text": "北极的北，北！"
+    "read_tts_text": "波，诶，北！三声北，北京的北。"
   },
   {
     "char": "京",
     "pinyin": "jīng",
+    "pinyin_parts": [
+      "j",
+      "īng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1803,12 +3184,22 @@
     "clue_word": "北□",
     "emoji": "🏛️",
     "svg": "beijing",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「京」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_京",
     "read_audio_key": "hanzi_read_京",
     "read_tts_text": "北京的京，京！"
   },
   {
     "char": "门",
     "pinyin": "mén",
+    "pinyin_parts": [
+      "m",
+      "én"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1816,12 +3207,23 @@
     "clue_word": "□铃",
     "emoji": "🚪",
     "svg": "door",
+    "tip": "先写左上一点，再写左竖，最后横折钩关门。",
+    "parent_hint": "门上的小灯笼（点）最先亮起来，别最后才补。",
+    "audio_key": "hanzi_门",
     "read_audio_key": "hanzi_read_门",
-    "read_tts_text": "门铃的门，门！"
+    "read_tts_text": "摸，恩，门！二声门，大门的门。"
   },
   {
     "char": "广",
     "pinyin": "guǎng",
+    "pinyin_parts": [
+      "g",
+      "u",
+      "ǎng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1829,12 +3231,23 @@
     "clue_word": "□场",
     "emoji": "🏟️",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「广」的起笔顺序。",
+    "audio_key": "hanzi_read_广",
     "read_audio_key": "hanzi_read_广",
     "read_tts_text": "广场的广，广！"
   },
   {
     "char": "过",
     "pinyin": "guò",
+    "pinyin_parts": [
+      "g",
+      "u",
+      "ò"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1842,12 +3255,22 @@
     "clue_word": "□河",
     "emoji": "🌉",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「过」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_过",
     "read_audio_key": "hanzi_read_过",
     "read_tts_text": "过河的过，过！"
   },
   {
     "char": "各",
     "pinyin": "gè",
+    "pinyin_parts": [
+      "g",
+      "è"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1855,12 +3278,22 @@
     "clue_word": "□自",
     "emoji": "🧩",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「各」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_各",
     "read_audio_key": "hanzi_read_各",
     "read_tts_text": "各自的各，各！"
   },
   {
     "char": "种",
     "pinyin": "zhǒng",
+    "pinyin_parts": [
+      "zh",
+      "ǒng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1868,12 +3301,22 @@
     "clue_word": "各□",
     "emoji": "🌱",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「种」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_种",
     "read_audio_key": "hanzi_read_种",
     "read_tts_text": "各种的种，种！"
   },
   {
     "char": "样",
     "pinyin": "yàng",
+    "pinyin_parts": [
+      "y",
+      "àng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1881,12 +3324,23 @@
     "clue_word": "一□",
     "emoji": "🎨",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「样」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_样",
     "read_audio_key": "hanzi_read_样",
     "read_tts_text": "一样的样，样！"
   },
   {
     "char": "伙",
     "pinyin": "huǒ",
+    "pinyin_parts": [
+      "h",
+      "u",
+      "ǒ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1894,12 +3348,22 @@
     "clue_word": "□伴",
     "emoji": "🧑‍🤝‍🧑",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「伙」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_伙",
     "read_audio_key": "hanzi_read_伙",
     "read_tts_text": "伙伴的伙，伙！"
   },
   {
     "char": "伴",
     "pinyin": "bàn",
+    "pinyin_parts": [
+      "b",
+      "àn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1907,12 +3371,22 @@
     "clue_word": "陪□",
     "emoji": "🤗",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「伴」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_伴",
     "read_audio_key": "hanzi_read_伴",
     "read_tts_text": "陪伴的伴，伴！"
   },
   {
     "char": "这",
     "pinyin": "zhè",
+    "pinyin_parts": [
+      "zh",
+      "è"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1920,12 +3394,22 @@
     "clue_word": "□次",
     "emoji": "📍",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「这」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_这",
     "read_audio_key": "hanzi_read_这",
     "read_tts_text": "这次的这，这！"
   },
   {
     "char": "太",
     "pinyin": "tài",
+    "pinyin_parts": [
+      "t",
+      "ài"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1933,12 +3417,22 @@
     "clue_word": "□阳",
     "emoji": "🌞",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「太」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_太",
     "read_audio_key": "hanzi_read_太",
     "read_tts_text": "太阳的太，太！"
   },
   {
     "char": "阳",
     "pinyin": "yáng",
+    "pinyin_parts": [
+      "y",
+      "áng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1946,12 +3440,23 @@
     "clue_word": "朝□",
     "emoji": "☀️",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「阳」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_阳",
     "read_audio_key": "hanzi_read_阳",
     "read_tts_text": "朝阳的阳，阳！"
   },
   {
     "char": "校",
     "pinyin": "xiào",
+    "pinyin_parts": [
+      "x",
+      "i",
+      "ào"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1959,12 +3464,22 @@
     "clue_word": "学□",
     "emoji": "🏫",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「校」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_校",
     "read_audio_key": "hanzi_read_校",
     "read_tts_text": "学校的校，校！"
   },
   {
     "char": "金",
     "pinyin": "jīn",
+    "pinyin_parts": [
+      "j",
+      "īn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1972,12 +3487,22 @@
     "clue_word": "□币",
     "emoji": "🪙",
     "svg": "gold",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「金」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_金",
     "read_audio_key": "hanzi_read_金",
     "read_tts_text": "金币的金，金！"
   },
   {
     "char": "秋",
     "pinyin": "qiū",
+    "pinyin_parts": [
+      "q",
+      "iū"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1985,12 +3510,21 @@
     "clue_word": "□风",
     "emoji": "🍂",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「秋」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_秋",
     "read_audio_key": "hanzi_read_秋",
     "read_tts_text": "秋风的秋，秋！"
   },
   {
     "char": "因",
     "pinyin": "yīn",
+    "pinyin_parts": [
+      "yīn"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -1998,12 +3532,22 @@
     "clue_word": "原□",
     "emoji": "🔍",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「因」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_因",
     "read_audio_key": "hanzi_read_因",
     "read_tts_text": "原因的因，因！"
   },
   {
     "char": "为",
     "pinyin": "wèi",
+    "pinyin_parts": [
+      "w",
+      "èi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 2,
@@ -2011,12 +3555,22 @@
     "clue_word": "因□",
     "emoji": "💬",
     "svg": "",
+    "tip": "先写左上一点，再一撇，再横折钩，最后里面一点。",
+    "parent_hint": "先点左边再撇出去，容易跟“办”混，读一读顺口溜。",
+    "audio_key": "hanzi_为",
     "read_audio_key": "hanzi_read_为",
-    "read_tts_text": "因为的为，为！"
+    "read_tts_text": "乌，位，为！四声为，因为的为。"
   },
   {
     "char": "他",
     "pinyin": "tā",
+    "pinyin_parts": [
+      "t",
+      "ā"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2024,12 +3578,22 @@
     "clue_word": "□们",
     "emoji": "👦",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「他」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_他",
     "read_audio_key": "hanzi_read_他",
     "read_tts_text": "他们的他，他！"
   },
   {
     "char": "河",
     "pinyin": "hé",
+    "pinyin_parts": [
+      "h",
+      "é"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2037,12 +3601,23 @@
     "clue_word": "□水",
     "emoji": "🏞️",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「河」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_河",
     "read_audio_key": "hanzi_read_河",
     "read_tts_text": "河水的河，河！"
   },
   {
     "char": "说",
     "pinyin": "shuō",
+    "pinyin_parts": [
+      "sh",
+      "u",
+      "ō"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2050,12 +3625,21 @@
     "clue_word": "□话",
     "emoji": "💬",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「说」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_说",
     "read_audio_key": "hanzi_read_说",
     "read_tts_text": "说话的说，说！"
   },
   {
     "char": "也",
     "pinyin": "yě",
+    "pinyin_parts": [
+      "yě"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2063,12 +3647,22 @@
     "clue_word": "□许",
     "emoji": "🤔",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「也」的起笔顺序。",
+    "audio_key": "hanzi_read_也",
     "read_audio_key": "hanzi_read_也",
     "read_tts_text": "也许的也，也！"
   },
   {
     "char": "地",
     "pinyin": "dì",
+    "pinyin_parts": [
+      "d",
+      "ì"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2076,12 +3670,22 @@
     "clue_word": "土□",
     "emoji": "🌍",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「地」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_地",
     "read_audio_key": "hanzi_read_地",
     "read_tts_text": "土地的地，地！"
   },
   {
     "char": "听",
     "pinyin": "tīng",
+    "pinyin_parts": [
+      "t",
+      "īng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2089,12 +3693,22 @@
     "clue_word": "□歌",
     "emoji": "🎧",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「听」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_听",
     "read_audio_key": "hanzi_read_听",
     "read_tts_text": "听歌的听，听！"
   },
   {
     "char": "哥",
     "pinyin": "gē",
+    "pinyin_parts": [
+      "g",
+      "ē"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2102,12 +3716,22 @@
     "clue_word": "□俩",
     "emoji": "🧑",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「哥」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_哥",
     "read_audio_key": "hanzi_read_哥",
     "read_tts_text": "哥俩的哥，哥！"
   },
   {
     "char": "单",
     "pinyin": "dān",
+    "pinyin_parts": [
+      "d",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2115,12 +3739,22 @@
     "clue_word": "孤□",
     "emoji": "🧍",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「单」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_单",
     "read_audio_key": "hanzi_read_单",
     "read_tts_text": "孤单的单，单！"
   },
   {
     "char": "居",
     "pinyin": "jū",
+    "pinyin_parts": [
+      "j",
+      "ū"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2128,12 +3762,22 @@
     "clue_word": "邻□",
     "emoji": "🏘️",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「居」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_居",
     "read_audio_key": "hanzi_read_居",
     "read_tts_text": "邻居的居，居！"
   },
   {
     "char": "招",
     "pinyin": "zhāo",
+    "pinyin_parts": [
+      "zh",
+      "āo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2141,12 +3785,22 @@
     "clue_word": "□呼",
     "emoji": "👋",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「招」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_招",
     "read_audio_key": "hanzi_read_招",
     "read_tts_text": "招呼的招，招！"
   },
   {
     "char": "呼",
     "pinyin": "hū",
+    "pinyin_parts": [
+      "h",
+      "ū"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2154,12 +3808,23 @@
     "clue_word": "□吸",
     "emoji": "😮‍💨",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「呼」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_呼",
     "read_audio_key": "hanzi_read_呼",
     "read_tts_text": "呼吸的呼，呼！"
   },
   {
     "char": "快",
     "pinyin": "kuài",
+    "pinyin_parts": [
+      "k",
+      "u",
+      "ài"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2167,12 +3832,22 @@
     "clue_word": "□慢",
     "emoji": "⚡",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「快」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_快",
     "read_audio_key": "hanzi_read_快",
     "read_tts_text": "快慢的快，快！"
   },
   {
     "char": "乐",
     "pinyin": "lè",
+    "pinyin_parts": [
+      "l",
+      "è"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2180,12 +3855,22 @@
     "clue_word": "快□",
     "emoji": "😄",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「乐」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_乐",
     "read_audio_key": "hanzi_read_乐",
     "read_tts_text": "快乐的乐，乐！"
   },
   {
     "char": "玩",
     "pinyin": "wán",
+    "pinyin_parts": [
+      "w",
+      "án"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2193,12 +3878,22 @@
     "clue_word": "□耍",
     "emoji": "🛝",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「玩」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_玩",
     "read_audio_key": "hanzi_read_玩",
     "read_tts_text": "玩耍的玩，玩！"
   },
   {
     "char": "很",
     "pinyin": "hěn",
+    "pinyin_parts": [
+      "h",
+      "ěn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2206,12 +3901,22 @@
     "clue_word": "□高兴",
     "emoji": "🥰",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「很」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_很",
     "read_audio_key": "hanzi_read_很",
     "read_tts_text": "很高兴的很，很！"
   },
   {
     "char": "当",
     "pinyin": "dāng",
+    "pinyin_parts": [
+      "d",
+      "āng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2219,12 +3924,21 @@
     "clue_word": "应□",
     "emoji": "⚠️",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「当」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_当",
     "read_audio_key": "hanzi_read_当",
     "read_tts_text": "应当的当，当！"
   },
   {
     "char": "音",
     "pinyin": "yīn",
+    "pinyin_parts": [
+      "yīn"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "一声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2232,12 +3946,23 @@
     "clue_word": "□乐",
     "emoji": "🎵",
     "svg": "music",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「音」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_音",
     "read_audio_key": "hanzi_read_音",
     "read_tts_text": "音乐的音，音！"
   },
   {
     "char": "讲",
     "pinyin": "jiǎng",
+    "pinyin_parts": [
+      "j",
+      "i",
+      "ǎng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2245,12 +3970,22 @@
     "clue_word": "□故事",
     "emoji": "📖",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「讲」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_讲",
     "read_audio_key": "hanzi_read_讲",
     "read_tts_text": "讲故事的讲，讲！"
   },
   {
     "char": "行",
     "pinyin": "xíng",
+    "pinyin_parts": [
+      "x",
+      "íng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2258,12 +3993,22 @@
     "clue_word": "□走",
     "emoji": "🚶",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「行」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_行",
     "read_audio_key": "hanzi_read_行",
     "read_tts_text": "行走的行，行！"
   },
   {
     "char": "许",
     "pinyin": "xǔ",
+    "pinyin_parts": [
+      "x",
+      "ǔ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 3,
@@ -2271,12 +4016,21 @@
     "clue_word": "□多",
     "emoji": "🌈",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「许」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_许",
     "read_audio_key": "hanzi_read_许",
     "read_tts_text": "许多的许，许！"
   },
   {
     "char": "思",
     "pinyin": "sī",
+    "pinyin_parts": [
+      "sī"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "一声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2284,12 +4038,23 @@
     "clue_word": "□考",
     "emoji": "💭",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「思」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_思",
     "read_audio_key": "hanzi_read_思",
     "read_tts_text": "思考的思，思！"
   },
   {
     "char": "床",
     "pinyin": "chuáng",
+    "pinyin_parts": [
+      "ch",
+      "u",
+      "áng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2297,12 +4062,23 @@
     "clue_word": "木□",
     "emoji": "🛏️",
     "svg": "bed",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「床」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_床",
     "read_audio_key": "hanzi_read_床",
     "read_tts_text": "木床的床，床！"
   },
   {
     "char": "前",
     "pinyin": "qián",
+    "pinyin_parts": [
+      "q",
+      "i",
+      "án"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2310,12 +4086,23 @@
     "clue_word": "从□",
     "emoji": "⬆️",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「前」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_前",
     "read_audio_key": "hanzi_read_前",
     "read_tts_text": "从前的前，前！"
   },
   {
     "char": "光",
     "pinyin": "guāng",
+    "pinyin_parts": [
+      "g",
+      "u",
+      "āng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2323,12 +4110,22 @@
     "clue_word": "星□",
     "emoji": "✨",
     "svg": "sunlight",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「光」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_光",
     "read_audio_key": "hanzi_read_光",
     "read_tts_text": "星光的光，光！"
   },
   {
     "char": "低",
     "pinyin": "dī",
+    "pinyin_parts": [
+      "d",
+      "ī"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2336,12 +4133,22 @@
     "clue_word": "□谷",
     "emoji": "📶",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「低」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_低",
     "read_audio_key": "hanzi_read_低",
     "read_tts_text": "低谷的低，低！"
   },
   {
     "char": "故",
     "pinyin": "gù",
+    "pinyin_parts": [
+      "g",
+      "ù"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2349,12 +4156,23 @@
     "clue_word": "□乡",
     "emoji": "🏡",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「故」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_故",
     "read_audio_key": "hanzi_read_故",
     "read_tts_text": "故乡的故，故！"
   },
   {
     "char": "乡",
     "pinyin": "xiāng",
+    "pinyin_parts": [
+      "x",
+      "i",
+      "āng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2362,12 +4180,22 @@
     "clue_word": "□村",
     "emoji": "🌾",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「乡」的起笔顺序。",
+    "audio_key": "hanzi_read_乡",
     "read_audio_key": "hanzi_read_乡",
     "read_tts_text": "乡村的乡，乡！"
   },
   {
     "char": "色",
     "pinyin": "sè",
+    "pinyin_parts": [
+      "s",
+      "è"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2375,12 +4203,22 @@
     "clue_word": "颜□",
     "emoji": "🎨",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「色」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_色",
     "read_audio_key": "hanzi_read_色",
     "read_tts_text": "颜色的色，色！"
   },
   {
     "char": "外",
     "pinyin": "wài",
+    "pinyin_parts": [
+      "w",
+      "ài"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2388,12 +4226,22 @@
     "clue_word": "□公",
     "emoji": "🌳",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「外」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_外",
     "read_audio_key": "hanzi_read_外",
     "read_tts_text": "外公的外，外！"
   },
   {
     "char": "看",
     "pinyin": "kàn",
+    "pinyin_parts": [
+      "k",
+      "àn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2401,12 +4249,22 @@
     "clue_word": "□书",
     "emoji": "👀",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「看」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_看",
     "read_audio_key": "hanzi_read_看",
     "read_tts_text": "看书的看，看！"
   },
   {
     "char": "爸",
     "pinyin": "bà",
+    "pinyin_parts": [
+      "b",
+      "à"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2414,12 +4272,22 @@
     "clue_word": "老□",
     "emoji": "👨",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「爸」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_爸",
     "read_audio_key": "hanzi_read_爸",
     "read_tts_text": "老爸的爸，爸！"
   },
   {
     "char": "晚",
     "pinyin": "wǎn",
+    "pinyin_parts": [
+      "w",
+      "ǎn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 11,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2427,12 +4295,23 @@
     "clue_word": "□上",
     "emoji": "🌃",
     "svg": "",
+    "tip": "共 11 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「晚」共 11 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_晚",
     "read_audio_key": "hanzi_read_晚",
     "read_tts_text": "晚上的晚，晚！"
   },
   {
     "char": "笑",
     "pinyin": "xiào",
+    "pinyin_parts": [
+      "x",
+      "i",
+      "ào"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2440,12 +4319,22 @@
     "clue_word": "□眯眯",
     "emoji": "😁",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「笑」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_笑",
     "read_audio_key": "hanzi_read_笑",
     "read_tts_text": "笑眯眯的笑，笑！"
   },
   {
     "char": "再",
     "pinyin": "zài",
+    "pinyin_parts": [
+      "z",
+      "ài"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2453,12 +4342,21 @@
     "clue_word": "□说",
     "emoji": "👋",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「再」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_再",
     "read_audio_key": "hanzi_read_再",
     "read_tts_text": "再说的再，再！"
   },
   {
     "char": "午",
     "pinyin": "wǔ",
+    "pinyin_parts": [
+      "wǔ"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2466,12 +4364,22 @@
     "clue_word": "中□",
     "emoji": "🕛",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「午」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_午",
     "read_audio_key": "hanzi_read_午",
     "read_tts_text": "中午的午，午！"
   },
   {
     "char": "节",
     "pinyin": "jié",
+    "pinyin_parts": [
+      "j",
+      "ié"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2479,12 +4387,21 @@
     "clue_word": "春□",
     "emoji": "🎉",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「节」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_节",
     "read_audio_key": "hanzi_read_节",
     "read_tts_text": "春节的节，节！"
   },
   {
     "char": "叶",
     "pinyin": "yè",
+    "pinyin_parts": [
+      "yè"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2492,12 +4409,22 @@
     "clue_word": "树□",
     "emoji": "🍃",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「叶」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_叶",
     "read_audio_key": "hanzi_read_叶",
     "read_tts_text": "树叶的叶，叶！"
   },
   {
     "char": "米",
     "pinyin": "mǐ",
+    "pinyin_parts": [
+      "m",
+      "ǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2505,12 +4432,22 @@
     "clue_word": "□饭",
     "emoji": "🍚",
     "svg": "rice",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「米」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_米",
     "read_audio_key": "hanzi_read_米",
     "read_tts_text": "米饭的米，米！"
   },
   {
     "char": "真",
     "pinyin": "zhēn",
+    "pinyin_parts": [
+      "zh",
+      "ēn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2518,12 +4455,22 @@
     "clue_word": "认□",
     "emoji": "🧐",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「真」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_真",
     "read_audio_key": "hanzi_read_真",
     "read_tts_text": "认真的真，真！"
   },
   {
     "char": "分",
     "pinyin": "fēn",
+    "pinyin_parts": [
+      "f",
+      "ēn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2531,12 +4478,22 @@
     "clue_word": "□开",
     "emoji": "✂️",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「分」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_分",
     "read_audio_key": "hanzi_read_分",
     "read_tts_text": "分开的分，分！"
   },
   {
     "char": "豆",
     "pinyin": "dòu",
+    "pinyin_parts": [
+      "d",
+      "òu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2544,12 +4501,22 @@
     "clue_word": "红□",
     "emoji": "🫘",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「豆」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_豆",
     "read_audio_key": "hanzi_read_豆",
     "read_tts_text": "红豆的豆，豆！"
   },
   {
     "char": "那",
     "pinyin": "nà",
+    "pinyin_parts": [
+      "n",
+      "à"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2557,12 +4524,22 @@
     "clue_word": "□些",
     "emoji": "👉",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「那」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_那",
     "read_audio_key": "hanzi_read_那",
     "read_tts_text": "那些的那，那！"
   },
   {
     "char": "着",
     "pinyin": "zhe",
+    "pinyin_parts": [
+      "zh",
+      "e"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "轻声",
+    "stroke_count": 11,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2570,12 +4547,22 @@
     "clue_word": "看□",
     "emoji": "👁️",
     "svg": "",
+    "tip": "共 11 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「着」共 11 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_着",
     "read_audio_key": "hanzi_read_着",
     "read_tts_text": "看着，轻声，着。"
   },
   {
     "char": "到",
     "pinyin": "dào",
+    "pinyin_parts": [
+      "d",
+      "ào"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2583,12 +4570,22 @@
     "clue_word": "□达",
     "emoji": "🏁",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「到」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_到",
     "read_audio_key": "hanzi_read_到",
     "read_tts_text": "到达的到，到！"
   },
   {
     "char": "高",
     "pinyin": "gāo",
+    "pinyin_parts": [
+      "g",
+      "āo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2596,12 +4593,22 @@
     "clue_word": "□大",
     "emoji": "🦒",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「高」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_高",
     "read_audio_key": "hanzi_read_高",
     "read_tts_text": "高大的高，高！"
   },
   {
     "char": "兴",
     "pinyin": "xìng",
+    "pinyin_parts": [
+      "x",
+      "ìng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2609,12 +4616,23 @@
     "clue_word": "□高采烈",
     "emoji": "🥳",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「兴」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_兴",
     "read_audio_key": "hanzi_read_兴",
     "read_tts_text": "兴高采烈的兴，兴！"
   },
   {
     "char": "千",
     "pinyin": "qiān",
+    "pinyin_parts": [
+      "q",
+      "i",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2622,12 +4640,22 @@
     "clue_word": "秋□",
     "emoji": "🛝",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「千」的起笔顺序。",
+    "audio_key": "hanzi_read_千",
     "read_audio_key": "hanzi_read_千",
     "read_tts_text": "秋千的千，千！"
   },
   {
     "char": "成",
     "pinyin": "chéng",
+    "pinyin_parts": [
+      "ch",
+      "éng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 4,
@@ -2635,12 +4663,23 @@
     "clue_word": "□长",
     "emoji": "🌱",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「成」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_成",
     "read_audio_key": "hanzi_read_成",
     "read_tts_text": "成长的成，成！"
   },
   {
     "char": "间",
     "pinyin": "jiān",
+    "pinyin_parts": [
+      "j",
+      "i",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2648,12 +4687,22 @@
     "clue_word": "房□",
     "emoji": "🚪",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「间」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_间",
     "read_audio_key": "hanzi_read_间",
     "read_tts_text": "房间的间，间！"
   },
   {
     "char": "迷",
     "pinyin": "mí",
+    "pinyin_parts": [
+      "m",
+      "í"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2661,12 +4710,22 @@
     "clue_word": "□宫",
     "emoji": "🧭",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「迷」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_迷",
     "read_audio_key": "hanzi_read_迷",
     "read_tts_text": "迷宫的迷，迷！"
   },
   {
     "char": "造",
     "pinyin": "zào",
+    "pinyin_parts": [
+      "z",
+      "ào"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2674,12 +4733,21 @@
     "clue_word": "建□",
     "emoji": "🏗️",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「造」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_造",
     "read_audio_key": "hanzi_read_造",
     "read_tts_text": "建造的造，造！"
   },
   {
     "char": "运",
     "pinyin": "yùn",
+    "pinyin_parts": [
+      "yùn"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2687,12 +4755,21 @@
     "clue_word": "幸□",
     "emoji": "🍀",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「运」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_运",
     "read_audio_key": "hanzi_read_运",
     "read_tts_text": "幸运的运，运！"
   },
   {
     "char": "池",
     "pinyin": "chí",
+    "pinyin_parts": [
+      "chí"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2700,12 +4777,23 @@
     "clue_word": "□塘",
     "emoji": "🪷",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「池」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_池",
     "read_audio_key": "hanzi_read_池",
     "read_tts_text": "池塘的池，池！"
   },
   {
     "char": "欢",
     "pinyin": "huān",
+    "pinyin_parts": [
+      "h",
+      "u",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2713,12 +4801,22 @@
     "clue_word": "喜□",
     "emoji": "🥰",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「欢」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_欢",
     "read_audio_key": "hanzi_read_欢",
     "read_tts_text": "喜欢的欢，欢！"
   },
   {
     "char": "网",
     "pinyin": "wǎng",
+    "pinyin_parts": [
+      "w",
+      "ǎng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2726,12 +4824,22 @@
     "clue_word": "渔□",
     "emoji": "🕸️",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「网」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_网",
     "read_audio_key": "hanzi_read_网",
     "read_tts_text": "渔网的网，网！"
   },
   {
     "char": "古",
     "pinyin": "gǔ",
+    "pinyin_parts": [
+      "g",
+      "ǔ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2739,12 +4847,23 @@
     "clue_word": "□诗",
     "emoji": "📜",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「古」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_古",
     "read_audio_key": "hanzi_read_古",
     "read_tts_text": "古诗的古，古！"
   },
   {
     "char": "凉",
     "pinyin": "liáng",
+    "pinyin_parts": [
+      "l",
+      "i",
+      "áng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2752,12 +4871,22 @@
     "clue_word": "清□",
     "emoji": "🧊",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「凉」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_凉",
     "read_audio_key": "hanzi_read_凉",
     "read_tts_text": "清凉的凉，凉！"
   },
   {
     "char": "细",
     "pinyin": "xì",
+    "pinyin_parts": [
+      "x",
+      "ì"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2765,12 +4894,22 @@
     "clue_word": "□雨",
     "emoji": "🌦️",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「细」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_细",
     "read_audio_key": "hanzi_read_细",
     "read_tts_text": "细雨的细，细！"
   },
   {
     "char": "夕",
     "pinyin": "xī",
+    "pinyin_parts": [
+      "x",
+      "ī"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2778,12 +4917,22 @@
     "clue_word": "除□",
     "emoji": "🌇",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「夕」的起笔顺序。",
+    "audio_key": "hanzi_read_夕",
     "read_audio_key": "hanzi_read_夕",
     "read_tts_text": "除夕的夕，夕！"
   },
   {
     "char": "李",
     "pinyin": "lǐ",
+    "pinyin_parts": [
+      "l",
+      "ǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2791,12 +4940,21 @@
     "clue_word": "桃□",
     "emoji": "🍑",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「李」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_李",
     "read_audio_key": "hanzi_read_李",
     "read_tts_text": "桃李的李，李！"
   },
   {
     "char": "语",
     "pinyin": "yǔ",
+    "pinyin_parts": [
+      "yǔ"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2804,12 +4962,23 @@
     "clue_word": "□文",
     "emoji": "📚",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「语」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_语",
     "read_audio_key": "hanzi_read_语",
     "read_tts_text": "语文的语，语！"
   },
   {
     "char": "香",
     "pinyin": "xiāng",
+    "pinyin_parts": [
+      "x",
+      "i",
+      "āng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2817,12 +4986,22 @@
     "clue_word": "□蕉",
     "emoji": "🍌",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「香」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_香",
     "read_audio_key": "hanzi_read_香",
     "read_tts_text": "香蕉的香，香！"
   },
   {
     "char": "打",
     "pinyin": "dǎ",
+    "pinyin_parts": [
+      "d",
+      "ǎ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2830,12 +5009,22 @@
     "clue_word": "□鼓",
     "emoji": "🥁",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「打」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_打",
     "read_audio_key": "hanzi_read_打",
     "read_tts_text": "打鼓的打，打！"
   },
   {
     "char": "拍",
     "pinyin": "pāi",
+    "pinyin_parts": [
+      "p",
+      "āi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2843,12 +5032,22 @@
     "clue_word": "□皮球",
     "emoji": "⛹️",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「拍」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_拍",
     "read_audio_key": "hanzi_read_拍",
     "read_tts_text": "拍皮球的拍，拍！"
   },
   {
     "char": "跑",
     "pinyin": "pǎo",
+    "pinyin_parts": [
+      "p",
+      "ǎo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 12,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2856,12 +5055,22 @@
     "clue_word": "□步",
     "emoji": "🏃",
     "svg": "",
+    "tip": "共 12 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「跑」共 12 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_跑",
     "read_audio_key": "hanzi_read_跑",
     "read_tts_text": "跑步的跑，跑！"
   },
   {
     "char": "足",
     "pinyin": "zú",
+    "pinyin_parts": [
+      "z",
+      "ú"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2869,12 +5078,22 @@
     "clue_word": "□球",
     "emoji": "⚽",
     "svg": "",
+    "tip": "先写口，再写竖和短横，最后写撇和捺。",
+    "parent_hint": "先画小嘴巴，再立腿（竖和短横），最后迈开步子撇和捺。",
+    "audio_key": "hanzi_足",
     "read_audio_key": "hanzi_read_足",
-    "read_tts_text": "足球的足，足！"
+    "read_tts_text": "资，吴，足！二声足，手足的足。"
   },
   {
     "char": "声",
     "pinyin": "shēng",
+    "pinyin_parts": [
+      "sh",
+      "ēng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2882,12 +5101,22 @@
     "clue_word": "□音",
     "emoji": "🔊",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「声」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_声",
     "read_audio_key": "hanzi_read_声",
     "read_tts_text": "声音的声，声！"
   },
   {
     "char": "身",
     "pinyin": "shēn",
+    "pinyin_parts": [
+      "sh",
+      "ēn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2895,12 +5124,22 @@
     "clue_word": "□体",
     "emoji": "🧍",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「身」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_身",
     "read_audio_key": "hanzi_read_身",
     "read_tts_text": "身体的身，身！"
   },
   {
     "char": "体",
     "pinyin": "tǐ",
+    "pinyin_parts": [
+      "t",
+      "ǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2908,12 +5147,21 @@
     "clue_word": "□操",
     "emoji": "🤸",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「体」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_体",
     "read_audio_key": "hanzi_read_体",
     "read_tts_text": "体操的体，体！"
   },
   {
     "char": "之",
     "pinyin": "zhī",
+    "pinyin_parts": [
+      "zhī"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "一声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2921,12 +5169,23 @@
     "clue_word": "□后",
     "emoji": "↔️",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「之」的起笔顺序。",
+    "audio_key": "hanzi_read_之",
     "read_audio_key": "hanzi_read_之",
     "read_tts_text": "之后的之，之！"
   },
   {
     "char": "相",
     "pinyin": "xiāng",
+    "pinyin_parts": [
+      "x",
+      "i",
+      "āng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2934,12 +5193,22 @@
     "clue_word": "□互",
     "emoji": "🤝",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「相」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_相",
     "read_audio_key": "hanzi_read_相",
     "read_tts_text": "相互的相，相！"
   },
   {
     "char": "近",
     "pinyin": "jìn",
+    "pinyin_parts": [
+      "j",
+      "ìn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2947,12 +5216,22 @@
     "clue_word": "附□",
     "emoji": "📍",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「近」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_近",
     "read_audio_key": "hanzi_read_近",
     "read_tts_text": "附近的近，近！"
   },
   {
     "char": "习",
     "pinyin": "xí",
+    "pinyin_parts": [
+      "x",
+      "í"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2960,12 +5239,21 @@
     "clue_word": "练□",
     "emoji": "📝",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「习」的起笔顺序。",
+    "audio_key": "hanzi_read_习",
     "read_audio_key": "hanzi_read_习",
     "read_tts_text": "练习的习，习！"
   },
   {
     "char": "远",
     "pinyin": "yuǎn",
+    "pinyin_parts": [
+      "yuǎn"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2973,12 +5261,21 @@
     "clue_word": "遥□",
     "emoji": "🔭",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「远」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_远",
     "read_audio_key": "hanzi_read_远",
     "read_tts_text": "遥远的远，远！"
   },
   {
     "char": "玉",
     "pinyin": "yù",
+    "pinyin_parts": [
+      "yù"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2986,12 +5283,21 @@
     "clue_word": "□米",
     "emoji": "🌽",
     "svg": "gem",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「玉」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_玉",
     "read_audio_key": "hanzi_read_玉",
     "read_tts_text": "玉米的玉，玉！"
   },
   {
     "char": "义",
     "pinyin": "yì",
+    "pinyin_parts": [
+      "yì"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 5,
@@ -2999,12 +5305,22 @@
     "clue_word": "意□",
     "emoji": "💡",
     "svg": "",
+    "tip": "先写顶上一点，再撇，最后捺。",
+    "parent_hint": "一共三笔，小圆点先落地，再交叉撇和捺。",
+    "audio_key": "hanzi_义",
     "read_audio_key": "hanzi_read_义",
-    "read_tts_text": "意义的义，义！"
+    "read_tts_text": "整体认读，义！四声义，讲义的义。"
   },
   {
     "char": "首",
     "pinyin": "shǒu",
+    "pinyin_parts": [
+      "sh",
+      "ǒu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3012,12 +5328,22 @@
     "clue_word": "□都",
     "emoji": "🏛️",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「首」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_首",
     "read_audio_key": "hanzi_read_首",
     "read_tts_text": "首都的首，首！"
   },
   {
     "char": "采",
     "pinyin": "cǎi",
+    "pinyin_parts": [
+      "c",
+      "ǎi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3025,12 +5351,21 @@
     "clue_word": "□摘",
     "emoji": "🌷",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「采」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_采",
     "read_audio_key": "hanzi_read_采",
     "read_tts_text": "采摘的采，采！"
   },
   {
     "char": "无",
     "pinyin": "wú",
+    "pinyin_parts": [
+      "wú"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3038,12 +5373,22 @@
     "clue_word": "□比",
     "emoji": "✨",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「无」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_无",
     "read_audio_key": "hanzi_read_无",
     "read_tts_text": "无比的无，无！"
   },
   {
     "char": "树",
     "pinyin": "shù",
+    "pinyin_parts": [
+      "sh",
+      "ù"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3051,12 +5396,21 @@
     "clue_word": "□梢",
     "emoji": "🌳",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「树」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_树",
     "read_audio_key": "hanzi_read_树",
     "read_tts_text": "树梢的树，树！"
   },
   {
     "char": "爱",
     "pinyin": "ài",
+    "pinyin_parts": [
+      "ài"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3064,12 +5418,23 @@
     "clue_word": "关□",
     "emoji": "💖",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「爱」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_爱",
     "read_audio_key": "hanzi_read_爱",
     "read_tts_text": "关爱的爱，爱！"
   },
   {
     "char": "尖",
     "pinyin": "jiān",
+    "pinyin_parts": [
+      "j",
+      "i",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3077,12 +5442,23 @@
     "clue_word": "针□",
     "emoji": "✒️",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「尖」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_尖",
     "read_audio_key": "hanzi_read_尖",
     "read_tts_text": "针尖的尖，尖！"
   },
   {
     "char": "角",
     "pinyin": "jiǎo",
+    "pinyin_parts": [
+      "j",
+      "i",
+      "ǎo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3090,12 +5466,23 @@
     "clue_word": "牛□",
     "emoji": "🐃",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「角」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_角",
     "read_audio_key": "hanzi_read_角",
     "read_tts_text": "牛角的角，角！"
   },
   {
     "char": "亮",
     "pinyin": "liàng",
+    "pinyin_parts": [
+      "l",
+      "i",
+      "àng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3103,12 +5490,22 @@
     "clue_word": "□晶晶",
     "emoji": "✨",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「亮」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_亮",
     "read_audio_key": "hanzi_read_亮",
     "read_tts_text": "亮晶晶的亮，亮！"
   },
   {
     "char": "机",
     "pinyin": "jī",
+    "pinyin_parts": [
+      "j",
+      "ī"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3116,12 +5513,22 @@
     "clue_word": "□器人",
     "emoji": "🤖",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「机」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_机",
     "read_audio_key": "hanzi_read_机",
     "read_tts_text": "机器人的机，机！"
   },
   {
     "char": "台",
     "pinyin": "tái",
+    "pinyin_parts": [
+      "t",
+      "ái"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3129,12 +5536,22 @@
     "clue_word": "阳□",
     "emoji": "🪟",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「台」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_台",
     "read_audio_key": "hanzi_read_台",
     "read_tts_text": "阳台的台，台！"
   },
   {
     "char": "放",
     "pinyin": "fàng",
+    "pinyin_parts": [
+      "f",
+      "àng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3142,12 +5559,21 @@
     "clue_word": "□风筝",
     "emoji": "🪁",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「放」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_放",
     "read_audio_key": "hanzi_read_放",
     "read_tts_text": "放风筝的放，放！"
   },
   {
     "char": "鱼",
     "pinyin": "yú",
+    "pinyin_parts": [
+      "yú"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3155,12 +5581,23 @@
     "clue_word": "金□",
     "emoji": "🐟",
     "svg": "fish",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「鱼」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_鱼",
     "read_audio_key": "hanzi_read_鱼",
     "read_tts_text": "金鱼的鱼，鱼！"
   },
   {
     "char": "朵",
     "pinyin": "duǒ",
+    "pinyin_parts": [
+      "d",
+      "u",
+      "ǒ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3168,12 +5605,22 @@
     "clue_word": "花□",
     "emoji": "🌼",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「朵」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_朵",
     "read_audio_key": "hanzi_read_朵",
     "read_tts_text": "花朵的朵，朵！"
   },
   {
     "char": "美",
     "pinyin": "měi",
+    "pinyin_parts": [
+      "m",
+      "ěi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3181,12 +5628,21 @@
     "clue_word": "□丽",
     "emoji": "🦚",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「美」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_美",
     "read_audio_key": "hanzi_read_美",
     "read_tts_text": "美丽的美，美！"
   },
   {
     "char": "直",
     "pinyin": "zhí",
+    "pinyin_parts": [
+      "zhí"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3194,12 +5650,22 @@
     "clue_word": "笔□",
     "emoji": "📏",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「直」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_直",
     "read_audio_key": "hanzi_read_直",
     "read_tts_text": "笔直的直，直！"
   },
   {
     "char": "呀",
     "pinyin": "ya",
+    "pinyin_parts": [
+      "y",
+      "a"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "轻声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3207,12 +5673,23 @@
     "clue_word": "好□",
     "emoji": "😄",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「呀」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_呀",
     "read_audio_key": "hanzi_read_呀",
     "read_tts_text": "好呀，轻声，呀。"
   },
   {
     "char": "边",
     "pinyin": "biān",
+    "pinyin_parts": [
+      "b",
+      "i",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3220,12 +5697,22 @@
     "clue_word": "河□",
     "emoji": "🏖️",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「边」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_边",
     "read_audio_key": "hanzi_read_边",
     "read_tts_text": "河边的边，边！"
   },
   {
     "char": "呢",
     "pinyin": "ne",
+    "pinyin_parts": [
+      "n",
+      "e"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "轻声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3233,12 +5720,22 @@
     "clue_word": "在哪□",
     "emoji": "❓",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「呢」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_呢",
     "read_audio_key": "hanzi_read_呢",
     "read_tts_text": "在哪呢，轻声，呢。"
   },
   {
     "char": "吗",
     "pinyin": "ma",
+    "pinyin_parts": [
+      "m",
+      "a"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "轻声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3246,12 +5743,22 @@
     "clue_word": "行□",
     "emoji": "🙋",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「吗」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_吗",
     "read_audio_key": "hanzi_read_吗",
     "read_tts_text": "行吗，轻声，吗。"
   },
   {
     "char": "吧",
     "pinyin": "ba",
+    "pinyin_parts": [
+      "b",
+      "a"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "轻声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3259,12 +5766,23 @@
     "clue_word": "走□",
     "emoji": "🚶",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「吧」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_吧",
     "read_audio_key": "hanzi_read_吧",
     "read_tts_text": "走吧，轻声，吧。"
   },
   {
     "char": "加",
     "pinyin": "jiā",
+    "pinyin_parts": [
+      "j",
+      "i",
+      "ā"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 6,
@@ -3272,12 +5790,22 @@
     "clue_word": "□油",
     "emoji": "⛽",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「加」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_加",
     "read_audio_key": "hanzi_read_加",
     "read_tts_text": "加油的加，加！"
   },
   {
     "char": "文",
     "pinyin": "wén",
+    "pinyin_parts": [
+      "w",
+      "én"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3285,12 +5813,21 @@
     "clue_word": "□具",
     "emoji": "✏️",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「文」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_文",
     "read_audio_key": "hanzi_read_文",
     "read_tts_text": "文具的文，文！"
   },
   {
     "char": "次",
     "pinyin": "cì",
+    "pinyin_parts": [
+      "cì"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3298,12 +5835,22 @@
     "clue_word": "第一□",
     "emoji": "🥇",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「次」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_次",
     "read_audio_key": "hanzi_read_次",
     "read_tts_text": "第一次的次，次！"
   },
   {
     "char": "找",
     "pinyin": "zhǎo",
+    "pinyin_parts": [
+      "zh",
+      "ǎo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3311,12 +5858,22 @@
     "clue_word": "寻□",
     "emoji": "🔎",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「找」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_找",
     "read_audio_key": "hanzi_read_找",
     "read_tts_text": "寻找的找，找！"
   },
   {
     "char": "平",
     "pinyin": "píng",
+    "pinyin_parts": [
+      "p",
+      "íng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3324,12 +5881,22 @@
     "clue_word": "□安",
     "emoji": "🕊️",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「平」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_平",
     "read_audio_key": "hanzi_read_平",
     "read_tts_text": "平安的平，平！"
   },
   {
     "char": "办",
     "pinyin": "bàn",
+    "pinyin_parts": [
+      "b",
+      "àn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3337,12 +5904,22 @@
     "clue_word": "□法",
     "emoji": "💡",
     "svg": "",
+    "tip": "先写中间的“力”（横折钩、撇），再点左点、右点。",
+    "parent_hint": "先有力气（力），两边再冒出两滴小汗珠（两点）。",
+    "audio_key": "hanzi_办",
     "read_audio_key": "hanzi_read_办",
-    "read_tts_text": "办法的办，办！"
+    "read_tts_text": "波，岸，办！四声办，办法的办。"
   },
   {
     "char": "让",
     "pinyin": "ràng",
+    "pinyin_parts": [
+      "r",
+      "àng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3350,12 +5927,22 @@
     "clue_word": "礼□",
     "emoji": "🙇",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「让」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_让",
     "read_audio_key": "hanzi_read_让",
     "read_tts_text": "礼让的让，让！"
   },
   {
     "char": "包",
     "pinyin": "bāo",
+    "pinyin_parts": [
+      "b",
+      "āo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3363,12 +5950,22 @@
     "clue_word": "钱□",
     "emoji": "👛",
     "svg": "",
+    "tip": "共 5 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「包」共 5 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_包",
     "read_audio_key": "hanzi_read_包",
     "read_tts_text": "钱包的包，包！"
   },
   {
     "char": "钟",
     "pinyin": "zhōng",
+    "pinyin_parts": [
+      "zh",
+      "ōng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3376,12 +5973,21 @@
     "clue_word": "闹□",
     "emoji": "⏰",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「钟」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_钟",
     "read_audio_key": "hanzi_read_钟",
     "read_tts_text": "闹钟的钟，钟！"
   },
   {
     "char": "元",
     "pinyin": "yuán",
+    "pinyin_parts": [
+      "yuán"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "二声",
+    "stroke_count": 4,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3389,12 +5995,22 @@
     "clue_word": "□宵",
     "emoji": "🪙",
     "svg": "",
+    "tip": "共 4 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「元」共 4 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_元",
     "read_audio_key": "hanzi_read_元",
     "read_tts_text": "元宵的元，元！"
   },
   {
     "char": "洗",
     "pinyin": "xǐ",
+    "pinyin_parts": [
+      "x",
+      "ǐ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3402,12 +6018,22 @@
     "clue_word": "□脸",
     "emoji": "🧼",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「洗」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_洗",
     "read_audio_key": "hanzi_read_洗",
     "read_tts_text": "洗脸的洗，洗！"
   },
   {
     "char": "共",
     "pinyin": "gòng",
+    "pinyin_parts": [
+      "g",
+      "òng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3415,12 +6041,21 @@
     "clue_word": "□享",
     "emoji": "🤲",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「共」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_共",
     "read_audio_key": "hanzi_read_共",
     "read_tts_text": "共享的共，共！"
   },
   {
     "char": "已",
     "pinyin": "yǐ",
+    "pinyin_parts": [
+      "yǐ"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "三声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3428,12 +6063,22 @@
     "clue_word": "早□",
     "emoji": "⏳",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「已」的起笔顺序。",
+    "audio_key": "hanzi_read_已",
     "read_audio_key": "hanzi_read_已",
     "read_tts_text": "早已的已，已！"
   },
   {
     "char": "经",
     "pinyin": "jīng",
+    "pinyin_parts": [
+      "j",
+      "īng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3441,12 +6086,23 @@
     "clue_word": "□过",
     "emoji": "🛤️",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「经」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_经",
     "read_audio_key": "hanzi_read_经",
     "read_tts_text": "经过的经，经！"
   },
   {
     "char": "坐",
     "pinyin": "zuò",
+    "pinyin_parts": [
+      "z",
+      "u",
+      "ò"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3454,12 +6110,22 @@
     "clue_word": "请□",
     "emoji": "🪑",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「坐」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_坐",
     "read_audio_key": "hanzi_read_坐",
     "read_tts_text": "请坐的坐，坐！"
   },
   {
     "char": "要",
     "pinyin": "yào",
+    "pinyin_parts": [
+      "y",
+      "ào"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3467,12 +6133,23 @@
     "clue_word": "需□",
     "emoji": "🙋",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「要」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_要",
     "read_audio_key": "hanzi_read_要",
     "read_tts_text": "需要的要，要！"
   },
   {
     "char": "连",
     "pinyin": "lián",
+    "pinyin_parts": [
+      "l",
+      "i",
+      "án"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3480,12 +6157,22 @@
     "clue_word": "□接",
     "emoji": "🔗",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「连」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_连",
     "read_audio_key": "hanzi_read_连",
     "read_tts_text": "连接的连，连！"
   },
   {
     "char": "百",
     "pinyin": "bǎi",
+    "pinyin_parts": [
+      "b",
+      "ǎi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3493,12 +6180,22 @@
     "clue_word": "□灵鸟",
     "emoji": "🐦",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「百」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_百",
     "read_audio_key": "hanzi_read_百",
     "read_tts_text": "百灵鸟的百，百！"
   },
   {
     "char": "还",
     "pinyin": "hái",
+    "pinyin_parts": [
+      "h",
+      "ái"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3506,12 +6203,22 @@
     "clue_word": "□要",
     "emoji": "➕",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「还」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_还",
     "read_audio_key": "hanzi_read_还",
     "read_tts_text": "还要的还，还！"
   },
   {
     "char": "舌",
     "pinyin": "shé",
+    "pinyin_parts": [
+      "sh",
+      "é"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3519,12 +6226,23 @@
     "clue_word": "□尖",
     "emoji": "👅",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「舌」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_舌",
     "read_audio_key": "hanzi_read_舌",
     "read_tts_text": "舌尖的舌，舌！"
   },
   {
     "char": "点",
     "pinyin": "diǎn",
+    "pinyin_parts": [
+      "d",
+      "i",
+      "ǎn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3532,12 +6250,23 @@
     "clue_word": "雨□",
     "emoji": "💧",
     "svg": "",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「点」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_点",
     "read_audio_key": "hanzi_read_点",
     "read_tts_text": "雨点的点，点！"
   },
   {
     "char": "块",
     "pinyin": "kuài",
+    "pinyin_parts": [
+      "k",
+      "u",
+      "ài"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3545,12 +6274,22 @@
     "clue_word": "一□糖",
     "emoji": "🍬",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「块」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_块",
     "read_audio_key": "hanzi_read_块",
     "read_tts_text": "一块糖的块，块！"
   },
   {
     "char": "非",
     "pinyin": "fēi",
+    "pinyin_parts": [
+      "f",
+      "ēi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3558,12 +6297,22 @@
     "clue_word": "是□",
     "emoji": "⚖️",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「非」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_非",
     "read_audio_key": "hanzi_read_非",
     "read_tts_text": "是非的非，非！"
   },
   {
     "char": "常",
     "pinyin": "cháng",
+    "pinyin_parts": [
+      "ch",
+      "áng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 11,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3571,12 +6320,22 @@
     "clue_word": "非□",
     "emoji": "🌟",
     "svg": "",
+    "tip": "共 11 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「常」共 11 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_常",
     "read_audio_key": "hanzi_read_常",
     "read_tts_text": "非常的常，常！"
   },
   {
     "char": "往",
     "pinyin": "wǎng",
+    "pinyin_parts": [
+      "w",
+      "ǎng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3584,12 +6343,23 @@
     "clue_word": "来□",
     "emoji": "🔁",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「往」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_往",
     "read_audio_key": "hanzi_read_往",
     "read_tts_text": "来往的往，往！"
   },
   {
     "char": "瓜",
     "pinyin": "guā",
+    "pinyin_parts": [
+      "g",
+      "u",
+      "ā"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 5,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3597,12 +6367,22 @@
     "clue_word": "南□",
     "emoji": "🎃",
     "svg": "",
+    "tip": "先平撇，再竖撇，再竖提，里面一点，最后一捺。",
+    "parent_hint": "瓜藤先从上往下垂，里面的小瓜籽点完再拉长捺。",
+    "audio_key": "hanzi_瓜",
     "read_audio_key": "hanzi_read_瓜",
-    "read_tts_text": "南瓜的瓜，瓜！"
+    "read_tts_text": "哥，乌，啊，瓜！一声瓜，西瓜的瓜。"
   },
   {
     "char": "进",
     "pinyin": "jìn",
+    "pinyin_parts": [
+      "j",
+      "ìn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3610,12 +6390,22 @@
     "clue_word": "前□",
     "emoji": "⏩",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「进」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_进",
     "read_audio_key": "hanzi_read_进",
     "read_tts_text": "前进的进，进！"
   },
   {
     "char": "空",
     "pinyin": "kōng",
+    "pinyin_parts": [
+      "k",
+      "ōng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 7,
@@ -3623,12 +6413,22 @@
     "clue_word": "天□",
     "emoji": "🌌",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「空」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_空",
     "read_audio_key": "hanzi_read_空",
     "read_tts_text": "天空的空，空！"
   },
   {
     "char": "病",
     "pinyin": "bìng",
+    "pinyin_parts": [
+      "b",
+      "ìng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3636,12 +6436,21 @@
     "clue_word": "生□",
     "emoji": "🤒",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「病」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_病",
     "read_audio_key": "hanzi_read_病",
     "read_tts_text": "生病的病，病！"
   },
   {
     "char": "医",
     "pinyin": "yī",
+    "pinyin_parts": [
+      "yī"
+    ],
+    "is_whole_syllable": true,
+    "tone_label": "一声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3649,12 +6458,22 @@
     "clue_word": "□生",
     "emoji": "🩺",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「医」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_医",
     "read_audio_key": "hanzi_read_医",
     "read_tts_text": "医生的医，医！"
   },
   {
     "char": "别",
     "pinyin": "bié",
+    "pinyin_parts": [
+      "b",
+      "ié"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3662,12 +6481,22 @@
     "clue_word": "告□",
     "emoji": "👋",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「别」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_别",
     "read_audio_key": "hanzi_read_别",
     "read_tts_text": "告别的别，别！"
   },
   {
     "char": "干",
     "pinyin": "gān",
+    "pinyin_parts": [
+      "g",
+      "ān"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 3,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3675,12 +6504,22 @@
     "clue_word": "□净",
     "emoji": "✨",
     "svg": "",
+    "tip": "共 3 笔，跟着笔顺动画看清每一笔从哪起、往哪收。",
+    "parent_hint": "陪孩子边写边轻声数“一、二、三”，确认「干」的起笔顺序。",
+    "audio_key": "hanzi_read_干",
     "read_audio_key": "hanzi_read_干",
     "read_tts_text": "干净的干，干！"
   },
   {
     "char": "奇",
     "pinyin": "qí",
+    "pinyin_parts": [
+      "q",
+      "í"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3688,12 +6527,22 @@
     "clue_word": "□怪",
     "emoji": "🤨",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「奇」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_奇",
     "read_audio_key": "hanzi_read_奇",
     "read_tts_text": "奇怪的奇，奇！"
   },
   {
     "char": "七",
     "pinyin": "qī",
+    "pinyin_parts": [
+      "q",
+      "ī"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 2,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3701,12 +6550,22 @@
     "clue_word": "□彩",
     "emoji": "7️⃣",
     "svg": "",
+    "tip": "共 2 笔，先看清第 1 笔起点，再找准第 2 笔的位置。",
+    "parent_hint": "先数「七」一共 2 笔，问孩子：两笔是在哪儿挨着或分开的？",
+    "audio_key": "hanzi_read_七",
     "read_audio_key": "hanzi_read_七",
     "read_tts_text": "七彩的七，七！"
   },
   {
     "char": "星",
     "pinyin": "xīng",
+    "pinyin_parts": [
+      "x",
+      "īng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3714,12 +6573,23 @@
     "clue_word": "□空",
     "emoji": "⭐",
     "svg": "star",
+    "tip": "共 9 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「星」共 9 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_星",
     "read_audio_key": "hanzi_read_星",
     "read_tts_text": "星空的星，星！"
   },
   {
     "char": "吓",
     "pinyin": "xià",
+    "pinyin_parts": [
+      "x",
+      "i",
+      "à"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3727,12 +6597,22 @@
     "clue_word": "□一跳",
     "emoji": "😱",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「吓」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_吓",
     "read_audio_key": "hanzi_read_吓",
     "read_tts_text": "吓一跳的吓，吓！"
   },
   {
     "char": "怕",
     "pinyin": "pà",
+    "pinyin_parts": [
+      "p",
+      "à"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3740,12 +6620,22 @@
     "clue_word": "害□",
     "emoji": "😨",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「怕」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_怕",
     "read_audio_key": "hanzi_read_怕",
     "read_tts_text": "害怕的怕，怕！"
   },
   {
     "char": "跟",
     "pinyin": "gēn",
+    "pinyin_parts": [
+      "g",
+      "ēn"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 13,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3753,12 +6643,23 @@
     "clue_word": "□着",
     "emoji": "👣",
     "svg": "",
+    "tip": "共 13 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「跟」共 13 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_跟",
     "read_audio_key": "hanzi_read_跟",
     "read_tts_text": "跟着的跟，跟！"
   },
   {
     "char": "家",
     "pinyin": "jiā",
+    "pinyin_parts": [
+      "j",
+      "i",
+      "ā"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3766,12 +6667,22 @@
     "clue_word": "□庭",
     "emoji": "👨‍👩‍👧",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「家」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_家",
     "read_audio_key": "hanzi_read_家",
     "read_tts_text": "家庭的家，家！"
   },
   {
     "char": "羊",
     "pinyin": "yáng",
+    "pinyin_parts": [
+      "y",
+      "áng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 6,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3779,12 +6690,23 @@
     "clue_word": "绵□",
     "emoji": "🐑",
     "svg": "",
+    "tip": "共 6 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「羊」共 6 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_羊",
     "read_audio_key": "hanzi_read_羊",
     "read_tts_text": "绵羊的羊，羊！"
   },
   {
     "char": "象",
     "pinyin": "xiàng",
+    "pinyin_parts": [
+      "x",
+      "i",
+      "àng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 11,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3792,12 +6714,22 @@
     "clue_word": "□鼻",
     "emoji": "🐘",
     "svg": "elephant",
+    "tip": "共 11 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「象」共 11 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_象",
     "read_audio_key": "hanzi_read_象",
     "read_tts_text": "象鼻的象，象！"
   },
   {
     "char": "都",
     "pinyin": "dōu",
+    "pinyin_parts": [
+      "d",
+      "ōu"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3805,12 +6737,23 @@
     "clue_word": "□是",
     "emoji": "👨‍👩‍👧‍👦",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「都」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_都",
     "read_audio_key": "hanzi_read_都",
     "read_tts_text": "都是的都，都！"
   },
   {
     "char": "捉",
     "pinyin": "zhuō",
+    "pinyin_parts": [
+      "zh",
+      "u",
+      "ō"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 10,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3818,12 +6761,23 @@
     "clue_word": "□虫",
     "emoji": "🦋",
     "svg": "",
+    "tip": "共 10 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「捉」共 10 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_捉",
     "read_audio_key": "hanzi_read_捉",
     "read_tts_text": "捉虫的捉，捉！"
   },
   {
     "char": "条",
     "pinyin": "tiáo",
+    "pinyin_parts": [
+      "t",
+      "i",
+      "áo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 7,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3831,12 +6785,22 @@
     "clue_word": "面□",
     "emoji": "🍜",
     "svg": "",
+    "tip": "共 7 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「条」共 7 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_条",
     "read_audio_key": "hanzi_read_条",
     "read_tts_text": "面条的条，条！"
   },
   {
     "char": "爬",
     "pinyin": "pá",
+    "pinyin_parts": [
+      "p",
+      "á"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3844,12 +6808,22 @@
     "clue_word": "□山",
     "emoji": "🧗",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「爬」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_爬",
     "read_audio_key": "hanzi_read_爬",
     "read_tts_text": "爬山的爬，爬！"
   },
   {
     "char": "姐",
     "pinyin": "jiě",
+    "pinyin_parts": [
+      "j",
+      "iě"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3857,12 +6831,22 @@
     "clue_word": "表□",
     "emoji": "👩",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「姐」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_姐",
     "read_audio_key": "hanzi_read_姐",
     "read_tts_text": "表姐的姐，姐！"
   },
   {
     "char": "您",
     "pinyin": "nín",
+    "pinyin_parts": [
+      "n",
+      "ín"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 11,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3870,12 +6854,22 @@
     "clue_word": "谢谢□",
     "emoji": "🙇",
     "svg": "",
+    "tip": "共 11 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「您」共 11 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_您",
     "read_audio_key": "hanzi_read_您",
     "read_tts_text": "谢谢您的您，您！"
   },
   {
     "char": "草",
     "pinyin": "cǎo",
+    "pinyin_parts": [
+      "c",
+      "ǎo"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 9,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3883,12 +6877,22 @@
     "clue_word": "青□",
     "emoji": "🌿",
     "svg": "grass",
+    "tip": "先草字头，再写中间的日，最后写底下的横和竖。",
+    "parent_hint": "最容易把十字底写歪，最后那一竖要稳稳顶在日字正中间下面。",
+    "audio_key": "hanzi_草",
     "read_audio_key": "hanzi_read_草",
-    "read_tts_text": "青草的草，草！"
+    "read_tts_text": "雌，袄，草！三声草，小草的草。"
   },
   {
     "char": "房",
     "pinyin": "fáng",
+    "pinyin_parts": [
+      "f",
+      "áng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 8,
     "term": "g1s2",
     "term_label": "一下",
     "unit": 8,
@@ -3896,7 +6900,218 @@
     "clue_word": "书□",
     "emoji": "🏠",
     "svg": "",
+    "tip": "共 8 笔，先看笔顺动画记清起笔位置，一笔一笔跟着描。",
+    "parent_hint": "陪孩子先数清「房」共 8 笔，起笔停顿 1 秒再落笔。",
+    "audio_key": "hanzi_read_房",
     "read_audio_key": "hanzi_read_房",
     "read_tts_text": "书房的房，房！"
+  },
+  {
+    "char": "乃",
+    "pinyin": "nǎi",
+    "pinyin_parts": [
+      "n",
+      "ǎi"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 2,
+    "term": "extra",
+    "term_label": "精选",
+    "unit": 0,
+    "word": "乃至",
+    "clue_word": "□至",
+    "emoji": "📜",
+    "svg": "",
+    "tip": "第一笔先写横折折折钩，第二笔再写撇。",
+    "parent_hint": "和“及”正好相反：这里先拐大弯，最后才写撇。",
+    "audio_key": "hanzi_乃",
+    "read_audio_key": "hanzi_read_乃",
+    "read_tts_text": "呢，矮，乃！三声乃，乃是的乃。"
+  },
+  {
+    "char": "九",
+    "pinyin": "jiǔ",
+    "pinyin_parts": [
+      "j",
+      "iǔ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 2,
+    "term": "extra",
+    "term_label": "精选",
+    "unit": 0,
+    "word": "九点钟",
+    "clue_word": "□点钟",
+    "emoji": "9️⃣",
+    "svg": "",
+    "tip": "第一笔先写撇，第二笔再写横折弯钩。",
+    "parent_hint": "先撇再弯钩，不要把横折弯钩抢在最前面哦。",
+    "audio_key": "hanzi_九",
+    "read_audio_key": "hanzi_read_九",
+    "read_tts_text": "鸡，有，九！三声九，九个的九。"
+  },
+  {
+    "char": "写",
+    "pinyin": "xiě",
+    "pinyin_parts": [
+      "x",
+      "iě"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
+    "term": "extra",
+    "term_label": "精选",
+    "unit": 0,
+    "word": "默写",
+    "clue_word": "默□",
+    "emoji": "✍️",
+    "svg": "",
+    "tip": "先宝盖头（点、横钩），再写下面“与”（横、竖折折钩、横）。",
+    "parent_hint": "先盖好小房顶，再在屋檐下面慢慢写字。",
+    "audio_key": "hanzi_写",
+    "read_audio_key": "hanzi_read_写",
+    "read_tts_text": "希，也，写！三声写，写字的写。"
+  },
+  {
+    "char": "及",
+    "pinyin": "jí",
+    "pinyin_parts": [
+      "j",
+      "í"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "二声",
+    "stroke_count": 3,
+    "term": "extra",
+    "term_label": "精选",
+    "unit": 0,
+    "word": "及时",
+    "clue_word": "□时",
+    "emoji": "⏱️",
+    "svg": "",
+    "tip": "第一笔先写长撇，第二笔横折折撇，最后一捺。",
+    "parent_hint": "左边的长撇先滑下来，再拐小弯横折折撇。",
+    "audio_key": "hanzi_及",
+    "read_audio_key": "hanzi_read_及",
+    "read_tts_text": "鸡，姨，及！二声及，及时的及。"
+  },
+  {
+    "char": "必",
+    "pinyin": "bì",
+    "pinyin_parts": [
+      "b",
+      "ì"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 5,
+    "term": "extra",
+    "term_label": "精选",
+    "unit": 0,
+    "word": "必须",
+    "clue_word": "□须",
+    "emoji": "❗",
+    "svg": "",
+    "tip": "先写左点，再卧钩、中间点，然后一撇穿过，最后右点。",
+    "parent_hint": "这个字最容易乱，分两拍：先写“心”字底的弯弯，再一撇穿过去。",
+    "audio_key": "hanzi_必",
+    "read_audio_key": "hanzi_read_必",
+    "read_tts_text": "波，易，必！四声必，必须的必。"
+  },
+  {
+    "char": "母",
+    "pinyin": "mǔ",
+    "pinyin_parts": [
+      "m",
+      "ǔ"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
+    "term": "extra",
+    "term_label": "精选",
+    "unit": 0,
+    "word": "母鸡",
+    "clue_word": "□鸡",
+    "emoji": "🐔",
+    "svg": "",
+    "tip": "先竖折，再横折钩，然后上点、中横、下点。",
+    "parent_hint": "竖折和横折钩先画好，最后才穿过中间那条横。",
+    "audio_key": "hanzi_母",
+    "read_audio_key": "hanzi_read_母",
+    "read_tts_text": "摸，五，母！三声母，妈妈的母。"
+  },
+  {
+    "char": "永",
+    "pinyin": "yǒng",
+    "pinyin_parts": [
+      "y",
+      "ǒng"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "三声",
+    "stroke_count": 5,
+    "term": "extra",
+    "term_label": "精选",
+    "unit": 0,
+    "word": "永远",
+    "clue_word": "□远",
+    "emoji": "♾️",
+    "svg": "",
+    "tip": "先顶上一点，再横竖钩，左边横撇，右边撇捺。",
+    "parent_hint": "先戴小帽子（点），再立柱子（横竖钩），左右慢慢展开。",
+    "audio_key": "hanzi_永",
+    "read_audio_key": "hanzi_read_永",
+    "read_tts_text": "衣，涌，永！三声永，永远的永。"
+  },
+  {
+    "char": "画",
+    "pinyin": "huà",
+    "pinyin_parts": [
+      "h",
+      "u",
+      "à"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "四声",
+    "stroke_count": 8,
+    "term": "extra",
+    "term_label": "精选",
+    "unit": 0,
+    "word": "图画",
+    "clue_word": "图□",
+    "emoji": "🎨",
+    "svg": "",
+    "tip": "先顶上一横，再写中间的田，最后外面竖折和竖封起来。",
+    "parent_hint": "画框最后再包起来：先画里面的田，再围外框。",
+    "audio_key": "hanzi_画",
+    "read_audio_key": "hanzi_read_画",
+    "read_tts_text": "喝，乌，啊，画！四声画，画画的画。"
+  },
+  {
+    "char": "车",
+    "pinyin": "chē",
+    "pinyin_parts": [
+      "ch",
+      "ē"
+    ],
+    "is_whole_syllable": false,
+    "tone_label": "一声",
+    "stroke_count": 4,
+    "term": "extra",
+    "term_label": "精选",
+    "unit": 0,
+    "word": "汽车",
+    "clue_word": "汽□",
+    "emoji": "🚗",
+    "svg": "car",
+    "tip": "先横，再撇折，再横，最后中间一竖贯穿。",
+    "parent_hint": "车厢搭好了，最后再插上中间的车轴（竖）。",
+    "audio_key": "hanzi_车",
+    "read_audio_key": "hanzi_read_车",
+    "read_tts_text": "吃，鹅，车！一声车，小车的车。"
   }
 ]

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { verifyPassword } from '../src/lib/crypto';
-import { GRADE1_GAME_HANZI } from '../src/lib/content';
+import { ALL_GAME_HANZI, ALL_HANZI_ITEMS, GRADE1_GAME_HANZI } from '../src/lib/content';
 import { buildLearnerProgression, computeLevelFromStars } from '../src/lib/progression';
 import { estimateMinutes } from '../src/services/learning';
 import { daysAgoIso } from '../src/lib/time';
@@ -772,7 +772,7 @@ describe('Manman Academy TypeScript Backend API', () => {
     const expected: Record<string, { islands: number; nodes: number }> = {
       sprout_1_3: { islands: 4, nodes: 4 },
       preschool_3_6: { islands: 3, nodes: 11 },
-      primary_low_6_8: { islands: 5, nodes: 56 },
+      primary_low_6_8: { islands: 5, nodes: 70 },
       primary_high_9_12: { islands: 0, nodes: 0 },
       teen_12_15: { islands: 0, nodes: 0 },
     };
@@ -802,7 +802,7 @@ describe('Manman Academy TypeScript Backend API', () => {
       }
       assert.equal(stageNodes.length, exp.nodes, `${stageId} nodes count mismatch`);
     }
-    assert.equal(seenNodeIds.size, 71);
+    assert.equal(seenNodeIds.size, 85);
 
     // Also verify platform CMS strict counts match
     const cms = await req('GET', '/api/platform/cms', undefined, { Cookie: pCk });
@@ -1069,12 +1069,16 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal((wZero.json?.progression as Record<string, unknown>).last_star_reason, 'wrong_at_zero');
   });
 
-  it('ships 300 unique Grade 1 writing-table hanzi for gm_n4 with stats and audio', async () => {
-    assert.equal(GRADE1_GAME_HANZI.length, 300);
-    const s1 = GRADE1_GAME_HANZI.filter((h) => h.term === 'g1s1');
-    const s2 = GRADE1_GAME_HANZI.filter((h) => h.term === 'g1s2');
+  it('ships 309 hanzi (300 G1 + 9 featured) with closed-loop writing->game unlock and print sheet', async () => {
+    assert.equal(ALL_HANZI_ITEMS.length, 309);
+    assert.equal(ALL_GAME_HANZI.length, 309);
+    assert.equal(GRADE1_GAME_HANZI.length, 309);
+    const s1 = ALL_GAME_HANZI.filter((h) => h.term === 'g1s1');
+    const s2 = ALL_GAME_HANZI.filter((h) => h.term === 'g1s2');
+    const extra = ALL_GAME_HANZI.filter((h) => h.term === 'extra');
     assert.equal(s1.length, 100);
     assert.equal(s2.length, 200);
+    assert.equal(extra.length, 9);
 
     const chars = new Set<string>();
     const clues = new Set<string>();
@@ -1082,7 +1086,7 @@ describe('Manman Academy TypeScript Backend API', () => {
     const manifestPath = path.join(repoRoot, 'backend/src/data/audio-manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as { files: Record<string, string> };
 
-    for (const item of GRADE1_GAME_HANZI) {
+    for (const item of ALL_GAME_HANZI) {
       assert.equal(chars.has(item.char), false, `duplicate char: ${item.char}`);
       chars.add(item.char);
       assert.equal(item.word.split(item.char).length - 1, 1, `word must contain char once: ${item.char} -> ${item.word}`);
@@ -1094,11 +1098,16 @@ describe('Manman Academy TypeScript Backend API', () => {
       const mp3Path = path.join(repoRoot, 'frontend/assets/audio', `${item.read_audio_key}.mp3`);
       assert.ok(fs.existsSync(mp3Path), `missing mp3: ${mp3Path}`);
       assert.ok(fs.statSync(mp3Path).size > 1500, `mp3 too small: ${mp3Path}`);
+      const strokePath = path.join(repoRoot, 'frontend/assets/vendor/hanzi-data', `${item.char}.json`);
+      assert.ok(fs.existsSync(strokePath), `missing stroke json: ${strokePath}`);
+      const strokeJson = JSON.parse(fs.readFileSync(strokePath, 'utf-8')) as { strokes?: unknown[]; medians?: unknown[] };
+      assert.ok(Array.isArray(strokeJson.strokes) && strokeJson.strokes.length > 0, `empty strokes: ${item.char}`);
+      assert.ok(Array.isArray(strokeJson.medians) && strokeJson.medians.length > 0, `empty medians: ${item.char}`);
     }
 
     const reg = await req('POST', '/api/family/auth/register', {
       name: '汉字体检家庭',
-      email: 'hanzi300@example.test',
+      email: 'hanzi309@example.test',
       password: 'password123',
       child_name: '小豆子',
       age_stage: 'primary_low_6_8',
@@ -1110,16 +1119,50 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal(b1.status, 200);
     const lid = String((b1.json?.learner as Record<string, unknown>).id);
     const mods = b1.json?.modules as Record<string, unknown>;
-    assert.equal((mods?.game_hanzi as unknown[])?.length, 300);
-    const wm = b1.json?.world_map as { islands: Array<{ id: string; nodes: Array<{ id: string; preview?: string }> }> };
-    assert.equal(wm.islands.length, 5);
-    const totalNodes = wm.islands.reduce((acc, isl) => acc + isl.nodes.length, 0);
-    assert.equal(totalNodes, 56);
-    const gamesIsl = wm.islands.find((i) => i.id === 'games');
-    const gm4 = gamesIsl?.nodes.find((n) => n.id === 'gm_n4');
-    assert.equal(gm4?.preview, '一年级 300 字');
+    assert.equal((mods?.hanzi as unknown[])?.length, 309);
+    assert.equal((mods?.game_hanzi as unknown[])?.length, 309);
+    assert.deepEqual(b1.json?.learned_hanzi_chars, []);
 
-    // Report an attempt for gm_n4:雪 and confirm bootstrap returns aggregated stats
+    type NodeRow = { id: string; preview?: string; unlocked?: boolean; lock_reason?: string; mastered_count?: number };
+    type IslRow = { id: string; sections?: Array<{ id: string }>; nodes: NodeRow[] };
+    const wm1 = b1.json?.world_map as { islands: IslRow[] };
+    assert.equal(wm1.islands.length, 5);
+    assert.equal(wm1.islands.reduce((acc, isl) => acc + isl.nodes.length, 0), 70);
+    const cn1 = wm1.islands.find((i) => i.id === 'chinese');
+    assert.deepEqual((cn1?.sections || []).map((s) => s.id), ['pinyin', 'hanzi', 'hanzi_g1s1', 'hanzi_g1s2']);
+    const gm4Locked = wm1.islands.find((i) => i.id === 'games')?.nodes.find((n) => n.id === 'gm_n4');
+    assert.equal(gm4Locked?.preview, '已学汉字翻翻乐');
+    assert.equal(gm4Locked?.unlocked, false);
+    assert.equal(gm4Locked?.lock_reason, '先在语文岛写字学会至少 4 个字即可解锁');
+
+    // Learn 4 chars in g1s1 unit 1 (not hz_n1!) -> unlocks gm_n4 dynamically
+    for (const ch of ['一', '二', '三', '上']) {
+      const wr = await req('POST', '/api/edu/attempt', {
+        learner_id: lid,
+        module: 'hanzi',
+        item_key: ch,
+        item_label: ch,
+        is_correct: true,
+        independence: 'independent',
+        mistakes_count: 0,
+        response_ms: 1800,
+      }, { Cookie: ck });
+      assert.equal(wr.status, 201);
+    }
+
+    // Also learn 火 (overlaps hz_n1 and hz_s1_u1)
+    await req('POST', '/api/edu/attempt', {
+      learner_id: lid,
+      module: 'hanzi',
+      item_key: '火',
+      item_label: '火',
+      is_correct: true,
+      independence: 'independent',
+      mistakes_count: 0,
+      response_ms: 1800,
+    }, { Cookie: ck });
+
+    // Report an attempt for gm_n4:雪 and confirm bootstrap returns aggregated stats & shared mastery
     const att = await req('POST', '/api/edu/attempt', {
       learner_id: lid,
       module: 'game',
@@ -1133,7 +1176,24 @@ describe('Manman Academy TypeScript Backend API', () => {
     assert.equal(att.status, 201);
 
     const b2 = await req('GET', `/api/edu/bootstrap?learner=${encodeURIComponent(lid)}`, undefined, { Cookie: ck });
+    const learned = (b2.json?.learned_hanzi_chars as string[]) || [];
+    for (const ch of ['一', '二', '三', '上', '火']) {
+      assert.ok(learned.includes(ch), `missing learned char: ${ch}`);
+    }
+    const wm2 = b2.json?.world_map as { islands: IslRow[] };
+    const gm4Unlocked = wm2.islands.find((i) => i.id === 'games')?.nodes.find((n) => n.id === 'gm_n4');
+    assert.equal(gm4Unlocked?.unlocked, true);
+    const cn2 = wm2.islands.find((i) => i.id === 'chinese');
+    assert.equal(cn2?.nodes.find((n) => n.id === 'hz_n1')?.mastered_count, 1);
+    assert.equal(cn2?.nodes.find((n) => n.id === 'hz_s1_u1')?.mastered_count, 5);
+
     const stats = b2.json?.game_hanzi_stats as Record<string, { attempts: number; ok: number; ind_ok: number; mistakes: number }>;
     assert.deepEqual(stats?.['雪'], { attempts: 1, ok: 1, ind_ok: 1, mistakes: 0 });
+
+    // Verify print sheet supports newly added Grade 1 characters
+    const psRes = await req('GET', `/api/edu/print-sheet?learner=${encodeURIComponent(lid)}&chars=${encodeURIComponent('雪,坐')}`, undefined, { Cookie: ck });
+    assert.equal(psRes.status, 200);
+    assert.ok(psRes.text.includes('雪'));
+    assert.ok(psRes.text.includes('坐'));
   });
 });

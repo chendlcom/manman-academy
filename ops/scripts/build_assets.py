@@ -39,8 +39,21 @@ def _load_audio_specs() -> list[dict[str, str]]:
 
 
 def _load_hanzi_chars() -> list[str]:
+    chars: list[str] = []
+    seen: set[str] = set()
     data = json.loads(CURRICULUM_JSON.read_text(encoding="utf-8"))
-    return [str(h["char"]) for h in data.get("HANZI_ITEMS") or []]
+    for h in data.get("HANZI_ITEMS") or []:
+        ch = str(h.get("char") or "").strip()
+        if ch and ch not in seen:
+            chars.append(ch)
+            seen.add(ch)
+    if GRADE1_HANZI_JSON.is_file():
+        for h in json.loads(GRADE1_HANZI_JSON.read_text(encoding="utf-8")):
+            ch = str(h.get("char") or "").strip()
+            if ch and ch not in seen:
+                chars.append(ch)
+                seen.add(ch)
+    return chars
 
 HANZI_WRITER_URL = "https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"
 HANZI_DATA_URL = "https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/{encoded}.json"
@@ -69,28 +82,55 @@ def _download_file(url: str, dest: Path, min_bytes: int = 100, retries: int = 3)
     return False
 
 
+def _validate_hanzi_json(path: Path) -> bool:
+    try:
+        parsed = json.loads(path.read_text(encoding="utf-8"))
+        return (
+            isinstance(parsed, dict)
+            and isinstance(parsed.get("strokes"), list)
+            and len(parsed["strokes"]) > 0
+            and isinstance(parsed.get("medians"), list)
+            and len(parsed["medians"]) > 0
+        )
+    except (json.JSONDecodeError, OSError):
+        return False
+
+
 def download_hanzi_assets() -> tuple[bool, int, list[str]]:
     VENDOR_DIR.mkdir(parents=True, exist_ok=True)
     HANZI_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     writer_ok = _download_file(HANZI_WRITER_URL, VENDOR_DIR / "hanzi-writer.min.js", min_bytes=10_000)
+    chars = _load_hanzi_chars()
     ok_count = 0
     failed: list[str] = []
-    for item in json.loads(CURRICULUM_JSON.read_text(encoding="utf-8")).get("HANZI_ITEMS") or []:
-        ch = item["char"]
+    to_fetch: list[str] = []
+
+    for ch in chars:
+        dest = HANZI_DATA_DIR / f"{ch}.json"
+        if dest.is_file() and dest.stat().st_size >= 50 and _validate_hanzi_json(dest):
+            ok_count += 1
+        else:
+            to_fetch.append(ch)
+
+    def _fetch_one(ch: str) -> tuple[str, bool]:
         encoded = urllib.parse.quote(ch, safe="")
         url = HANZI_DATA_URL.format(encoded=encoded)
         dest = HANZI_DATA_DIR / f"{ch}.json"
         if _download_file(url, dest, min_bytes=50):
-            try:
-                parsed = json.loads(dest.read_text(encoding="utf-8"))
-                if isinstance(parsed, dict) and "strokes" in parsed:
-                    ok_count += 1
-                    continue
-            except (json.JSONDecodeError, OSError):
-                pass
+            if _validate_hanzi_json(dest):
+                return ch, True
             dest.unlink(missing_ok=True)
-        failed.append(ch)
+        return ch, False
+
+    if to_fetch:
+        print(f"[build_assets] Downloading {len(to_fetch)}/{len(chars)} hanzi-data JSON files...")
+        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+            for ch, ok in ex.map(_fetch_one, to_fetch):
+                if ok:
+                    ok_count += 1
+                else:
+                    failed.append(ch)
     return writer_ok, ok_count, failed
 
 

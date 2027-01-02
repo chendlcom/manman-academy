@@ -170,6 +170,10 @@ const state = {
   hanziUsedHint: false,
   hanziStartMs: 0,
   hanziDone: new Set(),
+  learnedHanziChars: new Set(),
+  hanziUnitAllItems: [],
+  hanziGroupIdx: 0,
+  charPickerScope: 'all',
   hanziRenderToken: 0,
   writer: null,
   pinyinTargetSide: 'left',
@@ -1252,6 +1256,24 @@ function openNode(islandId, nodeId) {
     state.hanziMistakes = 0;
     state.hanziUsedHint = false;
     state.hanziStartMs = Date.now();
+    if (items.length > 5) {
+      state.hanziUnitAllItems = items;
+      const totalGroups = Math.ceil(items.length / 4);
+      let pickGroup = 0;
+      for (let g = 0; g < totalGroups; g += 1) {
+        const chunk = items.slice(g * 4, g * 4 + 4);
+        if (chunk.some((it) => !state.hanziDone.has(it.char))) {
+          pickGroup = g;
+          break;
+        }
+      }
+      state.hanziGroupIdx = pickGroup;
+      state.sessionItems = items.slice(pickGroup * 4, pickGroup * 4 + 4);
+    } else {
+      state.hanziUnitAllItems = [];
+      state.hanziGroupIdx = 0;
+    }
+    state.sessionIdx = 0;
     const curr = state.sessionItems[0];
     setMascot('guide', curr ? `先听「${curr.char}」拼读和笔顺！` : '看右边发光小手画一画！', curr ? curr.audio_key : 'guide_hanzi');
     playAudio(curr ? curr.audio_key : 'guide_hanzi');
@@ -1327,13 +1349,20 @@ function markSessionItemDone(idx, wasIndependent) {
 function showNodeCelebrate(earnedStars = 3) {
   const isl = getIsland(state.islandId);
   const node = getNode(state.islandId, state.nodeId);
+  const hasNextHanziGroup = state.activeModule === 'hanzi'
+    && state.hanziUnitAllItems.length > 5
+    && (state.hanziGroupIdx + 1) * 4 < state.hanziUnitAllItems.length;
   let nextNode = null;
-  if (isl) {
-    const visible = getVisibleIslandNodes(isl);
-    const idx = visible.findIndex((n) => n.id === state.nodeId);
-    if (idx >= 0 && idx + 1 < visible.length) nextNode = visible[idx + 1];
+  if (hasNextHanziGroup) {
+    state.celebrateNextNode = { islandId: state.islandId, nodeId: state.nodeId, groupIdx: state.hanziGroupIdx + 1 };
+  } else {
+    if (isl) {
+      const visible = getVisibleIslandNodes(isl);
+      const idx = visible.findIndex((n) => n.id === state.nodeId);
+      if (idx >= 0 && idx + 1 < visible.length) nextNode = visible[idx + 1];
+    }
+    state.celebrateNextNode = nextNode ? { islandId: state.islandId, nodeId: nextNode.id } : null;
   }
-  state.celebrateNextNode = nextNode ? { islandId: state.islandId, nodeId: nextNode.id } : null;
 
   playVictoryChord();
   burstFX(window.innerWidth / 2, window.innerHeight * 0.36, 60);
@@ -1341,12 +1370,19 @@ function showNodeCelebrate(earnedStars = 3) {
   $('#celebrateStars').textContent = starIcons(earnedStars, 3);
   const ndLbl = node ? (I18N ? I18N.nodeTitle(node.id, node.title) : node.title) : L('本关', 'Lesson');
   const nextLbl = nextNode ? (I18N ? I18N.nodeTitle(nextNode.id, nextNode.title) : nextNode.title) : '';
-  $('#celebrateTitle').textContent = L(`「${ndLbl}」通关啦！`, `${ndLbl} Complete!`);
-  $('#celebrateSub').textContent = nextNode
-    ? L(`获得 ${earnedStars} 颗星！下一关「${nextLbl}」`, `Earned ${earnedStars} star(s)! Next: ${nextLbl}`)
-    : L(`获得 ${earnedStars} 颗星！这一岛的关卡都亮起来啦！`, `Earned ${earnedStars} star(s)! Island cleared!`);
-  $('#celebrateNextBtn').textContent = nextNode ? L('下一节点 ▶', 'Next Lesson ▶') : L('返回主岛 🌍', 'Back to Map 🌍');
-  const audioKey = nextNode ? 'quest_station_done' : 'quest_all_done';
+  if (hasNextHanziGroup) {
+    const totalG = Math.ceil(state.hanziUnitAllItems.length / 4);
+    $('#celebrateTitle').textContent = L(`第 ${state.hanziGroupIdx + 1} 组完成啦！`, `Group ${state.hanziGroupIdx + 1} Complete!`);
+    $('#celebrateSub').textContent = L(`获得 ${earnedStars} 颗星！继续第 ${state.hanziGroupIdx + 2}/${totalG} 组，新字同步解锁游戏岛`, `Earned ${earnedStars} star(s)! Next: Group ${state.hanziGroupIdx + 2}/${totalG}`);
+    $('#celebrateNextBtn').textContent = L('下一组 4 字 ▶', 'Next 4 Chars ▶');
+  } else {
+    $('#celebrateTitle').textContent = L(`「${ndLbl}」通关啦！`, `${ndLbl} Complete!`);
+    $('#celebrateSub').textContent = nextNode
+      ? L(`获得 ${earnedStars} 颗星！下一关「${nextLbl}」`, `Earned ${earnedStars} star(s)! Next: ${nextLbl}`)
+      : L(`获得 ${earnedStars} 颗星！这一岛的关卡都亮起来啦！`, `Earned ${earnedStars} star(s)! Island cleared!`);
+    $('#celebrateNextBtn').textContent = nextNode ? L('下一节点 ▶', 'Next Lesson ▶') : L('返回主岛 🌍', 'Back to Map 🌍');
+  }
+  const audioKey = (hasNextHanziGroup || nextNode) ? 'quest_station_done' : 'quest_all_done';
   state.lastAudioKey = audioKey;
   playAudio(audioKey);
   $('#celebrateModalScrim').classList.remove('hidden');
@@ -1599,6 +1635,8 @@ function renderIslandMap(islandId) {
       state.activeModule = secNode?.module || (islandId === 'chinese' ? sec : (sec === 'direction' ? 'direction' : 'math'));
       const secGuides = {
         hanzi: ['来选一关练写字吧！', 'guide_hanzi'],
+        hanzi_g1s1: ['来选一关练一年级写字吧！', 'guide_hanzi'],
+        hanzi_g1s2: ['来选一关练一年级写字吧！', 'guide_hanzi'],
         pinyin: ['来选一关听拼音吧！', 'guide_pinyin'],
         listen: ['竖起小耳朵听线索猜一猜！', 'guide_listen'],
         number_sense: ['用手指点数或比一比大小吧！', 'guide_number_sense'],
@@ -1752,6 +1790,22 @@ function renderHanzi() {
   const item = list[state.sessionIdx % list.length];
   if (!item) return;
 
+  const hasGroups = state.hanziUnitAllItems.length > 5;
+  const totalGroups = hasGroups ? Math.ceil(state.hanziUnitAllItems.length / 4) : 0;
+  const groupBarHTML = hasGroups
+    ? `<div class="hz-group-bar">
+        <span class="hz-group-label">${L(`第 ${state.hanziGroupIdx + 1}/${totalGroups} 组`, `Set ${state.hanziGroupIdx + 1}/${totalGroups}`)}</span>
+        <div class="hz-group-btns">
+          ${Array.from({ length: totalGroups }, (_, gi) => {
+            const chunk = state.hanziUnitAllItems.slice(gi * 4, gi * 4 + 4);
+            const allDone = chunk.length > 0 && chunk.every((it) => state.hanziDone.has(it.char));
+            const cls = ['hz-group-btn', gi === state.hanziGroupIdx ? 'active' : '', allDone ? 'done' : ''].filter(Boolean).join(' ');
+            return `<button class="${cls}" data-hz-group="${gi}" type="button">${gi + 1}</button>`;
+          }).join('')}
+        </div>
+      </div>`
+    : '';
+
   $('#stage').innerHTML = `
     <div class="game-panel">
       ${playMergedBarHTML(`
@@ -1762,6 +1816,7 @@ function renderHanzi() {
 
       <div class="hanzi-layout">
         <div class="hanzi-side">
+          ${groupBarHTML}
           <div class="node-char-strip">
             ${list.map((h, i) => (
               `<button class="node-char-chip ${i === state.sessionIdx ? 'active' : ''} ${state.sessionDone.has(i) || state.hanziDone.has(h.char) ? 'done' : ''}" data-node-hz="${i}" type="button">
@@ -1813,6 +1868,19 @@ function renderHanzi() {
   };
   $('#hzReplayStepBtn').onclick = () => { unlockAudio(); startHanziStep(state.hanziStep); };
 
+  document.querySelectorAll('[data-hz-group]').forEach((btn) => {
+    btn.onclick = () => {
+      unlockAudio();
+      const gi = Number(btn.dataset.hzGroup);
+      if (Number.isNaN(gi) || gi === state.hanziGroupIdx) return;
+      state.hanziGroupIdx = gi;
+      state.sessionItems = state.hanziUnitAllItems.slice(gi * 4, gi * 4 + 4);
+      state.sessionIdx = 0;
+      state.sessionDone = new Set();
+      state.sessionFinished = false;
+      startHanziStep('demo');
+    };
+  });
   document.querySelectorAll('[data-node-hz]').forEach((btn) => {
     btn.onclick = () => {
       unlockAudio();
@@ -1833,28 +1901,90 @@ function renderHanzi() {
   if (state.hanziStep !== 'demo') triggerGhostHand('hanzi');
 }
 
-function openCharPicker() {
-  const list = state.data.modules.hanzi || [];
-  $('#charPickerGrid').innerHTML = list.map((h, i) => (
-    `<button class="char-tile ${state.hanziDone.has(h.char) ? 'done' : ''}" data-pick-hz="${i}" type="button">${esc(h.char)}</button>`
+function openHanziCharLesson(ch) {
+  const isl = getIsland('chinese');
+  const nodes = isl?.nodes || [];
+  const targetNode = nodes.find((n) => (n.section === 'hanzi_g1s1' || n.section === 'hanzi_g1s2') && (n.item_keys || []).includes(ch))
+    || nodes.find((n) => n.section === 'hanzi' && (n.item_keys || []).includes(ch));
+  if (!targetNode) return false;
+  state.islandSections.chinese = targetNode.section;
+  openNode('chinese', targetNode.id);
+  if (state.hanziUnitAllItems.length > 5) {
+    const fullIdx = state.hanziUnitAllItems.findIndex((x) => x.char === ch);
+    if (fullIdx >= 0) {
+      const gIdx = Math.floor(fullIdx / 4);
+      state.hanziGroupIdx = gIdx;
+      state.sessionItems = state.hanziUnitAllItems.slice(gIdx * 4, gIdx * 4 + 4);
+      state.sessionIdx = fullIdx % 4;
+      state.sessionDone = new Set();
+      state.sessionFinished = false;
+      startHanziStep('demo');
+    }
+  } else {
+    const pos = state.sessionItems.findIndex((x) => x.char === ch);
+    if (pos >= 0) {
+      state.sessionIdx = pos;
+      startHanziStep('demo');
+    }
+  }
+  return true;
+}
+
+function getFeaturedHanziCharSet() {
+  const isl = getIsland('chinese');
+  const set = new Set();
+  for (const n of (isl?.nodes || [])) {
+    if (n.section === 'hanzi') {
+      for (const k of (n.item_keys || [])) set.add(String(k));
+    }
+  }
+  return set;
+}
+
+function renderCharPicker() {
+  const all = state.data.modules.hanzi || [];
+  const gameMeta = new Map((state.data.modules.game_hanzi || []).map((g) => [g.char, g]));
+  const featSet = getFeaturedHanziCharSet();
+  const s1List = all.filter((h) => gameMeta.get(h.char)?.term === 'g1s1');
+  const s2List = all.filter((h) => gameMeta.get(h.char)?.term === 'g1s2');
+  const featList = all.filter((h) => featSet.has(h.char));
+  const scope = state.charPickerScope || 'all';
+  const list = scope === 'featured' ? featList : (scope === 'g1s1' ? s1List : (scope === 'g1s2' ? s2List : all));
+  const tabsEl = $('#charPickerTabs');
+  if (tabsEl) {
+    const learnedCnt = list.filter((h) => state.hanziDone.has(h.char)).length;
+    const tabs = [
+      { id: 'all', label: L(`全部(${all.length})`, `All(${all.length})`) },
+      { id: 'featured', label: L(`精选(${featList.length})`, `Featured(${featList.length})`) },
+      { id: 'g1s1', label: L(`一上(${s1List.length})`, `G1A(${s1List.length})`) },
+      { id: 'g1s2', label: L(`一下(${s2List.length})`, `G1B(${s2List.length})`) },
+    ];
+    tabsEl.innerHTML = `
+      <div class="char-picker-tab-row">
+        ${tabs.map((t) => `<button class="char-picker-tab ${scope === t.id ? 'active' : ''}" data-cp-scope="${t.id}" type="button">${esc(t.label)}</button>`).join('')}
+      </div>
+      <span class="char-picker-stat">${L(`已写会 ${learnedCnt}/${list.length}`, `${learnedCnt}/${list.length} learned`)}</span>`;
+    tabsEl.querySelectorAll('[data-cp-scope]').forEach((b) => {
+      b.onclick = () => {
+        state.charPickerScope = b.dataset.cpScope || 'all';
+        renderCharPicker();
+      };
+    });
+  }
+  $('#charPickerGrid').innerHTML = list.map((h) => (
+    `<button class="char-tile ${state.hanziDone.has(h.char) ? 'done' : ''}" data-pick-hz-ch="${esc(h.char)}" type="button">${esc(h.char)}</button>`
   )).join('');
-  $('#charPickerGrid').querySelectorAll('[data-pick-hz]').forEach((b) => {
+  $('#charPickerGrid').querySelectorAll('[data-pick-hz-ch]').forEach((b) => {
     b.onclick = () => {
-      const picked = list[Number(b.dataset.pickHz)];
+      const ch = b.dataset.pickHzCh;
       $('#charModalScrim').classList.add('hidden');
-      if (!picked) return;
-      const isl = getIsland('chinese');
-      const targetNode = (isl?.nodes || []).find((n) => n.section === 'hanzi' && (n.item_keys || []).includes(picked.char));
-      if (targetNode) {
-        openNode('chinese', targetNode.id);
-        const pos = state.sessionItems.findIndex((x) => x.char === picked.char);
-        if (pos >= 0) {
-          state.sessionIdx = pos;
-          startHanziStep('demo');
-        }
-      }
+      if (ch) openHanziCharLesson(ch);
     };
   });
+}
+
+function openCharPicker() {
+  renderCharPicker();
   $('#charModalScrim').classList.remove('hidden');
 }
 
@@ -1950,6 +2080,7 @@ function mountHanziWriter(item) {
         }, 1200);
       } else {
         state.hanziDone.add(item.char);
+        if (!isSimulatingChild()) state.learnedHanziChars.add(item.char);
         state.streak += 1;
         addStar(false, rect.left + rect.width / 2, rect.top + rect.height / 2);
         playVictoryChord();
@@ -3409,29 +3540,80 @@ function gameRoundRight(gs, node, key, label, fxRect) {
   });
 }
 
-function getGameHanziPool(scope = 'all') {
+function getRawGameHanziAll() {
   const raw = state.data?.modules?.game_hanzi;
-  let all = Array.isArray(raw) && raw.length ? raw : [];
-  if (!all.length) {
-    const lookup = buildItemLookup('hanzi');
-    all = [
-      { char: '火', term: 'g1s1', term_label: '一上', word: '火山', clue_word: '□山', emoji: '🔥', svg: 'hz_fire' },
-      { char: '水', term: 'g1s1', term_label: '一上', word: '喝水', clue_word: '喝□', emoji: '💧', svg: 'hz_water' },
-      { char: '山', term: 'g1s1', term_label: '一上', word: '高山', clue_word: '高□', emoji: '⛰️', svg: 'mountain' },
-      { char: '云', term: 'g1s1', term_label: '一上', word: '白云', clue_word: '白□', emoji: '☁️', svg: 'hz_cloud' },
-    ].map((m) => {
-      const hz = lookup.get(m.char);
-      return {
-        ...m,
-        pinyin: hz?.pinyin || '',
-        read_audio_key: hz?.read_audio_key || hz?.audio_key || '',
-        read_tts_text: hz?.read_tts_text || `${m.word}的${m.char}，${m.char}！`,
-      };
-    });
+  if (Array.isArray(raw) && raw.length) return raw;
+  const lookup = buildItemLookup('hanzi');
+  return [
+    { char: '火', term: 'g1s1', term_label: '一上', word: '火山', clue_word: '□山', emoji: '🔥', svg: 'hz_fire' },
+    { char: '水', term: 'g1s1', term_label: '一上', word: '喝水', clue_word: '喝□', emoji: '💧', svg: 'hz_water' },
+    { char: '山', term: 'g1s1', term_label: '一上', word: '高山', clue_word: '高□', emoji: '⛰️', svg: 'mountain' },
+    { char: '云', term: 'g1s1', term_label: '一上', word: '白云', clue_word: '白□', emoji: '☁️', svg: 'hz_cloud' },
+  ].map((m) => {
+    const hz = lookup.get(m.char);
+    return {
+      ...m,
+      pinyin: hz?.pinyin || '',
+      read_audio_key: hz?.read_audio_key || hz?.audio_key || '',
+      read_tts_text: hz?.read_tts_text || `${m.word}的${m.char}，${m.char}！`,
+    };
+  });
+}
+
+function getUnlockedGameHanzi(scope = 'all') {
+  const all = getRawGameHanziAll();
+  const learnedSet = state.learnedHanziChars || new Set();
+  const learned = all.filter((it) => learnedSet.has(it.char));
+  const previewFullPool = isGuardianLearner() && learned.length < 4;
+
+  let basePool = [];
+  let paddedFromStarter = false;
+  if (previewFullPool) {
+    basePool = all;
+  } else if (learned.length >= 4) {
+    basePool = learned;
+  } else {
+    basePool = [...learned];
+    const seen = new Set(basePool.map((it) => it.char));
+    for (const ch of ['火', '水', '山', '云']) {
+      if (basePool.length >= 4) break;
+      if (seen.has(ch)) continue;
+      const found = all.find((it) => it.char === ch);
+      if (found) {
+        basePool.push(found);
+        seen.add(ch);
+      }
+    }
+    paddedFromStarter = basePool.length > learned.length;
   }
-  if (scope === 'g1s1') return all.filter((it) => it.term === 'g1s1');
-  if (scope === 'g1s2') return all.filter((it) => it.term === 'g1s2');
-  return all;
+
+  const s1List = basePool.filter((it) => it.term === 'g1s1');
+  const s2List = basePool.filter((it) => it.term === 'g1s2');
+  let pool = basePool;
+  let effectiveScope = 'all';
+  if (scope === 'g1s1' && s1List.length >= 4) {
+    pool = s1List;
+    effectiveScope = 'g1s1';
+  } else if (scope === 'g1s2' && s2List.length >= 4) {
+    pool = s2List;
+    effectiveScope = 'g1s2';
+  }
+
+  return {
+    pool,
+    basePool,
+    allTotal: all.length,
+    unlockedTotal: learned.length,
+    s1Unlocked: s1List.length,
+    s2Unlocked: s2List.length,
+    effectiveScope,
+    paddedFromStarter,
+    previewFullPool,
+  };
+}
+
+function getGameHanziPool(scope = 'all') {
+  return getUnlockedGameHanzi(scope).pool;
 }
 
 function getGameHanziMasteredCount(pool) {
@@ -3444,7 +3626,7 @@ function getGameHanziMasteredCount(pool) {
 
 function pickHanziGameBatch(scope = 'all', lastChars = []) {
   const pool = getGameHanziPool(scope);
-  if (pool.length <= 4) return pool.slice(0, 4);
+  if (pool.length <= 4) return shuffleArr(pool.slice(0, 4));
   const lastSet = new Set(lastChars);
   const weak = [];
   const fresh = [];
@@ -3521,26 +3703,33 @@ function renderClueWordHTML(item, isMatched) {
 }
 
 function gameHanziControlsHTML(gs, showShuffle) {
-  const allCnt = getGameHanziPool('all').length;
-  const s1Cnt = getGameHanziPool('g1s1').length;
-  const s2Cnt = getGameHanziPool('g1s2').length;
-  const curScope = gs.scope || state.gameHanziScope || 'all';
-  const curPool = getGameHanziPool(curScope);
-  const mastered = getGameHanziMasteredCount(curPool);
+  const info = getUnlockedGameHanzi(gs.scope || state.gameHanziScope || 'all');
+  const curScope = info.effectiveScope;
   const tabs = [
-    { id: 'all', label: L(`全部(${allCnt})`, `All(${allCnt})`) },
-    { id: 'g1s1', label: L(`一上(${s1Cnt})`, `G1A(${s1Cnt})`) },
-    { id: 'g1s2', label: L(`一下(${s2Cnt})`, `G1B(${s2Cnt})`) },
-  ].filter((t) => (t.id === 'all' ? allCnt > 0 : getGameHanziPool(t.id).length > 0));
+    {
+      id: 'all',
+      locked: false,
+      label: info.previewFullPool
+        ? L(`试玩全库(${info.allTotal})`, `Preview(${info.allTotal})`)
+        : L(`已学(${info.basePool.length})`, `Learned(${info.basePool.length})`),
+    },
+    { id: 'g1s1', locked: info.s1Unlocked < 4, label: L(`一上(${info.s1Unlocked})`, `G1A(${info.s1Unlocked})`) },
+    { id: 'g1s2', locked: info.s2Unlocked < 4, label: L(`一下(${info.s2Unlocked})`, `G1B(${info.s2Unlocked})`) },
+  ];
+  const progressText = info.previewFullPool
+    ? L(`🔓 试玩 ${info.allTotal} 字`, `🔓 Preview ${info.allTotal}`)
+    : L(`已解锁 ${info.unlockedTotal}/${info.allTotal}`, `${info.unlockedTotal}/${info.allTotal}`);
   const actionBtn = showShuffle
-    ? `<button class="big-btn compact-btn gm-hz-action" id="gmShuffleBtn" type="button">🔀 ${L('换一组', 'New 4')}</button>`
+    ? (info.pool.length > 4
+      ? `<button class="big-btn compact-btn gm-hz-action" id="gmShuffleBtn" type="button">🔀 ${L('换一组', 'New 4')}</button>`
+      : `<button class="big-btn compact-btn gm-hz-action" id="gmLearnMoreBtn" type="button">🖌️ ${L('学更多字', 'Learn More')}</button>`)
     : `<button class="big-btn primary compact-btn gm-hz-action" id="gmCheckPlayBtn" type="button">🔊 ${L('再听一次', 'Replay')}</button>`;
   return `
     <div class="gm-hanzi-controls">
-      ${tabs.length > 1 ? `<div class="gm-scope-tabs" role="tablist" aria-label="${esc(L('字库范围', 'Word bank'))}">
-        ${tabs.map((t) => `<button class="gm-scope-tab ${curScope === t.id ? 'active' : ''}" data-hz-scope="${t.id}" type="button">${esc(t.label)}</button>`).join('')}
-      </div>` : ''}
-      <span class="gm-progress-pill">${L(`已认 ${mastered}/${curPool.length}`, `${mastered}/${curPool.length}`)}</span>
+      <div class="gm-scope-tabs" role="tablist" aria-label="${esc(L('已学字库范围', 'Unlocked word bank'))}">
+        ${tabs.map((t) => `<button class="gm-scope-tab ${curScope === t.id ? 'active' : ''} ${t.locked ? 'is-locked' : ''}" data-hz-scope="${t.id}" data-hz-locked="${t.locked ? '1' : '0'}" type="button">${esc(t.label)}</button>`).join('')}
+      </div>
+      <span class="gm-progress-pill">${esc(progressText)}</span>
       ${actionBtn}
     </div>`;
 }
@@ -3549,6 +3738,10 @@ function bindGameHanziControls(node) {
   document.querySelectorAll('[data-hz-scope]').forEach((btn) => {
     btn.onclick = () => {
       unlockAudio();
+      if (btn.dataset.hzLocked === '1') {
+        showToast(L('先去语文岛学满 4 个该册汉字就能专项玩啦！', 'Learn 4 chars in that book on Chinese Island first!'));
+        return;
+      }
       const nextScope = btn.dataset.hzScope || 'all';
       if (state.gameHanziScope === nextScope) return;
       state.gameHanziScope = nextScope;
@@ -3564,6 +3757,13 @@ function bindGameHanziControls(node) {
       clearGameTimers();
       initMiniGame(node);
       renderMiniGame();
+    };
+  }
+  const learnMoreBtn = $('#gmLearnMoreBtn');
+  if (learnMoreBtn) {
+    learnMoreBtn.onclick = () => {
+      unlockAudio();
+      openIsland('chinese', 'hanzi_g1s1');
     };
   }
 }
@@ -3663,7 +3863,9 @@ function initMiniGame(node, opts = {}) {
     setMascot('guide', '给小火箭充能量，凑满 10 起飞！', 'guide_game_play');
     playAudio('guide_game_play');
   } else if (gType === 'memory_hanzi') {
-    const scope = state.gameHanziScope || 'all';
+    const unlockedInfo = getUnlockedGameHanzi(state.gameHanziScope || 'all');
+    const scope = unlockedInfo.effectiveScope;
+    state.gameHanziScope = scope;
     const reuse = Array.isArray(opts.reuseBatch) && opts.reuseBatch.length === 4 ? opts.reuseBatch : null;
     const meta = (reuse || pickHanziGameBatch(scope, state.gameHanziLastBatch)).map((m) => ({ ...m }));
     state.gameHanziLastBatch = meta.map((m) => m.char);
@@ -3699,6 +3901,7 @@ function initMiniGame(node, opts = {}) {
     state.gameState = {
       type: gType,
       scope,
+      previewFullPool: unlockedInfo.previewFullPool,
       batch: meta,
       deck: shuffleArr(deck),
       flipped: [],
@@ -3763,25 +3966,40 @@ function renderMiniGame() {
     const r = gs.report;
     const req = node.requires;
     const weakLabels = r.weak.map((w) => w.label).join('、');
-    const weakHTML = r.weak.length && req
-      ? `<div class="report-weak-box">
-           <div>建议回到「${esc(req.label)}」再练练：${esc(weakLabels)}</div>
-           <button class="btn-action secondary compact-btn" id="gmReviewReqBtn" type="button">去复习「${esc(req.label)}」</button>
-         </div>`
-      : '';
     const isHanziMem = gs.type === 'memory_hanzi';
-    const scopePool = isHanziMem ? getGameHanziPool(gs.scope || 'all') : [];
+    const unlockedInfo = isHanziMem ? getUnlockedGameHanzi(gs.scope || 'all') : null;
+    const scopePool = unlockedInfo ? unlockedInfo.pool : [];
     const scopeMastered = isHanziMem ? getGameHanziMasteredCount(scopePool) : 0;
-    const scopeName = gs.scope === 'g1s1'
-      ? L('一年级上册', 'Grade 1A')
-      : (gs.scope === 'g1s2' ? L('一年级下册', 'Grade 1B') : L('一年级汉字', 'Grade 1 Hanzi'));
-    const hanziProgressHTML = isHanziMem
-      ? `<div class="gm-report-progress">${L(`${scopeName}已点亮 ${scopeMastered}/${scopePool.length} 字`, `${scopeName}: ${scopeMastered}/${scopePool.length} mastered`)}</div>`
+    const weakHTML = r.weak.length
+      ? (isHanziMem
+        ? `<div class="report-weak-box">
+             <div>${L('建议回语文岛再写一写：', 'Practice writing on Chinese Island: ')}${esc(weakLabels)}</div>
+             <div class="report-weak-btns">
+               ${r.weak.map((w) => `<button class="btn-action secondary compact-btn" data-jump-hz="${esc(w.key)}" type="button">${L(`去写「${w.key}」`, `Write "${w.key}"`)}</button>`).join('')}
+             </div>
+           </div>`
+        : (req
+          ? `<div class="report-weak-box">
+               <div>建议回到「${esc(req.label)}」再练练：${esc(weakLabels)}</div>
+               <button class="btn-action secondary compact-btn" id="gmReviewReqBtn" type="button">去复习「${esc(req.label)}」</button>
+             </div>`
+          : ''))
       : '';
-    const reportActionsHTML = isHanziMem
-      ? `<button class="btn-action primary" id="gmNextBatchBtn" type="button">${L('下一组新字 →', 'Next 4 Words →')}</button>
-         <button class="btn-action secondary" id="gmReplayBtn" type="button">${L('再玩这组', 'Replay Set')}</button>
-         <button class="btn-action secondary" id="gmBackGamesBtn" type="button">${L('回游戏岛', 'Back to Games')}</button>`
+    const hanziProgressHTML = isHanziMem && unlockedInfo
+      ? `<div class="gm-report-progress">${
+          unlockedInfo.previewFullPool
+            ? L(`🔓 监护人试玩全库 ${unlockedInfo.allTotal} 字（孩子需在语文岛写字逐个解锁）`, `🔓 Previewing all ${unlockedInfo.allTotal} chars`)
+            : L(`语文岛已解锁 ${unlockedInfo.unlockedTotal}/${unlockedInfo.allTotal} 字 · 本词库已认对 ${scopeMastered}/${scopePool.length} 字`, `Unlocked ${unlockedInfo.unlockedTotal}/${unlockedInfo.allTotal} · Matched ${scopeMastered}/${scopePool.length}`)
+        }</div>`
+      : '';
+    const reportActionsHTML = isHanziMem && unlockedInfo
+      ? (unlockedInfo.pool.length > 4
+        ? `<button class="btn-action primary" id="gmNextBatchBtn" type="button">${L('下一组已学字 →', 'Next 4 Learned →')}</button>
+           <button class="btn-action secondary" id="gmReplayBtn" type="button">${L('再玩这组', 'Replay Set')}</button>
+           <button class="btn-action secondary" id="gmBackGamesBtn" type="button">${L('回游戏岛', 'Back to Games')}</button>`
+        : `<button class="btn-action primary" id="gmLearnMoreReportBtn" type="button">${L('去语文岛学新字 →', 'Learn New Chars →')}</button>
+           <button class="btn-action secondary" id="gmReplayBtn" type="button">${L('再玩一次', 'Play Again')}</button>
+           <button class="btn-action secondary" id="gmBackGamesBtn" type="button">${L('回游戏岛', 'Back to Games')}</button>`)
       : `<button class="btn-action primary" id="gmReplayBtn" type="button">${L('再玩一次', 'Play Again')}</button>
          <button class="btn-action secondary" id="gmBackGamesBtn" type="button">${L('回游戏岛', 'Back to Games')}</button>`;
     $('#stage').innerHTML = `
@@ -3821,6 +4039,19 @@ function renderMiniGame() {
         unlockAudio();
         if (req.section) state.islandSections[req.island_id] = req.section;
         openNode(req.island_id, req.node_id);
+      };
+    }
+    document.querySelectorAll('[data-jump-hz]').forEach((btn) => {
+      btn.onclick = () => {
+        unlockAudio();
+        openHanziCharLesson(btn.dataset.jumpHz);
+      };
+    });
+    const learnMoreReportBtn = $('#gmLearnMoreReportBtn');
+    if (learnMoreReportBtn) {
+      learnMoreReportBtn.onclick = () => {
+        unlockAudio();
+        openIsland('chinese', 'hanzi_g1s1');
       };
     }
     const nextBatchBtn = $('#gmNextBatchBtn');
@@ -4493,6 +4724,9 @@ function renderParentResetList(counts) {
           state.eggs = 0;
           state.lastNotifiedLevel = 1;
           state.hanziDone = new Set();
+          state.learnedHanziChars = new Set();
+          state.hanziUnitAllItems = [];
+          state.hanziGroupIdx = 0;
           state.gameHanziStats = {};
           state.gameHanziLastBatch = [];
           state.sessionDone = new Set();
@@ -4813,7 +5047,17 @@ function bindTripleTapUnlock(btn, baseLabel, onUnlock, windowMs = 1200) {
   $('#celebrateNextBtn').onclick = () => {
     $('#celebrateModalScrim').classList.add('hidden');
     if (state.celebrateNextNode) {
-      openNode(state.celebrateNextNode.islandId, state.celebrateNextNode.nodeId);
+      if (state.celebrateNextNode.groupIdx !== undefined && state.hanziUnitAllItems.length > 5) {
+        const gi = state.celebrateNextNode.groupIdx;
+        state.hanziGroupIdx = gi;
+        state.sessionItems = state.hanziUnitAllItems.slice(gi * 4, gi * 4 + 4);
+        state.sessionIdx = 0;
+        state.sessionDone = new Set();
+        state.sessionFinished = false;
+        startHanziStep('demo');
+      } else {
+        openNode(state.celebrateNextNode.islandId, state.celebrateNextNode.nodeId);
+      }
     } else {
       openWorldMap();
     }
@@ -4979,8 +5223,12 @@ async function loadBootstrap(learnerId = '', simulateId = '') {
   if (simulateId) params.set('simulate', simulateId);
   const qs = params.toString() ? `?${params.toString()}` : '';
   state.data = await apiJson(`/api/edu/bootstrap${qs}`);
+  const initialLearned = Array.isArray(state.data.learned_hanzi_chars) ? state.data.learned_hanzi_chars : [];
+  state.learnedHanziChars = new Set(initialLearned);
   state.gameHanziStats = { ...(state.data.game_hanzi_stats || {}) };
   state.gameHanziLastBatch = [];
+  state.hanziUnitAllItems = [];
+  state.hanziGroupIdx = 0;
   setChromeVisible(true);
   state.learnerId = state.data?.learner?.id || learnerId || '';
   state.simulateLearnerId = state.data?.simulating?.id || '';
@@ -4999,7 +5247,7 @@ async function loadBootstrap(learnerId = '', simulateId = '') {
   state.stars = Number(initialProg?.total_stars ?? state.data.today?.stars ?? 0);
   state.lastNotifiedLevel = Math.max(1, Number(initialProg?.level || 1));
   state.eggs = 0;
-  state.hanziDone = new Set();
+  state.hanziDone = new Set(initialLearned);
   state.sessionDone = new Set();
   state.streak = 0;
   state.restNotified = false;
